@@ -1,0 +1,265 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<dataset xmlns="urn:hortogest:dataset:1.0" name="reference" description="Conjunto de dados portável do HortoGest (gerado por db/seed/export_pg.py — não editar à mão)." capturedAt="2026-10-28T02:19:54Z">
+  <table name="core.country">
+    <row ctr_code="AGO" ctr_code2="AO" ctr_name_en="Angola" ctr_name_pt="Angola" ctr_mmsi_mid="603" ctr_is_active="true" ctr_numeric_code="024"/>
+    <row ctr_code="CHN" ctr_code2="CN" ctr_name_en="China" ctr_name_pt="China" ctr_mmsi_mid="412,413,414" ctr_is_active="true" ctr_numeric_code="156"/>
+    <row ctr_code="ESP" ctr_code2="ES" ctr_name_en="Spain" ctr_name_pt="Espanha" ctr_mmsi_mid="224,225" ctr_is_active="true" ctr_numeric_code="724"/>
+    <row ctr_code="NAM" ctr_code2="NA" ctr_name_en="Namibia" ctr_name_pt="Namíbia" ctr_mmsi_mid="659" ctr_is_active="true" ctr_numeric_code="516"/>
+    <row ctr_code="PRT" ctr_code2="PT" ctr_name_en="Portugal" ctr_name_pt="Portugal" ctr_mmsi_mid="204,255,263" ctr_is_active="true" ctr_numeric_code="620"/>
+    <row ctr_code="ZAF" ctr_code2="ZA" ctr_name_en="South Africa" ctr_name_pt="África do Sul" ctr_mmsi_mid="601" ctr_is_active="true" ctr_numeric_code="710"/>
+  </table>
+  <table name="core.admin_subdivision">
+    <row sub_code="AO-BGO" sub_name="Bengo" sub_category="província" sub_ctr_code="AGO" sub_is_active="true"/>
+    <row sub_code="AO-BGU" sub_name="Benguela" sub_category="província" sub_ctr_code="AGO" sub_is_active="true"/>
+    <row sub_code="AO-CAB" sub_name="Cabinda" sub_category="província" sub_ctr_code="AGO" sub_is_active="true"/>
+    <row sub_code="AO-CUS" sub_name="Cuanza Sul" sub_category="província" sub_ctr_code="AGO" sub_is_active="true"/>
+    <row sub_code="AO-LUA" sub_name="Luanda" sub_category="província" sub_ctr_code="AGO" sub_is_active="true"/>
+    <row sub_code="AO-NAM" sub_name="Namibe" sub_category="província" sub_ctr_code="AGO" sub_is_active="true"/>
+    <row sub_code="AO-ZAI" sub_name="Zaire" sub_category="província" sub_ctr_code="AGO" sub_is_active="true"/>
+  </table>
+  <table name="core.currency">
+    <row cur_code="AOA" cur_name="Kwanza angolano" cur_symbol="Kz" cur_is_active="true" cur_minor_unit="2" cur_numeric_code="973"/>
+    <row cur_code="EUR" cur_name="Euro" cur_symbol="€" cur_is_active="true" cur_minor_unit="2" cur_numeric_code="978"/>
+    <row cur_code="USD" cur_name="Dólar dos EUA" cur_symbol="US$" cur_is_active="true" cur_minor_unit="2" cur_numeric_code="840"/>
+  </table>
+  <table name="fps.fishing_gear_type">
+    <row fgt_id="1" fgt_abbrev="PS" fgt_name_en="Purse seines" fgt_name_pt="Rede de cerco com retenida" fgt_is_active="true" fgt_isscfg_code="01.1"/>
+    <row fgt_id="2" fgt_abbrev="LA" fgt_name_en="Surrounding nets without purse lines (lampara)" fgt_name_pt="Rede de cerco sem retenida (lâmpara)" fgt_is_active="true" fgt_isscfg_code="01.2"/>
+    <row fgt_id="3" fgt_abbrev="SB" fgt_name_en="Beach seines" fgt_name_pt="Rede de arrasto para a praia (chinchorro)" fgt_is_active="true" fgt_isscfg_code="02.1"/>
+    <row fgt_id="4" fgt_abbrev="GNS" fgt_name_en="Set gillnets (anchored)" fgt_name_pt="Rede de emalhar fundeada" fgt_is_active="true" fgt_isscfg_code="07.1"/>
+    <row fgt_id="5" fgt_abbrev="LHP" fgt_name_en="Handlines and hand-operated pole-and-lines" fgt_name_pt="Linha de mão" fgt_is_active="true" fgt_isscfg_code="09.1"/>
+  </table>
+  <table name="core.port_type">
+    <row pty_id="1" pty_name="Porto comercial" pty_is_active="true" pty_unlocode_function="1"/>
+    <row pty_id="2" pty_name="Porto de pesca" pty_is_active="true" pty_unlocode_function="1"/>
+    <row pty_id="3" pty_name="Cais / desembarcadouro" pty_is_active="true" null="pty_unlocode_function"/>
+    <row pty_id="4" pty_name="Marina" pty_is_active="true" null="pty_unlocode_function"/>
+  </table>
+  <table name="core.port">
+    <row por_id="1" por_name="Luanda" por_pty_id="1" por_ctr_code="AGO" por_sub_code="AO-LUA" por_unlocode="AOLAD" por_is_active="true" por_created_at="2026-10-28T02:19:45.838189+00:00" por_row_version="1" null="por_latitude por_longitude por_created_by por_updated_at por_updated_by por_tide_station_ref"/>
+    <row por_id="2" por_name="Lobito" por_pty_id="1" por_ctr_code="AGO" por_sub_code="AO-BGU" por_unlocode="AOLOB" por_is_active="true" por_created_at="2026-10-28T02:19:45.838189+00:00" por_row_version="1" null="por_latitude por_longitude por_created_by por_updated_at por_updated_by por_tide_station_ref"/>
+    <row por_id="3" por_name="Namibe (Moçâmedes)" por_pty_id="1" por_ctr_code="AGO" por_sub_code="AO-NAM" por_unlocode="AOMSZ" por_is_active="true" por_created_at="2026-10-28T02:19:45.838189+00:00" por_row_version="1" null="por_latitude por_longitude por_created_by por_updated_at por_updated_by por_tide_station_ref"/>
+    <row por_id="4" por_name="Desembarcadouro da Hortomar (A CONFIRMAR)" por_pty_id="3" por_ctr_code="AGO" por_is_active="true" por_created_at="2026-10-28T02:19:45.838189+00:00" por_row_version="1" null="por_latitude por_sub_code por_unlocode por_longitude por_created_by por_updated_at por_updated_by por_tide_station_ref"/>
+  </table>
+  <table name="fps.vessel_engine_type">
+    <row ven_id="1" ven_name="Diesel interior" ven_fuel_type="DIESEL" ven_is_active="true"/>
+    <row ven_id="2" ven_name="Fora de borda a gasolina" ven_fuel_type="GASOLINE" ven_is_active="true"/>
+  </table>
+  <table name="fps.vessel_lifecycle">
+    <row vlc_id="1" vlc_seq="1" vlc_code="DESIGN" vlc_name_pt="Desenho"/>
+    <row vlc_id="2" vlc_seq="2" vlc_code="CONSTRUCTION" vlc_name_pt="Construção"/>
+    <row vlc_id="3" vlc_seq="3" vlc_code="OPERATION" vlc_name_pt="Operação"/>
+    <row vlc_id="4" vlc_seq="4" vlc_code="END_OF_LIFE" vlc_name_pt="Fim de vida"/>
+  </table>
+  <table name="fps.vessel_status">
+    <row vss_id="1" vss_code="IN_DESIGN" vss_vlc_id="1" vss_name_pt="Em desenho" vss_allows_fishing="false"/>
+    <row vss_id="2" vss_code="IN_CONSTRUCTION" vss_vlc_id="2" vss_name_pt="Em construção" vss_allows_fishing="false"/>
+    <row vss_id="3" vss_code="OPERATIONAL" vss_vlc_id="3" vss_name_pt="Operacional" vss_allows_fishing="true"/>
+    <row vss_id="4" vss_code="BROKEN_DOWN" vss_vlc_id="3" vss_name_pt="Avariada" vss_allows_fishing="false"/>
+    <row vss_id="5" vss_code="IN_MAINTENANCE" vss_vlc_id="3" vss_name_pt="Em manutenção" vss_allows_fishing="false"/>
+    <row vss_id="6" vss_code="INOPERATIONAL" vss_vlc_id="3" vss_name_pt="Inoperacional" vss_allows_fishing="false"/>
+    <row vss_id="7" vss_code="SOLD" vss_vlc_id="4" vss_name_pt="Vendida" vss_allows_fishing="false"/>
+    <row vss_id="8" vss_code="SCRAPPED" vss_vlc_id="4" vss_name_pt="Desmantelada" vss_allows_fishing="false"/>
+  </table>
+  <table name="fps.vessel_type">
+    <row vst_id="1" vst_name="Cercador com retenida" vst_is_active="true" null="vst_isscfv_code vst_isscfv_abbrev"/>
+    <row vst_id="2" vst_name="Arrastão" vst_is_active="true" null="vst_isscfv_code vst_isscfv_abbrev"/>
+    <row vst_id="3" vst_name="Embarcação multifuncional" vst_is_active="true" null="vst_isscfv_code vst_isscfv_abbrev"/>
+    <row vst_id="4" vst_name="Embarcação de apoio" vst_is_active="true" null="vst_isscfv_code vst_isscfv_abbrev"/>
+  </table>
+  <table name="fps.employee_job_category">
+    <row ejc_id="1" ejc_name="Mestre" ejc_is_crew="true" ejc_is_active="true" ejc_isco08_code="3152" ejc_can_be_master="true" ejc_default_share_points="3.0"/>
+    <row ejc_id="2" ejc_name="Contramestre" ejc_is_crew="true" ejc_is_active="true" ejc_isco08_code="3152" ejc_can_be_master="false" ejc_default_share_points="2.0"/>
+    <row ejc_id="3" ejc_name="Maquinista" ejc_is_crew="true" ejc_is_active="true" ejc_isco08_code="3151" ejc_can_be_master="false" ejc_default_share_points="2.0"/>
+    <row ejc_id="4" ejc_name="Marinheiro" ejc_is_crew="true" ejc_is_active="true" ejc_isco08_code="8350" ejc_can_be_master="false" ejc_default_share_points="1.0"/>
+    <row ejc_id="5" ejc_name="Argoleiro" ejc_is_crew="true" ejc_is_active="true" ejc_isco08_code="6222" ejc_can_be_master="false" ejc_default_share_points="1.0"/>
+    <row ejc_id="6" ejc_name="Cozinheiro" ejc_is_crew="true" ejc_is_active="true" ejc_isco08_code="5120" ejc_can_be_master="false" ejc_default_share_points="1.0"/>
+    <row ejc_id="7" ejc_name="Vendedora" ejc_is_crew="false" ejc_is_active="true" ejc_isco08_code="5211" ejc_can_be_master="false" ejc_default_share_points="0.0"/>
+    <row ejc_id="8" ejc_name="Administrativo" ejc_is_crew="false" ejc_is_active="true" ejc_isco08_code="4110" ejc_can_be_master="false" ejc_default_share_points="0.0"/>
+  </table>
+  <table name="fps.employee_type">
+    <row ept_id="1" ept_name="Assalariado" ept_is_active="true" ept_pay_scheme="MONTHLY_SALARY"/>
+    <row ept_id="2" ept_name="Avençado (à parte)" ept_is_active="true" ept_pay_scheme="CATCH_SHARE"/>
+    <row ept_id="3" ept_name="Diarista" ept_is_active="true" ept_pay_scheme="DAILY"/>
+  </table>
+  <table name="core.id_document_type">
+    <row idt_id="1" idt_code="BI" idt_name="Bilhete de Identidade" idt_is_active="true"/>
+    <row idt_id="2" idt_code="PASS" idt_name="Passaporte" idt_is_active="true"/>
+    <row idt_id="3" idt_code="CR" idt_name="Cartão de Residente" idt_is_active="true"/>
+    <row idt_id="4" idt_code="CM" idt_name="Cédula Marítima" idt_is_active="true"/>
+    <row idt_id="5" idt_code="NIF" idt_name="Cartão de Contribuinte" idt_is_active="true"/>
+  </table>
+  <table name="fps.fish_family">
+    <row fsf_id="1" fsf_name_pt="Carangídeos" fsf_is_active="true" fsf_scientific_name="Carangidae" null="fsf_order_name"/>
+    <row fsf_id="2" fsf_name_pt="Clupeídeos" fsf_is_active="true" fsf_scientific_name="Clupeidae" null="fsf_order_name"/>
+    <row fsf_id="3" fsf_name_pt="Escombrídeos" fsf_is_active="true" fsf_scientific_name="Scombridae" null="fsf_order_name"/>
+  </table>
+  <table name="fps.fish">
+    <row fsh_id="1" fsh_fsf_id="1" fsh_name_en="Cunene horse mackerel" fsh_name_pt="Carapau-do-Cunene" fsh_is_active="true" fsh_is_pelagic="true" fsh_local_name="carapau" fsh_scientific_name="Trachurus trecae" null="fsh_taxocode fsh_asfis_3a_code fsh_isscaap_group fsh_min_landing_size_cm"/>
+    <row fsh_id="2" fsh_fsf_id="1" fsh_name_en="Cape horse mackerel" fsh_name_pt="Carapau-do-Cabo" fsh_is_active="true" fsh_is_pelagic="true" fsh_local_name="carapau" fsh_scientific_name="Trachurus capensis" null="fsh_taxocode fsh_asfis_3a_code fsh_isscaap_group fsh_min_landing_size_cm"/>
+    <row fsh_id="3" fsh_fsf_id="1" fsh_name_en="False scad" fsh_name_pt="Carapau-amarelo" fsh_is_active="true" fsh_is_pelagic="true" fsh_local_name="carapeta (A CONFIRMAR)" fsh_scientific_name="Decapterus rhonchus" null="fsh_taxocode fsh_asfis_3a_code fsh_isscaap_group fsh_min_landing_size_cm"/>
+    <row fsh_id="4" fsh_fsf_id="2" fsh_name_en="Round sardinella" fsh_name_pt="Sardinela-lombuda" fsh_is_active="true" fsh_is_pelagic="true" fsh_local_name="sardinha" fsh_scientific_name="Sardinella aurita" null="fsh_taxocode fsh_asfis_3a_code fsh_isscaap_group fsh_min_landing_size_cm"/>
+    <row fsh_id="5" fsh_fsf_id="2" fsh_name_en="Madeiran sardinella" fsh_name_pt="Sardinela-da-madeira" fsh_is_active="true" fsh_is_pelagic="true" fsh_local_name="sardinha" fsh_scientific_name="Sardinella maderensis" null="fsh_taxocode fsh_asfis_3a_code fsh_isscaap_group fsh_min_landing_size_cm"/>
+    <row fsh_id="6" fsh_fsf_id="3" fsh_name_en="Atlantic chub mackerel" fsh_name_pt="Cavala" fsh_is_active="true" fsh_is_pelagic="true" fsh_local_name="cavala" fsh_scientific_name="Scomber colias" null="fsh_taxocode fsh_asfis_3a_code fsh_isscaap_group fsh_min_landing_size_cm"/>
+  </table>
+  <table name="plt.app_role">
+    <row rol_code="ACCOUNTANT" rol_name="Contabilista/Auditor" rol_description="Consulta e exportações (SAF-T); sem alterações."/>
+    <row rol_code="ADMIN" rol_name="Administrador" rol_description="Tabelas de apoio, utilizadores, dispositivos, integrações, parâmetros, integridade dos dados."/>
+    <row rol_code="FINANCE" rol_name="Financeiro" rol_description="Despesas, pagamentos, remunerações, conta corrente, conciliações."/>
+    <row rol_code="FLEET_MANAGER" rol_name="Gestor de frota/pescas" rol_description="Gere embarcações, eventos, pessoal e planeamento de pescas."/>
+    <row rol_code="MANAGEMENT" rol_name="Direção" rol_description="Acesso total de consulta; aprova crédito, preços, despesas acima do limite e distribuição de resultados."/>
+    <row rol_code="MASTER" rol_name="Mestre" rol_description="Aplicação de bordo: iniciar/finalizar pesca, manifesto, diário de bordo, avarias."/>
+    <row rol_code="PARTNER" rol_name="Sócio" rol_description="Painel executivo limitado às embarcações onde detém quota."/>
+    <row rol_code="SALES_OPERATOR" rol_name="Operador de vendas" rol_description="POS: vendas, recebimentos, caixa; registo de compradores."/>
+  </table>
+  <table name="ems.expense_category">
+    <row exc_id="1" exc_code="FUEL" exc_name="Combustível e lubrificantes" exc_is_active="true" exc_created_at="2026-10-28T02:19:45.85665+00:00" exc_row_version="1" exc_requires_vessel="true" exc_requires_fishing="false" exc_requires_receipt="true" exc_default_cost_class="OPEX" exc_is_common_trip_cost="true" null="exc_created_by exc_updated_at exc_updated_by exc_pgc_account exc_parent_exc_id"/>
+    <row exc_id="2" exc_code="ICE" exc_name="Gelo e conservação" exc_is_active="true" exc_created_at="2026-10-28T02:19:45.85665+00:00" exc_row_version="1" exc_requires_vessel="true" exc_requires_fishing="false" exc_requires_receipt="true" exc_default_cost_class="OPEX" exc_is_common_trip_cost="true" null="exc_created_by exc_updated_at exc_updated_by exc_pgc_account exc_parent_exc_id"/>
+    <row exc_id="3" exc_code="MAINT" exc_name="Manutenção e reparação" exc_is_active="true" exc_created_at="2026-10-28T02:19:45.85665+00:00" exc_updated_at="2026-10-28T02:19:45.859473+00:00" exc_row_version="2" exc_requires_vessel="true" exc_requires_fishing="false" exc_requires_receipt="true" exc_default_cost_class="OPEX" exc_is_common_trip_cost="false" null="exc_created_by exc_updated_by exc_pgc_account exc_parent_exc_id"/>
+    <row exc_id="4" exc_code="GEAR" exc_name="Redes e artes de pesca" exc_is_active="true" exc_created_at="2026-10-28T02:19:45.85665+00:00" exc_updated_at="2026-10-28T02:19:45.859972+00:00" exc_row_version="2" exc_requires_vessel="true" exc_requires_fishing="false" exc_requires_receipt="true" exc_default_cost_class="CAPEX" exc_is_common_trip_cost="true" null="exc_created_by exc_updated_by exc_pgc_account exc_parent_exc_id"/>
+    <row exc_id="5" exc_code="CREW_SALARY" exc_name="Pessoal — salários" exc_is_active="true" exc_created_at="2026-10-28T02:19:45.85665+00:00" exc_updated_at="2026-10-28T02:19:45.859473+00:00" exc_pgc_account="72" exc_row_version="3" exc_requires_vessel="false" exc_requires_fishing="false" exc_requires_receipt="false" exc_default_cost_class="OPEX" exc_is_common_trip_cost="false" null="exc_created_by exc_updated_by exc_parent_exc_id"/>
+    <row exc_id="6" exc_code="CREW_SHARE" exc_name="Pessoal — quinhões/avenças" exc_is_active="true" exc_created_at="2026-10-28T02:19:45.85665+00:00" exc_updated_at="2026-10-28T02:19:45.859473+00:00" exc_pgc_account="72" exc_row_version="3" exc_requires_vessel="false" exc_requires_fishing="true" exc_requires_receipt="false" exc_default_cost_class="OPEX" exc_is_common_trip_cost="false" null="exc_created_by exc_updated_by exc_parent_exc_id"/>
+    <row exc_id="7" exc_code="SUPPORT_BOAT" exc_name="Barcos de apoio" exc_is_active="true" exc_created_at="2026-10-28T02:19:45.85665+00:00" exc_row_version="1" exc_requires_vessel="true" exc_requires_fishing="true" exc_requires_receipt="true" exc_default_cost_class="OPEX" exc_is_common_trip_cost="true" null="exc_created_by exc_updated_at exc_updated_by exc_pgc_account exc_parent_exc_id"/>
+    <row exc_id="8" exc_code="VICTUALS" exc_name="Rancho (alimentação a bordo)" exc_is_active="true" exc_created_at="2026-10-28T02:19:45.85665+00:00" exc_row_version="1" exc_requires_vessel="true" exc_requires_fishing="false" exc_requires_receipt="true" exc_default_cost_class="OPEX" exc_is_common_trip_cost="true" null="exc_created_by exc_updated_at exc_updated_by exc_pgc_account exc_parent_exc_id"/>
+    <row exc_id="9" exc_code="LICENSE" exc_name="Licenças, taxas e emolumentos" exc_is_active="true" exc_created_at="2026-10-28T02:19:45.85665+00:00" exc_updated_at="2026-10-28T02:19:45.859473+00:00" exc_row_version="2" exc_requires_vessel="true" exc_requires_fishing="false" exc_requires_receipt="true" exc_default_cost_class="OPEX" exc_is_common_trip_cost="false" null="exc_created_by exc_updated_by exc_pgc_account exc_parent_exc_id"/>
+    <row exc_id="10" exc_code="INSURANCE" exc_name="Seguros" exc_is_active="true" exc_created_at="2026-10-28T02:19:45.85665+00:00" exc_updated_at="2026-10-28T02:19:45.859473+00:00" exc_row_version="2" exc_requires_vessel="false" exc_requires_fishing="false" exc_requires_receipt="true" exc_default_cost_class="OPEX" exc_is_common_trip_cost="false" null="exc_created_by exc_updated_by exc_pgc_account exc_parent_exc_id"/>
+    <row exc_id="11" exc_code="COMMS" exc_name="Comunicações e subscrições (APIs, internet)" exc_is_active="true" exc_created_at="2026-10-28T02:19:45.85665+00:00" exc_updated_at="2026-10-28T02:19:45.859473+00:00" exc_row_version="2" exc_requires_vessel="false" exc_requires_fishing="false" exc_requires_receipt="true" exc_default_cost_class="OPEX" exc_is_common_trip_cost="false" null="exc_created_by exc_updated_by exc_pgc_account exc_parent_exc_id"/>
+    <row exc_id="12" exc_code="TRANSPORT" exc_name="Transportes" exc_is_active="true" exc_created_at="2026-10-28T02:19:45.85665+00:00" exc_row_version="1" exc_requires_vessel="false" exc_requires_fishing="false" exc_requires_receipt="true" exc_default_cost_class="OPEX" exc_is_common_trip_cost="true" null="exc_created_by exc_updated_at exc_updated_by exc_pgc_account exc_parent_exc_id"/>
+    <row exc_id="13" exc_code="BANK" exc_name="Encargos bancários" exc_is_active="true" exc_created_at="2026-10-28T02:19:45.85665+00:00" exc_updated_at="2026-10-28T02:19:45.859473+00:00" exc_row_version="3" exc_requires_vessel="false" exc_requires_fishing="false" exc_requires_receipt="false" exc_default_cost_class="OPEX" exc_is_common_trip_cost="false" null="exc_created_by exc_updated_by exc_pgc_account exc_parent_exc_id"/>
+    <row exc_id="14" exc_code="OTHER" exc_name="Outros custos" exc_is_active="true" exc_created_at="2026-10-28T02:19:45.85665+00:00" exc_row_version="1" exc_requires_vessel="false" exc_requires_fishing="false" exc_requires_receipt="true" exc_default_cost_class="OPEX" exc_is_common_trip_cost="true" null="exc_created_by exc_updated_at exc_updated_by exc_pgc_account exc_parent_exc_id"/>
+  </table>
+  <table name="ems.approval_rule">
+    <row apr_id="1" apr_is_active="true" apr_created_at="2026-10-28T02:19:45.866494+00:00" apr_row_version="1" apr_approver_role="FINANCE" apr_approval_level="1" apr_min_amount_aoa="0.0" null="apr_exc_id apr_created_by apr_updated_at apr_updated_by apr_max_amount_aoa"/>
+    <row apr_id="2" apr_is_active="true" apr_created_at="2026-10-28T02:19:45.866494+00:00" apr_row_version="1" apr_approver_role="MANAGEMENT" apr_approval_level="2" apr_min_amount_aoa="500000.01" null="apr_exc_id apr_created_by apr_updated_at apr_updated_by apr_max_amount_aoa"/>
+  </table>
+  <table name="core.bank">
+    <row bnk_id="1" bnk_name="Banco Angolano de Investimentos (BAI)" bnk_ctr_code="AGO" bnk_is_active="true" null="bnk_bic bnk_local_code"/>
+    <row bnk_id="2" bnk_name="Banco de Fomento Angola (BFA)" bnk_ctr_code="AGO" bnk_is_active="true" null="bnk_bic bnk_local_code"/>
+    <row bnk_id="3" bnk_name="Banco BIC" bnk_ctr_code="AGO" bnk_is_active="true" null="bnk_bic bnk_local_code"/>
+    <row bnk_id="4" bnk_name="Banco Millennium Atlântico" bnk_ctr_code="AGO" bnk_is_active="true" null="bnk_bic bnk_local_code"/>
+    <row bnk_id="5" bnk_name="Banco de Poupança e Crédito (BPC)" bnk_ctr_code="AGO" bnk_is_active="true" null="bnk_bic bnk_local_code"/>
+    <row bnk_id="6" bnk_name="Standard Bank Angola" bnk_ctr_code="AGO" bnk_is_active="true" null="bnk_bic bnk_local_code"/>
+  </table>
+  <table name="ems.cost_center">
+    <row cct_id="1" cct_code="ADMIN" cct_name="Administração e estrutura" cct_is_active="true" cct_created_at="2026-10-28T02:19:45.861306+00:00" cct_center_type="ADMIN" cct_row_version="1" null="cct_vsl_id cct_created_by cct_updated_at cct_updated_by"/>
+    <row cct_id="2" cct_code="SALES" cct_name="Vendas e doca" cct_is_active="true" cct_created_at="2026-10-28T02:19:45.861306+00:00" cct_center_type="SALES" cct_row_version="1" null="cct_vsl_id cct_created_by cct_updated_at cct_updated_by"/>
+  </table>
+  <table name="core.unit_of_measure">
+    <row uom_code="BX" uom_name="Caixa" uom_symbol="cx" uom_is_active="true"/>
+    <row uom_code="DAY" uom_name="Dia" uom_symbol="d" uom_is_active="true"/>
+    <row uom_code="H87" uom_name="Unidade" uom_symbol="un" uom_is_active="true"/>
+    <row uom_code="HUR" uom_name="Hora" uom_symbol="h" uom_is_active="true"/>
+    <row uom_code="KGM" uom_name="Quilograma" uom_symbol="kg" uom_is_active="true"/>
+    <row uom_code="KNT" uom_name="Nó" uom_symbol="kn" uom_is_active="true"/>
+    <row uom_code="LTR" uom_name="Litro" uom_symbol="L" uom_is_active="true"/>
+    <row uom_code="MTQ" uom_name="Metro cúbico" uom_symbol="m³" uom_is_active="true"/>
+    <row uom_code="NMI" uom_name="Milha náutica" uom_symbol="NM" uom_is_active="true"/>
+    <row uom_code="P1" uom_name="Percentagem" uom_symbol="%" uom_is_active="true"/>
+    <row uom_code="TNE" uom_name="Tonelada" uom_symbol="t" uom_is_active="true"/>
+  </table>
+  <table name="fps.certificate_type">
+    <row cet_id="1" cet_code="FISHING_LICENSE" cet_name_pt="Licença de pesca" cet_is_active="true" cet_issuing_authority="Ministério responsável pelas Pescas (A CONFIRMAR)" cet_renewal_lead_days="45" cet_required_for_fishing="true"/>
+    <row cet_id="2" cet_code="SEAWORTHINESS" cet_name_pt="Certificado de navegabilidade" cet_is_active="true" cet_issuing_authority="Autoridade marítima nacional (A CONFIRMAR)" cet_renewal_lead_days="30" cet_required_for_fishing="true"/>
+    <row cet_id="3" cet_code="SAFETY" cet_name_pt="Certificado de meios de salvação" cet_is_active="true" cet_issuing_authority="Autoridade marítima nacional (A CONFIRMAR)" cet_renewal_lead_days="30" cet_required_for_fishing="false"/>
+    <row cet_id="4" cet_code="RADIO" cet_name_pt="Licença de estação rádio" cet_is_active="true" cet_issuing_authority="Regulador das comunicações (A CONFIRMAR)" cet_renewal_lead_days="30" cet_required_for_fishing="false"/>
+    <row cet_id="5" cet_code="INSURANCE" cet_name_pt="Apólice de seguro" cet_is_active="true" cet_issuing_authority="Seguradora" cet_renewal_lead_days="30" cet_required_for_fishing="false"/>
+    <row cet_id="6" cet_code="SANITARY" cet_name_pt="Certificado higiossanitário" cet_is_active="true" cet_issuing_authority="Autoridade sanitária (A CONFIRMAR)" cet_renewal_lead_days="30" cet_required_for_fishing="false"/>
+  </table>
+  <table name="fps.vessel_events_type">
+    <row vet_id="1" vet_name="Instalação de equipamento" vet_category="CONSTRUCTION" vet_is_active="true" vet_is_maintenance="false" vet_default_cost_class="CAPEX" null="vet_default_vss_id"/>
+    <row vet_id="2" vet_name="Aquisição/renovação de licença" vet_category="LICENSING" vet_is_active="true" vet_is_maintenance="false" vet_default_cost_class="OPEX" null="vet_default_vss_id"/>
+    <row vet_id="3" vet_name="Manutenção preventiva" vet_category="MAINTENANCE" vet_is_active="true" vet_default_vss_id="5" vet_is_maintenance="true" vet_default_cost_class="OPEX"/>
+    <row vet_id="4" vet_name="Reparação (manutenção corretiva)" vet_category="REPAIR" vet_is_active="true" vet_default_vss_id="5" vet_is_maintenance="true" vet_default_cost_class="OPEX"/>
+    <row vet_id="5" vet_name="Avaria" vet_category="BREAKDOWN" vet_is_active="true" vet_default_vss_id="4" vet_is_maintenance="false" vet_default_cost_class="NONE"/>
+    <row vet_id="6" vet_name="Incidente/acidente" vet_category="INCIDENT" vet_is_active="true" vet_is_maintenance="false" vet_default_cost_class="NONE" null="vet_default_vss_id"/>
+    <row vet_id="7" vet_name="Inspeção" vet_category="INSPECTION" vet_is_active="true" vet_is_maintenance="false" vet_default_cost_class="OPEX" null="vet_default_vss_id"/>
+    <row vet_id="8" vet_name="Pintura/docagem" vet_category="MAINTENANCE" vet_is_active="true" vet_default_vss_id="5" vet_is_maintenance="true" vet_default_cost_class="OPEX"/>
+  </table>
+  <table name="emd.kpi_definition">
+    <row kpi_code="AVG_PRICE_KG" kpi_name="Preço médio por kg" kpi_formula="receita líquida / kg vendidos" kpi_direction="UP" kpi_is_active="true" kpi_created_at="2026-10-28T02:19:45.864326+00:00" kpi_unit_label="Kz/kg" kpi_description="Preço médio de venda por kg por espécie." kpi_perspective="CUSTOMER" kpi_row_version="1" kpi_source_view="emd.mv_daily_sales" kpi_indicator_type="LAGGING" null="kpi_uom_code kpi_created_by kpi_updated_at kpi_updated_by"/>
+    <row kpi_code="COST_PER_KG" kpi_name="Custo por kg" kpi_formula="custos diretos / kg capturados" kpi_direction="DOWN" kpi_is_active="true" kpi_created_at="2026-10-28T02:19:45.864326+00:00" kpi_unit_label="Kz/kg" kpi_description="Custos diretos por kg capturado." kpi_perspective="FINANCIAL" kpi_row_version="1" kpi_source_view="emd.vw_trip_economics" kpi_indicator_type="LAGGING" null="kpi_uom_code kpi_created_by kpi_updated_at kpi_updated_by"/>
+    <row kpi_code="CPUE_KG_DAY" kpi_name="CPUE (kg/dia de mar)" kpi_formula="kg capturados / dias de mar" kpi_direction="UP" kpi_is_active="true" kpi_created_at="2026-10-28T02:19:45.864326+00:00" kpi_unit_label="kg/d" kpi_description="Captura por unidade de esforço — indicador de produtividade e de abundância do recurso." kpi_perspective="PROCESS" kpi_row_version="1" kpi_source_view="emd.vw_trip_economics" kpi_indicator_type="LEADING" null="kpi_uom_code kpi_created_by kpi_updated_at kpi_updated_by"/>
+    <row kpi_code="CREW_DAYS" kpi_name="Dias de mar por tripulante" kpi_formula="Σ dias de mar / tripulantes ativos" kpi_direction="TARGET" kpi_is_active="true" kpi_created_at="2026-10-28T02:19:45.864326+00:00" kpi_unit_label="d" kpi_description="Utilização da tripulação." kpi_perspective="LEARNING" kpi_row_version="1" kpi_source_view="fps.vw_crew_activity" kpi_indicator_type="LEADING" null="kpi_uom_code kpi_created_by kpi_updated_at kpi_updated_by"/>
+    <row kpi_code="DAYS_AT_SEA" kpi_name="Dias de mar" kpi_formula="Σ (regresso − partida)" kpi_direction="TARGET" kpi_is_active="true" kpi_created_at="2026-10-28T02:19:45.864326+00:00" kpi_unit_label="d" kpi_description="Esforço de pesca." kpi_perspective="PROCESS" kpi_row_version="1" kpi_source_view="emd.vw_trip_economics" kpi_indicator_type="LEADING" null="kpi_uom_code kpi_created_by kpi_updated_at kpi_updated_by"/>
+    <row kpi_code="DSO" kpi_name="Prazo médio de recebimento" kpi_formula="saldo médio em dívida / vendas a crédito × dias" kpi_direction="DOWN" kpi_is_active="true" kpi_created_at="2026-10-28T02:19:45.864326+00:00" kpi_unit_label="d" kpi_description="Dias médios entre venda a crédito e recebimento." kpi_perspective="CUSTOMER" kpi_row_version="1" kpi_source_view="fss.vw_receivables_aging" kpi_indicator_type="LAGGING" null="kpi_uom_code kpi_created_by kpi_updated_at kpi_updated_by"/>
+    <row kpi_code="FLEET_AVAILABILITY" kpi_name="Disponibilidade da frota" kpi_formula="horas operacionais / horas do período" kpi_direction="UP" kpi_is_active="true" kpi_created_at="2026-10-28T02:19:45.864326+00:00" kpi_unit_label="%" kpi_description="Percentagem do tempo em estado Operacional." kpi_perspective="PROCESS" kpi_row_version="1" kpi_source_view="fps.vw_fleet_status" kpi_indicator_type="LEADING" null="kpi_uom_code kpi_created_by kpi_updated_at kpi_updated_by"/>
+    <row kpi_code="FUEL_L_PER_T" kpi_name="Combustível por tonelada" kpi_formula="litros / toneladas capturadas" kpi_direction="DOWN" kpi_is_active="true" kpi_created_at="2026-10-28T02:19:45.864326+00:00" kpi_unit_label="L/t" kpi_description="Eficiência energética da frota." kpi_perspective="PROCESS" kpi_row_version="1" kpi_source_view="emd.vw_trip_economics" kpi_indicator_type="LEADING" null="kpi_uom_code kpi_created_by kpi_updated_at kpi_updated_by"/>
+    <row kpi_code="MAINT_COMPLIANCE" kpi_name="Cumprimento do plano de manutenção" kpi_formula="preventivas no prazo / previstas" kpi_direction="UP" kpi_is_active="true" kpi_created_at="2026-10-28T02:19:45.864326+00:00" kpi_unit_label="%" kpi_description="Manutenções preventivas feitas dentro do prazo." kpi_perspective="LEARNING" kpi_row_version="1" kpi_source_view="fps.vw_fleet_status" kpi_indicator_type="LEADING" null="kpi_uom_code kpi_created_by kpi_updated_at kpi_updated_by"/>
+    <row kpi_code="OVERDUE_RATIO" kpi_name="Crédito vencido" kpi_formula="vencido / total em dívida" kpi_direction="DOWN" kpi_is_active="true" kpi_created_at="2026-10-28T02:19:45.864326+00:00" kpi_unit_label="%" kpi_description="Percentagem do saldo em dívida que está vencido." kpi_perspective="CUSTOMER" kpi_row_version="1" kpi_source_view="fss.vw_receivables_aging" kpi_indicator_type="LEADING" null="kpi_uom_code kpi_created_by kpi_updated_at kpi_updated_by"/>
+    <row kpi_code="REVENUE_NET" kpi_name="Receita líquida" kpi_formula="Σ netTotal (FT, FR, ND) − Σ netTotal (NC)" kpi_direction="UP" kpi_is_active="true" kpi_created_at="2026-10-28T02:19:45.864326+00:00" kpi_unit_label="Kz" kpi_description="Vendas líquidas de impostos e de notas de crédito." kpi_perspective="FINANCIAL" kpi_row_version="1" kpi_source_view="emd.mv_daily_sales" kpi_indicator_type="LAGGING" null="kpi_uom_code kpi_created_by kpi_updated_at kpi_updated_by"/>
+    <row kpi_code="TRIP_CANCEL_RATE" kpi_name="Taxa de cancelamento de pescas" kpi_formula="canceladas / planeadas" kpi_direction="DOWN" kpi_is_active="true" kpi_created_at="2026-10-28T02:19:45.864326+00:00" kpi_unit_label="%" kpi_description="Pescas canceladas sobre planeadas." kpi_perspective="PROCESS" kpi_row_version="1" kpi_source_view="fps.fishing" kpi_indicator_type="LEADING" null="kpi_uom_code kpi_created_by kpi_updated_at kpi_updated_by"/>
+    <row kpi_code="TRIP_MARGIN" kpi_name="Margem por pesca" kpi_formula="receita − custos diretos" kpi_direction="UP" kpi_is_active="true" kpi_created_at="2026-10-28T02:19:45.864326+00:00" kpi_unit_label="Kz" kpi_description="Receita líquida da pesca menos custos diretos." kpi_perspective="FINANCIAL" kpi_row_version="1" kpi_source_view="emd.vw_trip_economics" kpi_indicator_type="LAGGING" null="kpi_uom_code kpi_created_by kpi_updated_at kpi_updated_by"/>
+    <row kpi_code="TRIP_MARGIN_PCT" kpi_name="Margem % por pesca" kpi_formula="margem / receita" kpi_direction="UP" kpi_is_active="true" kpi_created_at="2026-10-28T02:19:45.864326+00:00" kpi_unit_label="%" kpi_description="Margem sobre a receita." kpi_perspective="FINANCIAL" kpi_row_version="1" kpi_source_view="emd.vw_trip_economics" kpi_indicator_type="LAGGING" null="kpi_uom_code kpi_created_by kpi_updated_at kpi_updated_by"/>
+  </table>
+  <table name="fss.payment_method">
+    <row pmt_id="1" pmt_code="NU" pmt_name="Numerário" pmt_is_cash="true" pmt_is_active="true" pmt_requires_reference="false"/>
+    <row pmt_id="2" pmt_code="CD" pmt_name="Cartão de débito (Multicaixa/TPA)" pmt_is_cash="false" pmt_is_active="true" pmt_requires_reference="true"/>
+    <row pmt_id="3" pmt_code="TB" pmt_name="Transferência bancária" pmt_is_cash="false" pmt_is_active="true" pmt_requires_reference="true"/>
+    <row pmt_id="4" pmt_code="MB" pmt_name="Referência de pagamento Multicaixa" pmt_is_cash="false" pmt_is_active="true" pmt_requires_reference="true"/>
+  </table>
+  <table name="plt.external_api_config">
+    <row exa_code="AGT_FE_HML" exa_base_url="https://sifphml.minfin.gov.ao/sigt/fe/v1" exa_is_active="true" exa_created_at="2026-10-28T02:19:45.865632+00:00" exa_row_version="1" exa_poll_interval_min="5" null="exa_created_by exa_last_error exa_secret_ref exa_updated_at exa_updated_by exa_daily_quota exa_last_success_at"/>
+    <row exa_code="AGT_FE_PRD" exa_base_url="https://sifp.minfin.gov.ao/sigt/fe/v1" exa_is_active="false" exa_created_at="2026-10-28T02:19:45.865632+00:00" exa_row_version="1" exa_poll_interval_min="5" null="exa_created_by exa_last_error exa_secret_ref exa_updated_at exa_updated_by exa_daily_quota exa_last_success_at"/>
+    <row exa_code="AIS" exa_base_url="(fornecedor AIS a definir)" exa_is_active="false" exa_created_at="2026-10-28T02:19:45.865632+00:00" exa_row_version="1" exa_poll_interval_min="30" null="exa_created_by exa_last_error exa_secret_ref exa_updated_at exa_updated_by exa_daily_quota exa_last_success_at"/>
+    <row exa_code="OPEN_METEO_MARINE" exa_base_url="https://marine-api.open-meteo.com/v1/marine" exa_is_active="true" exa_created_at="2026-10-28T02:19:45.865632+00:00" exa_row_version="1" exa_poll_interval_min="180" null="exa_created_by exa_last_error exa_secret_ref exa_updated_at exa_updated_by exa_daily_quota exa_last_success_at"/>
+    <row exa_code="OPEN_METEO_WEATHER" exa_base_url="https://api.open-meteo.com/v1/forecast" exa_is_active="true" exa_created_at="2026-10-28T02:19:45.865632+00:00" exa_row_version="1" exa_poll_interval_min="180" null="exa_created_by exa_last_error exa_secret_ref exa_updated_at exa_updated_by exa_daily_quota exa_last_success_at"/>
+    <row exa_code="TIDES" exa_base_url="(robô de recolha mensal — fonte a definir)" exa_is_active="false" exa_created_at="2026-10-28T02:19:45.865632+00:00" exa_row_version="1" exa_poll_interval_min="43200" null="exa_created_by exa_last_error exa_secret_ref exa_updated_at exa_updated_by exa_daily_quota exa_last_success_at"/>
+    <row exa_code="WINDY_POINT" exa_base_url="https://api.windy.com/api/point-forecast/v2" exa_is_active="false" exa_created_at="2026-10-28T02:19:45.865632+00:00" exa_row_version="1" exa_poll_interval_min="360" null="exa_created_by exa_last_error exa_secret_ref exa_updated_at exa_updated_by exa_daily_quota exa_last_success_at"/>
+  </table>
+  <table name="ems.irt_bracket">
+    <row itb_id="1" itb_rate_pct="0.0" itb_fixed_aoa="0.0" itb_lower_aoa="0.0" itb_upper_aoa="150000.0" itb_created_at="2026-10-28T02:19:45.862499+00:00" itb_valid_from="2026-01-01" itb_row_version="1" itb_excess_over_aoa="0.0" null="itb_created_by itb_updated_at itb_updated_by"/>
+    <row itb_id="2" itb_rate_pct="16.0" itb_fixed_aoa="12500.0" itb_lower_aoa="150000.0" itb_upper_aoa="200000.0" itb_created_at="2026-10-28T02:19:45.862499+00:00" itb_valid_from="2026-01-01" itb_row_version="1" itb_excess_over_aoa="150000.0" null="itb_created_by itb_updated_at itb_updated_by"/>
+    <row itb_id="3" itb_rate_pct="18.0" itb_fixed_aoa="31250.0" itb_lower_aoa="200000.0" itb_upper_aoa="300000.0" itb_created_at="2026-10-28T02:19:45.862499+00:00" itb_valid_from="2026-01-01" itb_row_version="1" itb_excess_over_aoa="200000.0" null="itb_created_by itb_updated_at itb_updated_by"/>
+    <row itb_id="4" itb_rate_pct="19.0" itb_fixed_aoa="49250.0" itb_lower_aoa="300000.0" itb_upper_aoa="500000.0" itb_created_at="2026-10-28T02:19:45.862499+00:00" itb_valid_from="2026-01-01" itb_row_version="1" itb_excess_over_aoa="300000.0" null="itb_created_by itb_updated_at itb_updated_by"/>
+    <row itb_id="5" itb_rate_pct="20.0" itb_fixed_aoa="87250.0" itb_lower_aoa="500000.0" itb_upper_aoa="1000000.0" itb_created_at="2026-10-28T02:19:45.862499+00:00" itb_valid_from="2026-01-01" itb_row_version="1" itb_excess_over_aoa="500000.0" null="itb_created_by itb_updated_at itb_updated_by"/>
+    <row itb_id="6" itb_rate_pct="21.0" itb_fixed_aoa="187250.0" itb_lower_aoa="1000000.0" itb_upper_aoa="1500000.0" itb_created_at="2026-10-28T02:19:45.862499+00:00" itb_valid_from="2026-01-01" itb_row_version="1" itb_excess_over_aoa="1000000.0" null="itb_created_by itb_updated_at itb_updated_by"/>
+    <row itb_id="7" itb_rate_pct="22.0" itb_fixed_aoa="292250.0" itb_lower_aoa="1500000.0" itb_upper_aoa="2000000.0" itb_created_at="2026-10-28T02:19:45.862499+00:00" itb_valid_from="2026-01-01" itb_row_version="1" itb_excess_over_aoa="1500000.0" null="itb_created_by itb_updated_at itb_updated_by"/>
+    <row itb_id="8" itb_rate_pct="23.0" itb_fixed_aoa="402250.0" itb_lower_aoa="2000000.0" itb_upper_aoa="2500000.0" itb_created_at="2026-10-28T02:19:45.862499+00:00" itb_valid_from="2026-01-01" itb_row_version="1" itb_excess_over_aoa="2000000.0" null="itb_created_by itb_updated_at itb_updated_by"/>
+    <row itb_id="9" itb_rate_pct="24.0" itb_fixed_aoa="517250.0" itb_lower_aoa="2500000.0" itb_upper_aoa="5000000.0" itb_created_at="2026-10-28T02:19:45.862499+00:00" itb_valid_from="2026-01-01" itb_row_version="1" itb_excess_over_aoa="2500000.0" null="itb_created_by itb_updated_at itb_updated_by"/>
+    <row itb_id="10" itb_rate_pct="24.5" itb_fixed_aoa="1117250.0" itb_lower_aoa="5000000.0" itb_upper_aoa="10000000.0" itb_created_at="2026-10-28T02:19:45.862499+00:00" itb_valid_from="2026-01-01" itb_row_version="1" itb_excess_over_aoa="5000000.0" null="itb_created_by itb_updated_at itb_updated_by"/>
+    <row itb_id="11" itb_rate_pct="25.0" itb_fixed_aoa="2342250.0" itb_lower_aoa="10000000.0" itb_created_at="2026-10-28T02:19:45.862499+00:00" itb_valid_from="2026-01-01" itb_row_version="1" itb_excess_over_aoa="10000000.0" null="itb_upper_aoa itb_created_by itb_updated_at itb_updated_by"/>
+  </table>
+  <table name="fss.tax_rate">
+    <row txr_id="1" txr_region="AO" txr_tax_code="NOR" txr_tax_type="IVA" txr_created_at="2026-10-28T02:19:45.85396+00:00" txr_percentage="14.0" txr_valid_from="2019-10-01" txr_description="IVA — taxa normal (Código do IVA, Lei n.º 7/19)" txr_row_version="1" null="txr_valid_to txr_created_by txr_updated_at txr_updated_by"/>
+    <row txr_id="2" txr_region="AO" txr_tax_code="ISE" txr_tax_type="IVA" txr_created_at="2026-10-28T02:19:45.85396+00:00" txr_percentage="0.0" txr_valid_from="2019-10-01" txr_description="IVA — isento (exige código de motivo de isenção)" txr_row_version="1" null="txr_valid_to txr_created_by txr_updated_at txr_updated_by"/>
+  </table>
+  <table name="fss.product">
+    <row prd_id="1" prd_code="CRP-CX" prd_name="Carapau fresco — caixa" prd_fsh_id="1" prd_txr_id="1" prd_uom_code="BX" prd_is_active="true" prd_created_at="2026-10-28T02:19:45.855238+00:00" prd_row_version="1" prd_presentation="FRESH_WHOLE" prd_nominal_weight_kg="25.0" null="prd_txe_code prd_created_by prd_updated_at prd_updated_by prd_isscfc_code prd_photo_att_uid"/>
+    <row prd_id="2" prd_code="SRD-CX" prd_name="Sardinha fresca — caixa" prd_fsh_id="4" prd_txr_id="1" prd_uom_code="BX" prd_is_active="true" prd_created_at="2026-10-28T02:19:45.855238+00:00" prd_row_version="1" prd_presentation="FRESH_WHOLE" prd_nominal_weight_kg="25.0" null="prd_txe_code prd_created_by prd_updated_at prd_updated_by prd_isscfc_code prd_photo_att_uid"/>
+    <row prd_id="3" prd_code="CAV-CX" prd_name="Cavala fresca — caixa" prd_fsh_id="6" prd_txr_id="1" prd_uom_code="BX" prd_is_active="true" prd_created_at="2026-10-28T02:19:45.855238+00:00" prd_row_version="1" prd_presentation="FRESH_WHOLE" prd_nominal_weight_kg="25.0" null="prd_txe_code prd_created_by prd_updated_at prd_updated_by prd_isscfc_code prd_photo_att_uid"/>
+    <row prd_id="4" prd_code="CRT-CX" prd_name="Carapeta fresca — caixa" prd_fsh_id="3" prd_txr_id="1" prd_uom_code="BX" prd_is_active="true" prd_created_at="2026-10-28T02:19:45.855238+00:00" prd_row_version="1" prd_presentation="FRESH_WHOLE" prd_nominal_weight_kg="25.0" null="prd_txe_code prd_created_by prd_updated_at prd_updated_by prd_isscfc_code prd_photo_att_uid"/>
+  </table>
+  <table name="core.system_parameter">
+    <row par_code="AGT_BATCH_SIZE" par_value="30" par_module="FSS" par_data_type="INT" par_created_at="2026-10-28T02:19:45.842929+00:00" par_description="FSS-RF-011: documentos por pedido registarFactura (máximo 30)." par_row_version="1" null="par_uom_code par_created_by par_updated_at par_updated_by"/>
+    <row par_code="AGT_MODE" par_value="SIMULATOR" par_module="FSS" par_data_type="TEXT" par_created_at="2026-10-28T02:19:45.842929+00:00" par_description="FSSR-005: SIMULATOR (desenvolvimento), HML (homologação) ou PRD (produção)." par_row_version="1" null="par_uom_code par_created_by par_updated_at par_updated_by"/>
+    <row par_code="AGT_SOFTWARE_VALIDATION_NO" par_value="" par_module="FSS" par_data_type="TEXT" par_created_at="2026-10-28T02:19:45.842929+00:00" par_description="FSS-RF-011: número de validação do software atribuído pela AGT (por preencher até à certificação)." par_row_version="1" null="par_uom_code par_created_by par_updated_at par_updated_by"/>
+    <row par_code="EMD_REFRESH_MINUTES" par_value="60" par_module="EMD" par_data_type="INT" par_created_at="2026-10-28T02:19:45.842929+00:00" par_description="EMDR-002: periodicidade de recálculo dos indicadores." par_row_version="1" null="par_uom_code par_created_by par_updated_at par_updated_by"/>
+    <row par_code="EMS_CREW_SHARE_PERCENT" par_value="40" par_module="EMS" par_data_type="DECIMAL" par_created_at="2026-10-28T02:19:45.842929+00:00" par_description="EMSR-007: percentagem do resultado da pesca destinada à tripulação (A CONFIRMAR)." par_row_version="1" null="par_uom_code par_created_by par_updated_at par_updated_by"/>
+    <row par_code="EMS_DUE_SOON_DAYS" par_value="5" par_module="EMS" par_uom_code="DAY" par_data_type="INT" par_created_at="2026-10-28T02:19:45.842929+00:00" par_description="EMS-RF-003: dias de antecedência para avisar despesas aprovadas a vencer." par_row_version="1" null="par_created_by par_updated_at par_updated_by"/>
+    <row par_code="EMS_INSS_EMPLOYEE_PCT" par_value="3" par_module="EMS" par_data_type="DECIMAL" par_created_at="2026-10-28T02:19:45.842929+00:00" par_description="EMS-RF-007: contribuição do trabalhador para a Segurança Social (INSS)." par_row_version="1" null="par_uom_code par_created_by par_updated_at par_updated_by"/>
+    <row par_code="EMS_INSS_EMPLOYER_PCT" par_value="8" par_module="EMS" par_data_type="DECIMAL" par_created_at="2026-10-28T02:19:45.842929+00:00" par_description="EMS-RF-007: contribuição da entidade empregadora para a Segurança Social (INSS)." par_row_version="1" null="par_uom_code par_created_by par_updated_at par_updated_by"/>
+    <row par_code="EMS_RECEIPT_MAX_KB" par_value="300" par_module="EMS" par_data_type="INT" par_created_at="2026-10-28T02:19:45.842929+00:00" par_description="EMS-RN-004: tamanho máximo da fotografia do comprovativo depois de comprimida no dispositivo." par_row_version="1" null="par_uom_code par_created_by par_updated_at par_updated_by"/>
+    <row par_code="FPS_BOX_NOMINAL_KG" par_value="25" par_module="FPS" par_uom_code="KGM" par_data_type="DECIMAL" par_created_at="2026-10-28T02:19:45.842929+00:00" par_description="Peso nominal de uma caixa de peixe (A CONFIRMAR)." par_row_version="1" null="par_created_by par_updated_at par_updated_by"/>
+    <row par_code="FPS_CREW_MIN_REST_HOURS" par_value="12" par_module="FPS" par_uom_code="HUR" par_data_type="INT" par_created_at="2026-10-28T02:19:45.842929+00:00" par_description="FPL-003: horas mínimas de repouso entre pescas para o mesmo tripulante." par_row_version="1" null="par_created_by par_updated_at par_updated_by"/>
+    <row par_code="FPS_LICENSE_EXPIRY_BLOCK_DAYS" par_value="7" par_module="FPS" par_uom_code="DAY" par_data_type="INT" par_created_at="2026-10-28T02:19:45.842929+00:00" par_description="FPL-007: dias antes do fim da licença a partir dos quais não se podem criar pescas." par_row_version="1" null="par_created_by par_updated_at par_updated_by"/>
+    <row par_code="FPS_MIN_CREW" par_value="8" par_module="FPS" par_data_type="INT" par_created_at="2026-10-28T02:19:45.842929+00:00" par_description="FPL-013: tripulação mínima presente para iniciar a pesca (A CONFIRMAR)." par_row_version="1" null="par_uom_code par_created_by par_updated_at par_updated_by"/>
+    <row par_code="FPS_POSITION_SAMPLE_MIN" par_value="10" par_module="FPS" par_data_type="INT" par_created_at="2026-10-28T02:19:45.842929+00:00" par_description="FPS-RNF: intervalo de amostragem da posição GPS (minutos) para limitar dados." par_row_version="1" null="par_uom_code par_created_by par_updated_at par_updated_by"/>
+    <row par_code="FPS_PREVENTIVE_MAINT_MAX_MONTHS" par_value="12" par_module="FPS" par_data_type="INT" par_created_at="2026-10-28T02:19:45.842929+00:00" par_description="FPL-010: meses máximos desde a última manutenção preventiva concluída." par_row_version="1" null="par_uom_code par_created_by par_updated_at par_updated_by"/>
+    <row par_code="FPS_RISK_AMBER_BEAUFORT" par_value="5" par_module="FPS" par_data_type="INT" par_created_at="2026-10-28T02:19:45.842929+00:00" par_description="FPL-015: força de vento (Beaufort) a partir da qual o risco é amarelo." par_row_version="1" null="par_uom_code par_created_by par_updated_at par_updated_by"/>
+    <row par_code="FPS_RISK_AMBER_WAVE_M" par_value="1.8" par_module="FPS" par_data_type="DECIMAL" par_created_at="2026-10-28T02:19:45.842929+00:00" par_description="FPL-015: altura de onda (m) a partir da qual o risco é amarelo." par_row_version="1" null="par_uom_code par_created_by par_updated_at par_updated_by"/>
+    <row par_code="FPS_RISK_RED_BEAUFORT" par_value="6" par_module="FPS" par_data_type="INT" par_created_at="2026-10-28T02:19:45.842929+00:00" par_description="FPL-015: força de vento (Beaufort) a partir da qual o risco é vermelho." par_row_version="1" null="par_uom_code par_created_by par_updated_at par_updated_by"/>
+    <row par_code="FPS_RISK_RED_WAVE_M" par_value="2.5" par_module="FPS" par_data_type="DECIMAL" par_created_at="2026-10-28T02:19:45.842929+00:00" par_description="FPL-015: altura significativa de onda (m) a partir da qual o risco é vermelho." par_row_version="1" null="par_uom_code par_created_by par_updated_at par_updated_by"/>
+    <row par_code="FPS_WEATHER_ALERT_LEAD_HOURS" par_value="12" par_module="FPS" par_uom_code="HUR" par_data_type="INT" par_created_at="2026-10-28T02:19:45.842929+00:00" par_description="FPS-RF-006: horas de antecedência dos alertas meteorológicos." par_row_version="1" null="par_created_by par_updated_at par_updated_by"/>
+    <row par_code="FSS_CASH_DIFF_TOLERANCE" par_value="500" par_module="FSS" par_data_type="DECIMAL" par_created_at="2026-10-28T02:19:45.842929+00:00" par_description="FSSR-011: diferença de caixa (Kz) a partir da qual é exigida justificação." par_row_version="1" null="par_uom_code par_created_by par_updated_at par_updated_by"/>
+    <row par_code="FSS_CREDIT_BLOCK_OVERDUE_DAYS" par_value="15" par_module="FSS" par_uom_code="DAY" par_data_type="INT" par_created_at="2026-10-28T02:19:45.842929+00:00" par_description="FSSR-003: dias de atraso que bloqueiam novas vendas a crédito." par_row_version="1" null="par_created_by par_updated_at par_updated_by"/>
+    <row par_code="FSS_ESTABLISHMENT_NO" par_value="SEDE" par_module="FSS" par_data_type="TEXT" par_created_at="2026-10-28T02:19:45.842929+00:00" par_description="FSS-RF-011: número do estabelecimento usado nas séries AGT." par_row_version="1" null="par_uom_code par_created_by par_updated_at par_updated_by"/>
+    <row par_code="FSS_GENERIC_CUSTOMER_TAX_ID" par_value="999999999" par_module="FSS" par_data_type="TEXT" par_created_at="2026-10-28T02:19:45.842929+00:00" par_description="FSSR-012: NIF genérico de consumidor final indicado pela AGT." par_row_version="1" null="par_uom_code par_created_by par_updated_at par_updated_by"/>
+    <row par_code="FSS_PRICE_SUPERVISOR_ROLES" par_value="MANAGEMENT,FINANCE" par_module="FSS" par_data_type="TEXT" par_created_at="2026-10-28T02:19:45.842929+00:00" par_description="FSSR-006: papéis que podem autorizar preços abaixo do mínimo." par_row_version="1" null="par_uom_code par_created_by par_updated_at par_updated_by"/>
+    <row par_code="FSS_RECONCILE_MAX_DAYS" par_value="3" par_module="FSS" par_uom_code="DAY" par_data_type="INT" par_created_at="2026-10-28T02:19:45.842929+00:00" par_description="FSSR-010: prazo para associar vendas diretas a uma pesca." par_row_version="1" null="par_created_by par_updated_at par_updated_by"/>
+    <row par_code="FSS_SERIES_BLOCK_SIZE" par_value="500" par_module="FSS" par_data_type="INT" par_created_at="2026-10-28T02:19:45.842929+00:00" par_description="FSS-RF-011: números reservados por série de dispositivo/contingência." par_row_version="1" null="par_uom_code par_created_by par_updated_at par_updated_by"/>
+    <row par_code="FSS_TAXPAYER_ADDRESS" par_value="Ilha de Luanda, Luanda" par_module="FSS" par_data_type="TEXT" par_created_at="2026-10-28T02:19:45.842929+00:00" par_description="FSS-RF-016: morada do emitente impressa nos documentos." par_row_version="1" null="par_uom_code par_created_by par_updated_at par_updated_by"/>
+    <row par_code="FSS_TAXPAYER_NAME" par_value="Hortomar — Pescas e Comércio, Lda." par_module="FSS" par_data_type="TEXT" par_created_at="2026-10-28T02:19:45.842929+00:00" par_description="FSS-RF-011: denominação do emitente nos documentos e no SAF-T." par_row_version="1" null="par_uom_code par_created_by par_updated_at par_updated_by"/>
+    <row par_code="FSS_TAXPAYER_TAX_ID" par_value="5417000001" par_module="FSS" par_data_type="TEXT" par_created_at="2026-10-28T02:19:45.842929+00:00" par_description="FSS-RF-011: NIF do contribuinte emitente (Hortomar) — taxRegistrationNumber nos documentos." par_row_version="1" null="par_uom_code par_created_by par_updated_at par_updated_by"/>
+    <row par_code="PLT_OFFLINE_SESSION_HOURS" par_value="72" par_module="PLT" par_uom_code="HUR" par_data_type="INT" par_created_at="2026-10-28T02:19:45.842929+00:00" par_description="PLTR-002: horas máximas de sessão offline sem revalidação." par_row_version="1" null="par_created_by par_updated_at par_updated_by"/>
+  </table>
+</dataset>

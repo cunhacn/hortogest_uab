@@ -1,0 +1,31 @@
+{
+  "expo": {
+    "name": "HortoGest POS",
+    "slug": "hortogest-pos",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "android": {
+      "package": "ao.hortomar.hortogest.pos",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#F4F7F9"
+      }
+    },
+    "plugins": [
+      "expo-sqlite",
+      "expo-secure-store",
+      "./plugins/with-cleartext.js"
+    ],
+    "extra": {
+      "apiUrl": "https://hortogest.hortomar.ao"
+    },
+    "icon": "./assets/icon.png",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#F4F7F9"
+    }
+  }
+}

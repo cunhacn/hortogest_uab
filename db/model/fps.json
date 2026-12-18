@@ -1,0 +1,4590 @@
+{
+ "tables": [
+  {
+   "schema": "fps",
+   "name": "CERTIFICATE_TYPE",
+   "prefix": "CET",
+   "logical": "Tipo de licença/certificado",
+   "desc": "Tipos de licenças e certificados da embarcação (licença de pesca, navegabilidade, meios de salvação, rádio, seguro, sanitário).",
+   "cols": [
+    {
+     "name": "ID",
+     "typ": "ID",
+     "desc": "Identificador do tipo.",
+     "pk": true,
+     "label": "Identificador do tipo"
+    },
+    {
+     "name": "CODE",
+     "typ": "VC(20)",
+     "desc": "Código (FISHING_LICENSE, SEAWORTHINESS, SAFETY, RADIO, INSURANCE, SANITARY).",
+     "unique": true,
+     "label": "Código"
+    },
+    {
+     "name": "NAME_PT",
+     "typ": "VC(80)",
+     "desc": "Designação.",
+     "label": "Designação"
+    },
+    {
+     "name": "ISSUING_AUTHORITY",
+     "typ": "VC(100)",
+     "desc": "Entidade emissora habitual.",
+     "null": true,
+     "label": "Entidade emissora habitual"
+    },
+    {
+     "name": "REQUIRED_FOR_FISHING",
+     "typ": "BOOL",
+     "desc": "Se a validade deste documento é obrigatória para planear/iniciar pescas (FPL-006).",
+     "default": "FALSE",
+     "label": "Se a validade deste documento é obrigatória para planear/…"
+    },
+    {
+     "name": "RENEWAL_LEAD_DAYS",
+     "typ": "SMALLINT",
+     "desc": "Antecedência do alerta de renovação, em dias.",
+     "default": "30",
+     "label": "Antecedência do alerta de renovação, em dias"
+    }
+   ],
+   "kind": "R",
+   "origin": "Novo",
+   "audit": false,
+   "active_flag": true,
+   "sync": false,
+   "uc": "Gerir Embarcações",
+   "key": "certificate_type"
+  },
+  {
+   "schema": "fps",
+   "name": "COMPANY_OPERATOR",
+   "prefix": "COP",
+   "logical": "Operadores",
+   "desc": "Especialização de Empresas: entidades que operam embarcações, com período de operação.",
+   "cols": [
+    {
+     "name": "ID",
+     "typ": "ID",
+     "desc": "Identificador do operador.",
+     "pk": true,
+     "label": "Identificador do operador"
+    },
+    {
+     "name": "CPY_ID",
+     "typ": "INT",
+     "desc": "Entidade.",
+     "fk": "COMPANY.CPY_ID",
+     "label": "Entidade"
+    },
+    {
+     "name": "START_DATE",
+     "typ": "DATE",
+     "desc": "Início do período de operação.",
+     "label": "Início do período de operação"
+    },
+    {
+     "name": "END_DATE",
+     "typ": "DATE",
+     "desc": "Fim do período de operação (nulo = em curso).",
+     "null": true,
+     "label": "Fim do período de operação"
+    }
+   ],
+   "kind": "R",
+   "eid": "E005",
+   "origin": "Existente",
+   "audit": true,
+   "active_flag": true,
+   "sync": false,
+   "checks": [
+    [
+     "CK_COP_DATES",
+     "COP_END_DATE IS NULL OR COP_END_DATE >= COP_START_DATE"
+    ]
+   ],
+   "uc": "Gerir Embarcações",
+   "key": "company_operator"
+  },
+  {
+   "schema": "fps",
+   "name": "COMPANY_OWNER",
+   "prefix": "COW",
+   "logical": "Proprietários",
+   "desc": "Especialização de Empresas: entidades proprietárias registadas de embarcações.",
+   "cols": [
+    {
+     "name": "ID",
+     "typ": "ID",
+     "desc": "Identificador do proprietário.",
+     "pk": true,
+     "label": "Identificador do proprietário"
+    },
+    {
+     "name": "CPY_ID",
+     "typ": "INT",
+     "desc": "Entidade.",
+     "fk": "COMPANY.CPY_ID",
+     "unique": true,
+     "label": "Entidade"
+    }
+   ],
+   "kind": "R",
+   "eid": "E004",
+   "origin": "Existente",
+   "audit": true,
+   "active_flag": true,
+   "sync": false,
+   "uc": "Gerir Embarcações",
+   "key": "company_owner"
+  },
+  {
+   "schema": "fps",
+   "name": "COMPANY_PARTNER",
+   "prefix": "CPP",
+   "logical": "Sócios",
+   "desc": "Especialização de Empresas: sócios/acionistas de embarcações. Dados bancários movidos para BANK_ACCOUNT.",
+   "cols": [
+    {
+     "name": "ID",
+     "typ": "ID",
+     "desc": "Identificador do sócio.",
+     "pk": true,
+     "label": "Identificador do sócio"
+    },
+    {
+     "name": "CPY_ID",
+     "typ": "INT",
+     "desc": "Entidade (pessoa ou empresa).",
+     "fk": "COMPANY.CPY_ID",
+     "unique": true,
+     "label": "Entidade"
+    },
+    {
+     "name": "REPRESENTATIVE_NAME",
+     "typ": "VC(100)",
+     "desc": "Nome do representante legal (quando o sócio é uma empresa).",
+     "null": true,
+     "label": "Nome do representante legal"
+    },
+    {
+     "name": "DEFAULT_BKA_ID",
+     "typ": "INT",
+     "desc": "Conta bancária para pagamento de dividendos.",
+     "null": true,
+     "fk": "BANK_ACCOUNT.BKA_ID",
+     "label": "Conta bancária para pagamento de dividendos"
+    }
+   ],
+   "kind": "R",
+   "eid": "E006",
+   "origin": "Revisto",
+   "audit": true,
+   "active_flag": true,
+   "sync": false,
+   "uc": "Gerir Sócios",
+   "key": "company_partner"
+  },
+  {
+   "schema": "fps",
+   "name": "EVENTS_TYPE_INFO",
+   "prefix": "ETI",
+   "logical": "Informação dos tipos de eventos",
+   "desc": "Definição de atributos adicionais por tipo de evento (formulários dinâmicos). Os valores são guardados em VSE_EXTRA_DATA (JSON) e validados contra esta definição.",
+   "cols": [
+    {
+     "name": "ID",
+     "typ": "ID",
+     "desc": "Identificador do atributo.",
+     "pk": true,
+     "label": "Identificador do atributo"
+    },
+    {
+     "name": "VET_ID",
+     "typ": "INT",
+     "desc": "Tipo de evento.",
+     "fk": "VESSEL_EVENTS_TYPE.VET_ID",
+     "label": "Tipo de evento"
+    },
+    {
+     "name": "FIELD_KEY",
+     "typ": "VC(40)",
+     "desc": "Chave técnica do atributo no JSON (ex.: engine_hours).",
+     "label": "Chave técnica do atributo no JSON"
+    },
+    {
+     "name": "LABEL_PT",
+     "typ": "VC(80)",
+     "desc": "Rótulo apresentado no formulário.",
+     "label": "Rótulo apresentado no formulário"
+    },
+    {
+     "name": "DATA_TYPE",
+     "typ": "VC(10)",
+     "desc": "Tipo de dados.",
+     "check": "{c} IN ('TEXT','NUMBER','DATE','BOOL','LIST')",
+     "label": "Tipo de dados",
+     "values": [
+      {
+       "value": "TEXT",
+       "label": "Texto"
+      },
+      {
+       "value": "NUMBER",
+       "label": "Número"
+      },
+      {
+       "value": "DATE",
+       "label": "Data"
+      },
+      {
+       "value": "BOOL",
+       "label": "Sim/não"
+      },
+      {
+       "value": "LIST",
+       "label": "Lista"
+      }
+     ]
+    },
+    {
+     "name": "IS_REQUIRED",
+     "typ": "BOOL",
+     "desc": "Se é obrigatório.",
+     "default": "FALSE",
+     "label": "Se é obrigatório"
+    },
+    {
+     "name": "SEQ",
+     "typ": "SMALLINT",
+     "desc": "Ordem no formulário.",
+     "default": "0",
+     "label": "Ordem no formulário"
+    },
+    {
+     "name": "OPTIONS",
+     "typ": "JSON",
+     "desc": "Opções válidas para tipo LIST.",
+     "null": true,
+     "label": "Opções válidas para tipo LIST"
+    }
+   ],
+   "kind": "R",
+   "eid": "E016",
+   "origin": "Revisto",
+   "audit": false,
+   "active_flag": true,
+   "sync": false,
+   "uniques": [
+    [
+     "VET_ID",
+     "FIELD_KEY"
+    ]
+   ],
+   "uc": "Gerir Embarcações",
+   "key": "events_type_info"
+  },
+  {
+   "schema": "fps",
+   "name": "FISHING_GEAR_TYPE",
+   "prefix": "FGT",
+   "logical": "Arte de pesca",
+   "desc": "Tipos de arte de pesca (ex.: rede de cerco com retenida).",
+   "cols": [
+    {
+     "name": "ID",
+     "typ": "ID",
+     "desc": "Identificador da arte.",
+     "pk": true,
+     "label": "Identificador da arte"
+    },
+    {
+     "name": "ISSCFG_CODE",
+     "typ": "VC(10)",
+     "desc": "Código ISSCFG Rev.1 (ex.: 01.1).",
+     "unique": true,
+     "std": "FAO ISSCFG Rev.1",
+     "label": "Código ISSCFG Rev.1"
+    },
+    {
+     "name": "ABBREV",
+     "typ": "VC(5)",
+     "desc": "Abreviatura padrão (ex.: PS).",
+     "null": true,
+     "label": "Abreviatura padrão"
+    },
+    {
+     "name": "NAME_EN",
+     "typ": "VC(100)",
+     "desc": "Designação inglesa oficial.",
+     "label": "Designação inglesa oficial"
+    },
+    {
+     "name": "NAME_PT",
+     "typ": "VC(100)",
+     "desc": "Designação portuguesa.",
+     "label": "Designação portuguesa"
+    }
+   ],
+   "kind": "R",
+   "origin": "Novo",
+   "public_model": "FAO ISSCFG Rev. 1 — International Standard Statistical Classification of Fishing Gear",
+   "audit": false,
+   "active_flag": true,
+   "sync": false,
+   "uc": "Gerir Embarcações; Gerir Pescas",
+   "key": "fishing_gear_type"
+  },
+  {
+   "schema": "fps",
+   "name": "VESSEL",
+   "prefix": "VSL",
+   "logical": "Embarcação",
+   "desc": "Dados de registo, dimensões, capacidade e custo da embarcação. Chave substituta VSL_ID (o número IMO é opcional para navios de pesca < 100 GT e passa a atributo único). O estado operacional é o da última mudança em VESSEL_STATUS_CHANGE (vw_vessel_status).",
+   "cols": [
+    {
+     "name": "ID",
+     "typ": "ID",
+     "desc": "Identificador interno da embarcação.",
+     "pk": true,
+     "label": "Identificador interno da embarcação"
+    },
+    {
+     "name": "IMO_NO",
+     "typ": "CH(7)",
+     "desc": "Número IMO (7 dígitos com dígito de controlo). Opcional para embarcações não abrangidas.",
+     "null": true,
+     "unique": true,
+     "std": "IMO A.1117(30)",
+     "validator": "imo",
+     "label": "Número IMO"
+    },
+    {
+     "name": "NAME",
+     "typ": "VC(60)",
+     "desc": "Nome da embarcação.",
+     "label": "Nome da embarcação"
+    },
+    {
+     "name": "REGISTRATION_NO",
+     "typ": "VC(30)",
+     "desc": "Matrícula nacional atribuída pela autoridade marítima.",
+     "unique": true,
+     "label": "Matrícula nacional atribuída pela autoridade marítima"
+    },
+    {
+     "name": "REGISTRY_POR_ID",
+     "typ": "INT",
+     "desc": "Porto de registo.",
+     "null": true,
+     "fk": "PORT.POR_ID",
+     "label": "Porto de registo"
+    },
+    {
+     "name": "FLAG_CTR_CODE",
+     "typ": "CH(3)",
+     "desc": "Bandeira (país de registo).",
+     "default": "'AGO'",
+     "fk": "COUNTRY.CTR_CODE",
+     "label": "Bandeira"
+    },
+    {
+     "name": "CALLSIGN",
+     "typ": "VC(10)",
+     "desc": "Indicativo internacional de chamada rádio (IRCS).",
+     "null": true,
+     "label": "Indicativo internacional de chamada rádio"
+    },
+    {
+     "name": "MMSI",
+     "typ": "CH(9)",
+     "desc": "Maritime Mobile Service Identity (9 dígitos; os 3 primeiros = MID do país).",
+     "null": true,
+     "check": "{{regex({c}, '^[0-9]{9}$')}}",
+     "unique": true,
+     "std": "ITU-R M.585",
+     "label": "Maritime Mobile Service Identity"
+    },
+    {
+     "name": "VST_ID",
+     "typ": "INT",
+     "desc": "Tipo de embarcação (ISSCFV).",
+     "fk": "VESSEL_TYPE.VST_ID",
+     "label": "Tipo de embarcação"
+    },
+    {
+     "name": "MAIN_FGT_ID",
+     "typ": "INT",
+     "desc": "Arte de pesca principal (ISSCFG).",
+     "null": true,
+     "fk": "FISHING_GEAR_TYPE.FGT_ID",
+     "label": "Arte de pesca principal"
+    },
+    {
+     "name": "HULL_MATERIAL",
+     "typ": "VC(20)",
+     "desc": "Material do casco (STEEL, WOOD, FIBREGLASS, ALUMINIUM, OTHER).",
+     "null": true,
+     "check": "{c} IN ('STEEL','WOOD','FIBREGLASS','ALUMINIUM','OTHER')",
+     "label": "Material do casco",
+     "values": [
+      {
+       "value": "STEEL",
+       "label": "Aço"
+      },
+      {
+       "value": "WOOD",
+       "label": "Madeira"
+      },
+      {
+       "value": "FIBREGLASS",
+       "label": "Fibra de vidro"
+      },
+      {
+       "value": "ALUMINIUM",
+       "label": "Alumínio"
+      },
+      {
+       "value": "OTHER",
+       "label": "Outro"
+      }
+     ]
+    },
+    {
+     "name": "LENGTH_OVERALL_M",
+     "typ": "DEC(6,2)",
+     "desc": "Comprimento fora a fora (LOA) em metros.",
+     "check": "{c} > 0",
+     "label": "Comprimento fora a fora"
+    },
+    {
+     "name": "BREADTH_M",
+     "typ": "DEC(6,2)",
+     "desc": "Boca (largura máxima) em metros.",
+     "check": "{c} > 0",
+     "label": "Boca"
+    },
+    {
+     "name": "DEPTH_M",
+     "typ": "DEC(6,2)",
+     "desc": "Pontal em metros.",
+     "null": true,
+     "label": "Pontal em metros"
+    },
+    {
+     "name": "GROSS_TONNAGE",
+     "typ": "DEC(9,2)",
+     "desc": "Arqueação bruta (GT).",
+     "null": true,
+     "label": "Arqueação bruta"
+    },
+    {
+     "name": "NET_TONNAGE",
+     "typ": "DEC(9,2)",
+     "desc": "Arqueação líquida (NT).",
+     "null": true,
+     "label": "Arqueação líquida"
+    },
+    {
+     "name": "DEADWEIGHT_T",
+     "typ": "DEC(9,2)",
+     "desc": "Porte bruto em toneladas.",
+     "null": true,
+     "label": "Porte bruto em toneladas"
+    },
+    {
+     "name": "YEAR_BUILT",
+     "typ": "SMALLINT",
+     "desc": "Ano de construção (1900 até ao ano corrente; limite superior validado na aplicação).",
+     "null": true,
+     "check": "{c} BETWEEN 1900 AND 2100",
+     "label": "Ano de construção"
+    },
+    {
+     "name": "BUILDER_NAME",
+     "typ": "VC(100)",
+     "desc": "Estaleiro construtor.",
+     "null": true,
+     "label": "Estaleiro construtor"
+    },
+    {
+     "name": "VEN_ID",
+     "typ": "INT",
+     "desc": "Tipo de motor principal.",
+     "fk": "VESSEL_ENGINE_TYPE.VEN_ID",
+     "label": "Tipo de motor principal"
+    },
+    {
+     "name": "ENGINE_POWER_KW",
+     "typ": "DEC(8,2)",
+     "desc": "Potência do motor principal em kW.",
+     "null": true,
+     "label": "Potência do motor principal em kW"
+    },
+    {
+     "name": "FISH_HOLD_CAPACITY_M3",
+     "typ": "DEC(8,2)",
+     "desc": "Capacidade total dos porões de peixe em m³ (soma dos tanques).",
+     "null": true,
+     "label": "Capacidade total dos porões de peixe em m³"
+    },
+    {
+     "name": "CREW_CAPACITY",
+     "typ": "SMALLINT",
+     "desc": "Lotação máxima de pessoas a bordo (tripulação + visitantes).",
+     "null": true,
+     "check": "{c} > 0",
+     "label": "Lotação máxima de pessoas a bordo"
+    },
+    {
+     "name": "COW_ID",
+     "typ": "INT",
+     "desc": "Proprietário registado.",
+     "fk": "COMPANY_OWNER.COW_ID",
+     "label": "Proprietário registado"
+    },
+    {
+     "name": "COP_ID",
+     "typ": "INT",
+     "desc": "Operador atual.",
+     "null": true,
+     "fk": "COMPANY_OPERATOR.COP_ID",
+     "label": "Operador atual"
+    },
+    {
+     "name": "TOTAL_COST",
+     "typ": "MONEY",
+     "desc": "Custo total acumulado (aquisição/construção + eventos CAPEX).",
+     "default": "0",
+     "check": "{c} >= 0",
+     "label": "Custo total acumulado"
+    },
+    {
+     "name": "COST_CUR_CODE",
+     "typ": "CH(3)",
+     "desc": "Moeda do custo total.",
+     "default": "'EUR'",
+     "fk": "CURRENCY.CUR_CODE",
+     "label": "Moeda do custo total"
+    },
+    {
+     "name": "VLC_ID",
+     "typ": "INT",
+     "desc": "Fase atual do ciclo de vida.",
+     "fk": "VESSEL_LIFECYCLE.VLC_ID",
+     "label": "Fase atual do ciclo de vida"
+    },
+    {
+     "name": "PHOTO_ATT_UID",
+     "typ": "UUID",
+     "desc": "Fotografia principal (anexo).",
+     "null": true,
+     "fk": "ATTACHMENT.ATT_UID",
+     "label": "Fotografia principal"
+    }
+   ],
+   "kind": "T",
+   "eid": "E001",
+   "origin": "Revisto",
+   "public_model": "IMO Ship Identification Number Scheme (Res. A.1117(30)); FAO Global Record of Fishing Vessels (campos de registo); ITU-R M.585 (MMSI)",
+   "audit": true,
+   "active_flag": true,
+   "sync": false,
+   "uc": "Gerir Embarcações",
+   "key": "vessel"
+  },
+  {
+   "schema": "fps",
+   "name": "VESSEL_CERTIFICATE",
+   "prefix": "VCE",
+   "logical": "Licenças e certificados",
+   "desc": "Licenças de pesca e certificados da embarcação com validade (base das regras FPL-006 e FPL-007).",
+   "cols": [
+    {
+     "name": "ID",
+     "typ": "ID",
+     "desc": "Identificador da licença/certificado.",
+     "pk": true,
+     "label": "Identificador da licença/certificado"
+    },
+    {
+     "name": "VSL_ID",
+     "typ": "INT",
+     "desc": "Embarcação.",
+     "fk": "VESSEL.VSL_ID",
+     "label": "Embarcação"
+    },
+    {
+     "name": "CET_ID",
+     "typ": "INT",
+     "desc": "Tipo de documento.",
+     "fk": "CERTIFICATE_TYPE.CET_ID",
+     "label": "Tipo de documento"
+    },
+    {
+     "name": "NUMBER",
+     "typ": "VC(50)",
+     "desc": "Número da licença/certificado.",
+     "label": "Número da licença/certificado"
+    },
+    {
+     "name": "ISSUED_BY",
+     "typ": "VC(100)",
+     "desc": "Entidade emissora.",
+     "null": true,
+     "label": "Entidade emissora"
+    },
+    {
+     "name": "ISSUE_DATE",
+     "typ": "DATE",
+     "desc": "Data de emissão.",
+     "null": true,
+     "label": "Data de emissão"
+    },
+    {
+     "name": "VALID_FROM",
+     "typ": "DATE",
+     "desc": "Início da validade.",
+     "label": "Início da validade"
+    },
+    {
+     "name": "VALID_TO",
+     "typ": "DATE",
+     "desc": "Fim da validade.",
+     "label": "Fim da validade"
+    },
+    {
+     "name": "AUTHORIZED_FGT_ID",
+     "typ": "INT",
+     "desc": "Arte de pesca autorizada (licenças de pesca).",
+     "null": true,
+     "fk": "FISHING_GEAR_TYPE.FGT_ID",
+     "label": "Arte de pesca autorizada"
+    },
+    {
+     "name": "AUTHORIZED_AREA",
+     "typ": "VC(200)",
+     "desc": "Zona/área autorizada, conforme licença.",
+     "null": true,
+     "label": "Zona/área autorizada, conforme licença"
+    },
+    {
+     "name": "FEE_AMOUNT",
+     "typ": "MONEY",
+     "desc": "Custo da licença (gera despesa no EMS).",
+     "null": true,
+     "label": "Custo da licença"
+    },
+    {
+     "name": "FEE_CUR_CODE",
+     "typ": "CH(3)",
+     "desc": "Moeda do custo.",
+     "null": true,
+     "fk": "CURRENCY.CUR_CODE",
+     "label": "Moeda do custo"
+    },
+    {
+     "name": "DOCUMENT_ATT_UID",
+     "typ": "UUID",
+     "desc": "Cópia digital do documento.",
+     "null": true,
+     "fk": "ATTACHMENT.ATT_UID",
+     "label": "Cópia digital do documento"
+    }
+   ],
+   "kind": "T",
+   "origin": "Novo",
+   "public_model": "Lei n.º 6-A/04 (Recursos Biológicos Aquáticos) — licenciamento da pesca",
+   "audit": true,
+   "active_flag": true,
+   "sync": false,
+   "checks": [
+    [
+     "CK_VCE_DATES",
+     "VCE_VALID_TO >= VCE_VALID_FROM"
+    ]
+   ],
+   "uc": "Gerir Embarcações",
+   "key": "vessel_certificate"
+  },
+  {
+   "schema": "fps",
+   "name": "VESSEL_ENGINE_TYPE",
+   "prefix": "VEN",
+   "logical": "Tipo de motor",
+   "desc": "Tipo de motor instalado. Prefixo corrigido de VET para VEN (colisão com Tipos de Eventos).",
+   "cols": [
+    {
+     "name": "ID",
+     "typ": "ID",
+     "desc": "Identificador do tipo de motor.",
+     "pk": true,
+     "label": "Identificador do tipo de motor"
+    },
+    {
+     "name": "NAME",
+     "typ": "VC(60)",
+     "desc": "Designação (ex.: Diesel interior, Fora de borda a gasolina).",
+     "label": "Designação"
+    },
+    {
+     "name": "FUEL_TYPE",
+     "typ": "VC(20)",
+     "desc": "Combustível (DIESEL, GASOLINE, OTHER).",
+     "check": "{c} IN ('DIESEL','GASOLINE','OTHER')",
+     "label": "Combustível",
+     "values": [
+      {
+       "value": "DIESEL",
+       "label": "Gasóleo"
+      },
+      {
+       "value": "GASOLINE",
+       "label": "Gasolina"
+      },
+      {
+       "value": "OTHER",
+       "label": "Outro"
+      }
+     ]
+    }
+   ],
+   "kind": "R",
+   "eid": "E012",
+   "origin": "Revisto",
+   "audit": false,
+   "active_flag": true,
+   "sync": false,
+   "uc": "Gerir Embarcações",
+   "key": "vessel_engine_type"
+  },
+  {
+   "schema": "fps",
+   "name": "VESSEL_EQUIPMENT",
+   "prefix": "VEQ",
+   "logical": "Equipamento",
+   "desc": "Equipamentos instalados na embarcação.",
+   "cols": [
+    {
+     "name": "ID",
+     "typ": "ID",
+     "desc": "Identificador do equipamento.",
+     "pk": true,
+     "label": "Identificador do equipamento"
+    },
+    {
+     "name": "VSL_ID",
+     "typ": "INT",
+     "desc": "Embarcação onde está instalado.",
+     "fk": "VESSEL.VSL_ID",
+     "label": "Embarcação onde está instalado"
+    },
+    {
+     "name": "VQT_ID",
+     "typ": "INT",
+     "desc": "Tipo de equipamento.",
+     "fk": "VESSEL_EQUIPMENT_TYPE.VQT_ID",
+     "label": "Tipo de equipamento"
+    },
+    {
+     "name": "FGT_ID",
+     "typ": "INT",
+     "desc": "Arte de pesca (se o equipamento for uma rede/arte).",
+     "null": true,
+     "fk": "FISHING_GEAR_TYPE.FGT_ID",
+     "label": "Arte de pesca"
+    },
+    {
+     "name": "NAME",
+     "typ": "VC(80)",
+     "desc": "Designação do equipamento.",
+     "label": "Designação do equipamento"
+    },
+    {
+     "name": "MANUFACTURER",
+     "typ": "VC(60)",
+     "desc": "Fabricante.",
+     "null": true,
+     "label": "Fabricante"
+    },
+    {
+     "name": "MODEL",
+     "typ": "VC(60)",
+     "desc": "Modelo.",
+     "null": true,
+     "label": "Modelo"
+    },
+    {
+     "name": "SERIAL_NO",
+     "typ": "VC(60)",
+     "desc": "Número de série.",
+     "null": true,
+     "label": "Número de série"
+    },
+    {
+     "name": "INSTALL_DATE",
+     "typ": "DATE",
+     "desc": "Data de instalação.",
+     "null": true,
+     "label": "Data de instalação"
+    },
+    {
+     "name": "TOTAL_COST",
+     "typ": "MONEY",
+     "desc": "Custo de aquisição e instalação.",
+     "default": "0",
+     "check": "{c} >= 0",
+     "label": "Custo de aquisição e instalação"
+    },
+    {
+     "name": "CUR_CODE",
+     "typ": "CH(3)",
+     "desc": "Moeda do custo.",
+     "null": true,
+     "fk": "CURRENCY.CUR_CODE",
+     "label": "Moeda do custo"
+    },
+    {
+     "name": "STATUS",
+     "typ": "VC(12)",
+     "desc": "Estado (substitui os códigos 0,1,3,4 do relatório).",
+     "default": "'OPERATIONAL'",
+     "check": "{c} IN ('OPERATIONAL','DAMAGED','MISSING','REMOVED','OTHER')",
+     "label": "Estado",
+     "values": [
+      {
+       "value": "OPERATIONAL",
+       "label": "Operacional",
+       "tone": "g"
+      },
+      {
+       "value": "DAMAGED",
+       "label": "Danificado",
+       "tone": "r"
+      },
+      {
+       "value": "MISSING",
+       "label": "Em falta",
+       "tone": "a"
+      },
+      {
+       "value": "REMOVED",
+       "label": "Retirado",
+       "tone": "n"
+      },
+      {
+       "value": "OTHER",
+       "label": "Outro"
+      }
+     ]
+    },
+    {
+     "name": "NEXT_INSPECTION_DATE",
+     "typ": "DATE",
+     "desc": "Próxima inspeção obrigatória.",
+     "null": true,
+     "label": "Próxima inspeção obrigatória"
+    },
+    {
+     "name": "REMARKS",
+     "typ": "VC(300)",
+     "desc": "Observações.",
+     "null": true,
+     "label": "Observações"
+    }
+   ],
+   "kind": "T",
+   "eid": "E010",
+   "origin": "Revisto",
+   "audit": true,
+   "active_flag": true,
+   "sync": false,
+   "uc": "Gerir Embarcações",
+   "key": "vessel_equipment"
+  },
+  {
+   "schema": "fps",
+   "name": "VESSEL_EQUIPMENT_TYPE",
+   "prefix": "VQT",
+   "logical": "Tipo de equipamento",
+   "desc": "Tipos de equipamento por categoria (pesca, navegação, segurança, comunicação, propulsão, refrigeração).",
+   "cols": [
+    {
+     "name": "ID",
+     "typ": "ID",
+     "desc": "Identificador do tipo.",
+     "pk": true,
+     "label": "Identificador do tipo"
+    },
+    {
+     "name": "NAME",
+     "typ": "VC(60)",
+     "desc": "Designação (ex.: Sonar, GPS, Rádio VHF, Jangada salva-vidas).",
+     "label": "Designação"
+    },
+    {
+     "name": "CATEGORY",
+     "typ": "VC(20)",
+     "desc": "Categoria.",
+     "check": "{c} IN ('FISHING','NAVIGATION','SAFETY','COMMUNICATION','PROPULSION','REFRIGERATION','OTHER')",
+     "label": "Categoria",
+     "values": [
+      {
+       "value": "FISHING",
+       "label": "Pesca"
+      },
+      {
+       "value": "NAVIGATION",
+       "label": "Navegação"
+      },
+      {
+       "value": "SAFETY",
+       "label": "Segurança"
+      },
+      {
+       "value": "COMMUNICATION",
+       "label": "Comunicações"
+      },
+      {
+       "value": "PROPULSION",
+       "label": "Propulsão"
+      },
+      {
+       "value": "REFRIGERATION",
+       "label": "Refrigeração"
+      },
+      {
+       "value": "OTHER",
+       "label": "Outro"
+      }
+     ]
+    },
+    {
+     "name": "REQUIRES_INSPECTION",
+     "typ": "BOOL",
+     "desc": "Se o equipamento tem inspeções periódicas obrigatórias (ex.: meios de salvação).",
+     "default": "FALSE",
+     "label": "Se o equipamento tem inspeções periódicas obrigatórias"
+    }
+   ],
+   "kind": "R",
+   "eid": "E011",
+   "origin": "Revisto",
+   "audit": false,
+   "active_flag": true,
+   "sync": false,
+   "uc": "Gerir Embarcações",
+   "key": "vessel_equipment_type"
+  },
+  {
+   "schema": "fps",
+   "name": "VESSEL_EVENTS",
+   "prefix": "VSE",
+   "logical": "Eventos da embarcação",
+   "desc": "Eventos e atividades na vida da embarcação, planeados ou não, com custo e duração.",
+   "cols": [
+    {
+     "name": "UID",
+     "typ": "UID",
+     "desc": "Identificador do evento (pode ser criado offline a bordo).",
+     "default": "uuidv7()",
+     "pk": true,
+     "label": "Identificador do evento"
+    },
+    {
+     "name": "VSL_ID",
+     "typ": "INT",
+     "desc": "Embarcação.",
+     "fk": "VESSEL.VSL_ID",
+     "label": "Embarcação"
+    },
+    {
+     "name": "VET_ID",
+     "typ": "INT",
+     "desc": "Tipo de evento.",
+     "fk": "VESSEL_EVENTS_TYPE.VET_ID",
+     "label": "Tipo de evento"
+    },
+    {
+     "name": "VLC_ID",
+     "typ": "INT",
+     "desc": "Fase do ciclo de vida em que o evento ocorreu.",
+     "fk": "VESSEL_LIFECYCLE.VLC_ID",
+     "label": "Fase do ciclo de vida em que o evento ocorreu"
+    },
+    {
+     "name": "DESCRIPTION",
+     "typ": "VC(200)",
+     "desc": "Descrição resumida.",
+     "label": "Descrição resumida"
+    },
+    {
+     "name": "DETAILED_DESCRIPTION",
+     "typ": "TEXT",
+     "desc": "Descrição detalhada.",
+     "null": true,
+     "label": "Descrição detalhada"
+    },
+    {
+     "name": "IS_PLANNED",
+     "typ": "BOOL",
+     "desc": "Se o evento foi planeado.",
+     "default": "FALSE",
+     "label": "Se o evento foi planeado"
+    },
+    {
+     "name": "STATUS",
+     "typ": "VC(12)",
+     "desc": "Estado do evento.",
+     "default": "'PLANNED'",
+     "check": "{c} IN ('PLANNED','IN_PROGRESS','DONE','CANCELLED')",
+     "label": "Estado do evento",
+     "values": [
+      {
+       "value": "PLANNED",
+       "label": "Planeado",
+       "tone": "b"
+      },
+      {
+       "value": "IN_PROGRESS",
+       "label": "Em curso",
+       "tone": "a"
+      },
+      {
+       "value": "DONE",
+       "label": "Concluído",
+       "tone": "g"
+      },
+      {
+       "value": "CANCELLED",
+       "label": "Cancelado",
+       "tone": "n"
+      }
+     ]
+    },
+    {
+     "name": "PLANNED_START",
+     "typ": "TS",
+     "desc": "Início planeado.",
+     "null": true,
+     "label": "Início planeado"
+    },
+    {
+     "name": "PLANNED_END",
+     "typ": "TS",
+     "desc": "Fim planeado.",
+     "null": true,
+     "label": "Fim planeado"
+    },
+    {
+     "name": "START_AT",
+     "typ": "TS",
+     "desc": "Início efetivo.",
+     "null": true,
+     "label": "Início efetivo"
+    },
+    {
+     "name": "END_AT",
+     "typ": "TS",
+     "desc": "Fim efetivo.",
+     "null": true,
+     "label": "Fim efetivo"
+    },
+    {
+     "name": "COST_IMPACT",
+     "typ": "MONEY",
+     "desc": "Custo do evento.",
+     "default": "0",
+     "check": "{c} >= 0",
+     "label": "Custo do evento"
+    },
+    {
+     "name": "CUR_CODE",
+     "typ": "CH(3)",
+     "desc": "Moeda do custo.",
+     "null": true,
+     "fk": "CURRENCY.CUR_CODE",
+     "label": "Moeda do custo"
+    },
+    {
+     "name": "COST_CLASS",
+     "typ": "VC(5)",
+     "desc": "CAPEX (soma ao custo da embarcação) ou OPEX (custo operacional).",
+     "default": "'OPEX'",
+     "check": "{c} IN ('CAPEX','OPEX','NONE')",
+     "label": "CAPEX",
+     "values": [
+      {
+       "value": "CAPEX",
+       "label": "Investimento (CAPEX)"
+      },
+      {
+       "value": "OPEX",
+       "label": "Gasto operacional (OPEX)"
+      },
+      {
+       "value": "NONE",
+       "label": "Nenhum"
+      }
+     ]
+    },
+    {
+     "name": "FIS_UID",
+     "typ": "UUID",
+     "desc": "Pesca durante a qual ocorreu (ex.: avaria no mar).",
+     "null": true,
+     "fk": "FISHING.FIS_UID",
+     "label": "Pesca durante a qual ocorreu"
+    },
+    {
+     "name": "LATITUDE",
+     "typ": "LAT",
+     "desc": "Latitude da ocorrência.",
+     "null": true,
+     "label": "Latitude da ocorrência"
+    },
+    {
+     "name": "LONGITUDE",
+     "typ": "LON",
+     "desc": "Longitude da ocorrência.",
+     "null": true,
+     "label": "Longitude da ocorrência"
+    },
+    {
+     "name": "EXTRA_DATA",
+     "typ": "JSON",
+     "desc": "Atributos adicionais definidos em EVENTS_TYPE_INFO.",
+     "null": true,
+     "label": "Atributos adicionais definidos em EVENTS_TYPE_INFO"
+    }
+   ],
+   "kind": "T",
+   "eid": "E014",
+   "origin": "Revisto",
+   "audit": true,
+   "active_flag": false,
+   "sync": true,
+   "checks": [
+    [
+     "CK_VSE_DATES",
+     "VSE_END_AT IS NULL OR VSE_START_AT IS NULL OR VSE_END_AT >= VSE_START_AT"
+    ]
+   ],
+   "indexes": [
+    [
+     "IX_VSE_VSL_START",
+     "VSE_VSL_ID, VSE_START_AT",
+     null
+    ]
+   ],
+   "uc": "Gerir Embarcações",
+   "key": "vessel_events"
+  },
+  {
+   "schema": "fps",
+   "name": "VESSEL_EVENTS_TYPE",
+   "prefix": "VET",
+   "logical": "Tipos de eventos",
+   "desc": "Tipos de eventos (instalação, licenciamento, manutenção, avaria, incidente, inspeção).",
+   "cols": [
+    {
+     "name": "ID",
+     "typ": "ID",
+     "desc": "Identificador do tipo.",
+     "pk": true,
+     "label": "Identificador do tipo"
+    },
+    {
+     "name": "NAME",
+     "typ": "VC(60)",
+     "desc": "Designação.",
+     "label": "Designação"
+    },
+    {
+     "name": "CATEGORY",
+     "typ": "VC(20)",
+     "desc": "Categoria.",
+     "check": "{c} IN ('CONSTRUCTION','LICENSING','MAINTENANCE','REPAIR','BREAKDOWN','INCIDENT','INSPECTION','OTHER')",
+     "label": "Categoria",
+     "values": [
+      {
+       "value": "CONSTRUCTION",
+       "label": "Construção"
+      },
+      {
+       "value": "LICENSING",
+       "label": "Licenciamento"
+      },
+      {
+       "value": "MAINTENANCE",
+       "label": "Manutenção"
+      },
+      {
+       "value": "REPAIR",
+       "label": "Reparação"
+      },
+      {
+       "value": "BREAKDOWN",
+       "label": "Avaria"
+      },
+      {
+       "value": "INCIDENT",
+       "label": "Incidente"
+      },
+      {
+       "value": "INSPECTION",
+       "label": "Inspeção"
+      },
+      {
+       "value": "OTHER",
+       "label": "Outro"
+      }
+     ]
+    },
+    {
+     "name": "DEFAULT_VSS_ID",
+     "typ": "INT",
+     "desc": "Estado que o evento impõe à embarcação ao iniciar (ex.: avaria → Avariada).",
+     "null": true,
+     "fk": "VESSEL_STATUS.VSS_ID",
+     "label": "Estado que o evento impõe à embarcação ao iniciar"
+    },
+    {
+     "name": "IS_MAINTENANCE",
+     "typ": "BOOL",
+     "desc": "Se exige detalhe de manutenção (VESSEL_MAINTENANCE_EVENT).",
+     "default": "FALSE",
+     "label": "Se exige detalhe de manutenção"
+    },
+    {
+     "name": "DEFAULT_COST_CLASS",
+     "typ": "VC(5)",
+     "desc": "Classificação de custo por defeito (CAPEX, OPEX, NONE).",
+     "default": "'OPEX'",
+     "check": "{c} IN ('CAPEX','OPEX','NONE')",
+     "label": "Classificação de custo por defeito",
+     "values": [
+      {
+       "value": "CAPEX",
+       "label": "Investimento (CAPEX)"
+      },
+      {
+       "value": "OPEX",
+       "label": "Gasto operacional (OPEX)"
+      },
+      {
+       "value": "NONE",
+       "label": "Nenhum"
+      }
+     ]
+    }
+   ],
+   "kind": "R",
+   "eid": "E015",
+   "origin": "Revisto",
+   "audit": false,
+   "active_flag": true,
+   "sync": false,
+   "uc": "Gerir Embarcações",
+   "key": "vessel_events_type"
+  },
+  {
+   "schema": "fps",
+   "name": "VESSEL_LIFECYCLE",
+   "prefix": "VLC",
+   "logical": "Ciclo de vida da embarcação",
+   "desc": "Fases do ciclo de vida (Desenho, Construção, Operação, Fim de vida), segundo Ang et al. (2017).",
+   "cols": [
+    {
+     "name": "ID",
+     "typ": "ID",
+     "desc": "Identificador da fase.",
+     "pk": true,
+     "label": "Identificador da fase"
+    },
+    {
+     "name": "CODE",
+     "typ": "VC(20)",
+     "desc": "Código (DESIGN, CONSTRUCTION, OPERATION, END_OF_LIFE).",
+     "unique": true,
+     "label": "Código"
+    },
+    {
+     "name": "NAME_PT",
+     "typ": "VC(50)",
+     "desc": "Designação em português.",
+     "label": "Designação em português"
+    },
+    {
+     "name": "SEQ",
+     "typ": "SMALLINT",
+     "desc": "Ordem da fase no ciclo de vida.",
+     "label": "Ordem da fase no ciclo de vida"
+    }
+   ],
+   "kind": "R",
+   "eid": "E019",
+   "origin": "Existente",
+   "audit": false,
+   "active_flag": false,
+   "sync": false,
+   "uc": "Gerir Embarcações",
+   "key": "vessel_lifecycle"
+  },
+  {
+   "schema": "fps",
+   "name": "VESSEL_LIFECYCLE_CHANGE",
+   "prefix": "VLCC",
+   "logical": "Mudança de ciclo de vida",
+   "desc": "Transições entre fases do ciclo de vida (regra FPL-001).",
+   "cols": [
+    {
+     "name": "ID",
+     "typ": "ID",
+     "desc": "Identificador da transição.",
+     "pk": true,
+     "label": "Identificador da transição"
+    },
+    {
+     "name": "VSL_ID",
+     "typ": "INT",
+     "desc": "Embarcação.",
+     "fk": "VESSEL.VSL_ID",
+     "label": "Embarcação"
+    },
+    {
+     "name": "FROM_VLC_ID",
+     "typ": "INT",
+     "desc": "Fase anterior.",
+     "null": true,
+     "fk": "VESSEL_LIFECYCLE.VLC_ID",
+     "label": "Fase anterior"
+    },
+    {
+     "name": "TO_VLC_ID",
+     "typ": "INT",
+     "desc": "Nova fase.",
+     "fk": "VESSEL_LIFECYCLE.VLC_ID",
+     "label": "Nova fase"
+    },
+    {
+     "name": "CHANGED_AT",
+     "typ": "TS",
+     "desc": "Data/hora da transição.",
+     "default": "now()",
+     "label": "Data/hora da transição"
+    },
+    {
+     "name": "REASON",
+     "typ": "VC(300)",
+     "desc": "Motivo/observações.",
+     "null": true,
+     "label": "Motivo/observações"
+    }
+   ],
+   "kind": "T",
+   "eid": "E020",
+   "origin": "Revisto",
+   "audit": true,
+   "active_flag": false,
+   "sync": false,
+   "uc": "Gerir Embarcações",
+   "key": "vessel_lifecycle_change"
+  },
+  {
+   "schema": "fps",
+   "name": "VESSEL_MAINTENANCE_EVENT",
+   "prefix": "VME",
+   "logical": "Evento de manutenção",
+   "desc": "Informação específica de manutenções (extensão 1:1 de VESSEL_EVENTS).",
+   "cols": [
+    {
+     "name": "ID",
+     "typ": "ID",
+     "desc": "Identificador da manutenção.",
+     "pk": true,
+     "label": "Identificador da manutenção"
+    },
+    {
+     "name": "VSE_UID",
+     "typ": "UUID",
+     "desc": "Evento associado.",
+     "fk": "VESSEL_EVENTS.VSE_UID",
+     "unique": true,
+     "label": "Evento associado"
+    },
+    {
+     "name": "MAINTENANCE_TYPE",
+     "typ": "VC(12)",
+     "desc": "Tipo segundo EN 13306.",
+     "check": "{c} IN ('PREVENTIVE','CORRECTIVE','PREDICTIVE')",
+     "std": "EN 13306",
+     "label": "Tipo segundo EN 13306",
+     "values": [
+      {
+       "value": "PREVENTIVE",
+       "label": "Preventiva"
+      },
+      {
+       "value": "CORRECTIVE",
+       "label": "Corretiva"
+      },
+      {
+       "value": "PREDICTIVE",
+       "label": "Preditiva"
+      }
+     ]
+    },
+    {
+     "name": "SUPPLIER_CPY_ID",
+     "typ": "INT",
+     "desc": "Estaleiro/oficina responsável.",
+     "null": true,
+     "fk": "COMPANY.CPY_ID",
+     "label": "Estaleiro/oficina responsável"
+    },
+    {
+     "name": "LOCATION_POR_ID",
+     "typ": "INT",
+     "desc": "Local onde foi realizada.",
+     "null": true,
+     "fk": "PORT.POR_ID",
+     "label": "Local onde foi realizada"
+    },
+    {
+     "name": "WORK_ORDER_NO",
+     "typ": "VC(30)",
+     "desc": "Número da ordem de trabalho.",
+     "null": true,
+     "label": "Número da ordem de trabalho"
+    },
+    {
+     "name": "ENGINE_HOURS",
+     "typ": "DEC(10,1)",
+     "desc": "Horas de motor no momento da manutenção.",
+     "null": true,
+     "label": "Horas de motor no momento da manutenção"
+    },
+    {
+     "name": "NEXT_DUE_DATE",
+     "typ": "DATE",
+     "desc": "Data prevista da próxima manutenção preventiva.",
+     "null": true,
+     "label": "Data prevista da próxima manutenção preventiva"
+    },
+    {
+     "name": "NEXT_DUE_ENGINE_HOURS",
+     "typ": "DEC(10,1)",
+     "desc": "Horas de motor previstas para a próxima manutenção.",
+     "null": true,
+     "label": "Horas de motor previstas para a próxima manutenção"
+    },
+    {
+     "name": "RESPONSIBLE_EMP_ID",
+     "typ": "INT",
+     "desc": "Responsável técnico interno.",
+     "null": true,
+     "fk": "EMPLOYEE.EMP_ID",
+     "label": "Responsável técnico interno"
+    },
+    {
+     "name": "RESULT",
+     "typ": "VC(10)",
+     "desc": "Resultado.",
+     "null": true,
+     "check": "{c} IN ('OK','PARTIAL','FAILED')",
+     "label": "Resultado",
+     "values": [
+      {
+       "value": "OK",
+       "label": "Concluída sem problemas"
+      },
+      {
+       "value": "PARTIAL",
+       "label": "Parcial"
+      },
+      {
+       "value": "FAILED",
+       "label": "Sem sucesso"
+      }
+     ]
+    }
+   ],
+   "kind": "T",
+   "eid": "E017",
+   "origin": "Revisto",
+   "public_model": "EN 13306:2017 — Maintenance terminology (preventiva, corretiva, preditiva)",
+   "audit": true,
+   "active_flag": false,
+   "sync": true,
+   "uc": "Gerir Embarcações",
+   "key": "vessel_maintenance_event"
+  },
+  {
+   "schema": "fps",
+   "name": "VESSEL_MAINTENANCE_EVENT_DETAILS",
+   "prefix": "VMED",
+   "logical": "Detalhes da manutenção",
+   "desc": "Linhas da manutenção: peças, materiais, mão-de-obra e serviços com custos.",
+   "cols": [
+    {
+     "name": "ID",
+     "typ": "ID",
+     "desc": "Identificador da linha.",
+     "pk": true,
+     "label": "Identificador da linha"
+    },
+    {
+     "name": "VME_ID",
+     "typ": "INT",
+     "desc": "Manutenção.",
+     "fk": "VESSEL_MAINTENANCE_EVENT.VME_ID",
+     "label": "Manutenção"
+    },
+    {
+     "name": "LINE_NO",
+     "typ": "SMALLINT",
+     "desc": "Número da linha.",
+     "label": "Número da linha"
+    },
+    {
+     "name": "ITEM_TYPE",
+     "typ": "VC(10)",
+     "desc": "Tipo de item.",
+     "check": "{c} IN ('PART','MATERIAL','LABOUR','SERVICE')",
+     "label": "Tipo de item",
+     "values": [
+      {
+       "value": "PART",
+       "label": "Peça"
+      },
+      {
+       "value": "MATERIAL",
+       "label": "Material"
+      },
+      {
+       "value": "LABOUR",
+       "label": "Mão de obra"
+      },
+      {
+       "value": "SERVICE",
+       "label": "Serviço"
+      }
+     ]
+    },
+    {
+     "name": "DESCRIPTION",
+     "typ": "VC(200)",
+     "desc": "Descrição do trabalho/material.",
+     "label": "Descrição do trabalho/material"
+    },
+    {
+     "name": "VEQ_ID",
+     "typ": "INT",
+     "desc": "Equipamento intervencionado.",
+     "null": true,
+     "fk": "VESSEL_EQUIPMENT.VEQ_ID",
+     "label": "Equipamento intervencionado"
+    },
+    {
+     "name": "QUANTITY",
+     "typ": "QTY",
+     "desc": "Quantidade.",
+     "default": "1",
+     "check": "{c} > 0",
+     "label": "Quantidade"
+    },
+    {
+     "name": "UOM_CODE",
+     "typ": "VC(3)",
+     "desc": "Unidade de medida.",
+     "default": "'H87'",
+     "fk": "UNIT_OF_MEASURE.UOM_CODE",
+     "label": "Unidade de medida"
+    },
+    {
+     "name": "UNIT_COST",
+     "typ": "MONEY",
+     "desc": "Custo unitário.",
+     "default": "0",
+     "label": "Custo unitário"
+    },
+    {
+     "name": "TOTAL_COST",
+     "typ": "MONEY",
+     "desc": "Custo total da linha (quantidade × custo unitário).",
+     "default": "0",
+     "label": "Custo total da linha"
+    },
+    {
+     "name": "CUR_CODE",
+     "typ": "CH(3)",
+     "desc": "Moeda.",
+     "default": "'AOA'",
+     "fk": "CURRENCY.CUR_CODE",
+     "label": "Moeda"
+    },
+    {
+     "name": "EXP_UID",
+     "typ": "UUID",
+     "desc": "Despesa correspondente no EMS.",
+     "null": true,
+     "fk": "EXPENSE.EXP_UID",
+     "label": "Despesa correspondente no EMS"
+    }
+   ],
+   "kind": "T",
+   "eid": "E018",
+   "origin": "Revisto",
+   "audit": true,
+   "active_flag": false,
+   "sync": true,
+   "uniques": [
+    [
+     "VME_ID",
+     "LINE_NO"
+    ]
+   ],
+   "uc": "Gerir Embarcações",
+   "key": "vessel_maintenance_event_details"
+  },
+  {
+   "schema": "fps",
+   "name": "VESSEL_PARTNERS",
+   "prefix": "VSP",
+   "logical": "Sócios da embarcação",
+   "desc": "Quotas atuais de cada sócio por embarcação (regras FPL-008 e FPL-009).",
+   "cols": [
+    {
+     "name": "ID",
+     "typ": "ID",
+     "desc": "Identificador da quota.",
+     "pk": true,
+     "label": "Identificador da quota"
+    },
+    {
+     "name": "VSL_ID",
+     "typ": "INT",
+     "desc": "Embarcação.",
+     "fk": "VESSEL.VSL_ID",
+     "label": "Embarcação"
+    },
+    {
+     "name": "CPP_ID",
+     "typ": "INT",
+     "desc": "Sócio.",
+     "fk": "COMPANY_PARTNER.CPP_ID",
+     "label": "Sócio"
+    },
+    {
+     "name": "SHARE_PERCENT",
+     "typ": "PCT",
+     "desc": "Percentagem da participação (0 < x ≤ 100). A soma das quotas ativas de uma embarcação tem de ser 100% (FPL-009).",
+     "check": "{c} > 0 AND {c} <= 100",
+     "label": "Percentagem da participação"
+    },
+    {
+     "name": "CAPITAL_AMOUNT",
+     "typ": "MONEY",
+     "desc": "Capital investido pelo sócio.",
+     "null": true,
+     "check": "{c} >= 0",
+     "label": "Capital investido pelo sócio"
+    },
+    {
+     "name": "CAPITAL_CUR_CODE",
+     "typ": "CH(3)",
+     "desc": "Moeda do capital investido.",
+     "null": true,
+     "fk": "CURRENCY.CUR_CODE",
+     "label": "Moeda do capital investido"
+    },
+    {
+     "name": "START_DATE",
+     "typ": "DATE",
+     "desc": "Data de início da participação.",
+     "label": "Data de início da participação"
+    },
+    {
+     "name": "END_DATE",
+     "typ": "DATE",
+     "desc": "Data de fim da participação (nulo = em vigor).",
+     "null": true,
+     "label": "Data de fim da participação"
+    }
+   ],
+   "kind": "T",
+   "eid": "E008",
+   "origin": "Revisto",
+   "audit": true,
+   "active_flag": true,
+   "sync": false,
+   "indexes": [
+    [
+     "UX_VSP_ACTIVE_PARTNER",
+     "VSP_VSL_ID, VSP_CPP_ID",
+     "VSP_IS_ACTIVE = {{true}}"
+    ]
+   ],
+   "uc": "Gerir Sócios",
+   "key": "vessel_partners"
+  },
+  {
+   "schema": "fps",
+   "name": "VESSEL_PARTNERS_HISTORY",
+   "prefix": "VPH",
+   "logical": "Histórico de quotas dos sócios",
+   "desc": "Movimentos nas quotas: entrada/saída de sócios, transferências, aumentos de capital.",
+   "cols": [
+    {
+     "name": "ID",
+     "typ": "ID",
+     "desc": "Identificador do movimento.",
+     "pk": true,
+     "label": "Identificador do movimento"
+    },
+    {
+     "name": "VSL_ID",
+     "typ": "INT",
+     "desc": "Embarcação.",
+     "fk": "VESSEL.VSL_ID",
+     "label": "Embarcação"
+    },
+    {
+     "name": "CPP_ID",
+     "typ": "INT",
+     "desc": "Sócio afetado.",
+     "fk": "COMPANY_PARTNER.CPP_ID",
+     "label": "Sócio afetado"
+    },
+    {
+     "name": "CHANGE_TYPE",
+     "typ": "VC(20)",
+     "desc": "Tipo de movimento.",
+     "check": "{c} IN ('ENTRY','EXIT','TRANSFER_IN','TRANSFER_OUT','CAPITAL_INCREASE','ADJUSTMENT')",
+     "label": "Tipo de movimento",
+     "values": [
+      {
+       "value": "ENTRY",
+       "label": "Entrada"
+      },
+      {
+       "value": "EXIT",
+       "label": "Saída"
+      },
+      {
+       "value": "TRANSFER_IN",
+       "label": "Transferência recebida"
+      },
+      {
+       "value": "TRANSFER_OUT",
+       "label": "Transferência cedida"
+      },
+      {
+       "value": "CAPITAL_INCREASE",
+       "label": "Aumento de capital"
+      },
+      {
+       "value": "ADJUSTMENT",
+       "label": "Ajuste"
+      }
+     ]
+    },
+    {
+     "name": "EFFECTIVE_DATE",
+     "typ": "DATE",
+     "desc": "Data de eficácia do movimento.",
+     "label": "Data de eficácia do movimento"
+    },
+    {
+     "name": "OLD_PERCENT",
+     "typ": "PCT",
+     "desc": "Percentagem antes do movimento.",
+     "default": "0",
+     "label": "Percentagem antes do movimento"
+    },
+    {
+     "name": "NEW_PERCENT",
+     "typ": "PCT",
+     "desc": "Percentagem após o movimento.",
+     "default": "0",
+     "label": "Percentagem após o movimento"
+    },
+    {
+     "name": "AMOUNT",
+     "typ": "MONEY",
+     "desc": "Valor envolvido (preço da transferência ou capital).",
+     "null": true,
+     "label": "Valor envolvido"
+    },
+    {
+     "name": "CUR_CODE",
+     "typ": "CH(3)",
+     "desc": "Moeda do valor.",
+     "null": true,
+     "fk": "CURRENCY.CUR_CODE",
+     "label": "Moeda do valor"
+    },
+    {
+     "name": "COUNTERPARTY_CPP_ID",
+     "typ": "INT",
+     "desc": "Sócio contraparte numa transferência.",
+     "null": true,
+     "fk": "COMPANY_PARTNER.CPP_ID",
+     "label": "Sócio contraparte numa transferência"
+    },
+    {
+     "name": "DOCUMENT_ATT_UID",
+     "typ": "UUID",
+     "desc": "Documento de suporte (acordo, escritura).",
+     "null": true,
+     "fk": "ATTACHMENT.ATT_UID",
+     "label": "Documento de suporte"
+    },
+    {
+     "name": "REMARKS",
+     "typ": "VC(300)",
+     "desc": "Observações.",
+     "null": true,
+     "label": "Observações"
+    }
+   ],
+   "kind": "T",
+   "eid": "E009",
+   "origin": "Revisto",
+   "audit": true,
+   "active_flag": false,
+   "sync": false,
+   "uc": "Gerir Sócios",
+   "key": "vessel_partners_history"
+  },
+  {
+   "schema": "fps",
+   "name": "VESSEL_STATUS",
+   "prefix": "VSS",
+   "logical": "Estado da embarcação",
+   "desc": "Estados possíveis por fase de ciclo de vida (na Operação: Operacional, Avariada, Em manutenção, Inoperacional).",
+   "cols": [
+    {
+     "name": "ID",
+     "typ": "ID",
+     "desc": "Identificador do estado.",
+     "pk": true,
+     "label": "Identificador do estado"
+    },
+    {
+     "name": "CODE",
+     "typ": "VC(20)",
+     "desc": "Código (OPERATIONAL, BROKEN_DOWN, IN_MAINTENANCE, INOPERATIONAL, ...).",
+     "unique": true,
+     "label": "Código"
+    },
+    {
+     "name": "NAME_PT",
+     "typ": "VC(50)",
+     "desc": "Designação em português.",
+     "label": "Designação em português"
+    },
+    {
+     "name": "VLC_ID",
+     "typ": "INT",
+     "desc": "Fase do ciclo de vida em que o estado é válido.",
+     "fk": "VESSEL_LIFECYCLE.VLC_ID",
+     "label": "Fase do ciclo de vida em que o estado é válido"
+    },
+    {
+     "name": "ALLOWS_FISHING",
+     "typ": "BOOL",
+     "desc": "Se TRUE, a embarcação pode ter pescas planeadas/iniciadas (regra FPL-002).",
+     "default": "FALSE",
+     "label": "Se TRUE, a embarcação pode ter pescas planeadas/iniciadas"
+    }
+   ],
+   "kind": "R",
+   "eid": "E021",
+   "origin": "Existente",
+   "audit": false,
+   "active_flag": false,
+   "sync": false,
+   "uc": "Gerir Embarcações",
+   "key": "vessel_status"
+  },
+  {
+   "schema": "fps",
+   "name": "VESSEL_STATUS_CHANGE",
+   "prefix": "VSC",
+   "logical": "Mudança de estado da embarcação",
+   "desc": "Transições de estado (normalmente despoletadas por um evento: manutenção, avaria).",
+   "cols": [
+    {
+     "name": "ID",
+     "typ": "BIGID",
+     "desc": "Identificador da transição.",
+     "pk": true,
+     "label": "Identificador da transição"
+    },
+    {
+     "name": "VSL_ID",
+     "typ": "INT",
+     "desc": "Embarcação.",
+     "fk": "VESSEL.VSL_ID",
+     "label": "Embarcação"
+    },
+    {
+     "name": "FROM_VSS_ID",
+     "typ": "INT",
+     "desc": "Estado anterior.",
+     "null": true,
+     "fk": "VESSEL_STATUS.VSS_ID",
+     "label": "Estado anterior"
+    },
+    {
+     "name": "TO_VSS_ID",
+     "typ": "INT",
+     "desc": "Novo estado.",
+     "fk": "VESSEL_STATUS.VSS_ID",
+     "label": "Novo estado"
+    },
+    {
+     "name": "CHANGED_AT",
+     "typ": "TS",
+     "desc": "Data/hora da transição.",
+     "default": "now()",
+     "label": "Data/hora da transição"
+    },
+    {
+     "name": "VSE_UID",
+     "typ": "UUID",
+     "desc": "Evento que despoletou a transição.",
+     "null": true,
+     "fk": "VESSEL_EVENTS.VSE_UID",
+     "label": "Evento que despoletou a transição"
+    },
+    {
+     "name": "REASON",
+     "typ": "VC(300)",
+     "desc": "Motivo.",
+     "null": true,
+     "label": "Motivo"
+    }
+   ],
+   "kind": "T",
+   "eid": "E022",
+   "origin": "Revisto",
+   "audit": true,
+   "active_flag": false,
+   "sync": true,
+   "uc": "Gerir Embarcações",
+   "key": "vessel_status_change"
+  },
+  {
+   "schema": "fps",
+   "name": "VESSEL_TANKS_DETAILS",
+   "prefix": "VTD",
+   "logical": "Detalhes dos tanques",
+   "desc": "Tanques/porões da embarcação, dimensões e tipo de conservação.",
+   "cols": [
+    {
+     "name": "ID",
+     "typ": "ID",
+     "desc": "Identificador do tanque.",
+     "pk": true,
+     "label": "Identificador do tanque"
+    },
+    {
+     "name": "VSL_ID",
+     "typ": "INT",
+     "desc": "Embarcação.",
+     "fk": "VESSEL.VSL_ID",
+     "label": "Embarcação"
+    },
+    {
+     "name": "NAME",
+     "typ": "VC(40)",
+     "desc": "Designação (ex.: Porão 1 BB).",
+     "label": "Designação"
+    },
+    {
+     "name": "TANK_TYPE",
+     "typ": "VC(12)",
+     "desc": "Tipo de tanque.",
+     "check": "{c} IN ('FISH_HOLD','FUEL','WATER','OTHER')",
+     "label": "Tipo de tanque",
+     "values": [
+      {
+       "value": "FISH_HOLD",
+       "label": "Porão de peixe"
+      },
+      {
+       "value": "FUEL",
+       "label": "Combustível"
+      },
+      {
+       "value": "WATER",
+       "label": "Água"
+      },
+      {
+       "value": "OTHER",
+       "label": "Outro"
+      }
+     ]
+    },
+    {
+     "name": "PRESERVATION",
+     "typ": "VC(10)",
+     "desc": "Conservação: NONE, ICE (gelo), RSW (água do mar refrigerada), CSW (água do mar arrefecida), FREEZER.",
+     "default": "'NONE'",
+     "check": "{c} IN ('NONE','ICE','RSW','CSW','FREEZER')",
+     "label": "Conservação",
+     "values": [
+      {
+       "value": "NONE",
+       "label": "Sem conservação"
+      },
+      {
+       "value": "ICE",
+       "label": "Gelo"
+      },
+      {
+       "value": "RSW",
+       "label": "Água do mar refrigerada (RSW)"
+      },
+      {
+       "value": "CSW",
+       "label": "Água do mar com gelo (CSW)"
+      },
+      {
+       "value": "FREEZER",
+       "label": "Congelação"
+      }
+     ]
+    },
+    {
+     "name": "LENGTH_M",
+     "typ": "DEC(6,2)",
+     "desc": "Comprimento em metros.",
+     "null": true,
+     "label": "Comprimento em metros"
+    },
+    {
+     "name": "WIDTH_M",
+     "typ": "DEC(6,2)",
+     "desc": "Largura em metros.",
+     "null": true,
+     "label": "Largura em metros"
+    },
+    {
+     "name": "HEIGHT_M",
+     "typ": "DEC(6,2)",
+     "desc": "Altura em metros.",
+     "null": true,
+     "label": "Altura em metros"
+    },
+    {
+     "name": "VOLUME_M3",
+     "typ": "DEC(8,3)",
+     "desc": "Volume útil em m³ (medido ou calculado).",
+     "check": "{c} > 0",
+     "label": "Volume útil em m³"
+    },
+    {
+     "name": "KG_PER_M3",
+     "typ": "DEC(8,2)",
+     "desc": "Fator de conversão volume→peso usado na estimativa de produção (específico do tanque e conservação).",
+     "null": true,
+     "label": "Fator de conversão volume→peso usado na estimativa de pro…"
+    }
+   ],
+   "kind": "R",
+   "eid": "E013",
+   "origin": "Revisto",
+   "audit": true,
+   "active_flag": true,
+   "sync": false,
+   "uc": "Gerir Embarcações",
+   "key": "vessel_tanks_details"
+  },
+  {
+   "schema": "fps",
+   "name": "VESSEL_TYPE",
+   "prefix": "VST",
+   "logical": "Tipo de embarcação",
+   "desc": "Classificação do tipo de embarcação de pesca (ex.: cercador com retenida).",
+   "cols": [
+    {
+     "name": "ID",
+     "typ": "ID",
+     "desc": "Identificador do tipo.",
+     "pk": true,
+     "label": "Identificador do tipo"
+    },
+    {
+     "name": "NAME",
+     "typ": "VC(80)",
+     "desc": "Designação em português.",
+     "label": "Designação em português"
+    },
+    {
+     "name": "ISSCFV_CODE",
+     "typ": "VC(10)",
+     "desc": "Código ISSCFV (FAO CWP).",
+     "null": true,
+     "std": "FAO ISSCFV",
+     "label": "Código ISSCFV"
+    },
+    {
+     "name": "ISSCFV_ABBREV",
+     "typ": "VC(5)",
+     "desc": "Abreviatura padrão ISSCFV.",
+     "null": true,
+     "label": "Abreviatura padrão ISSCFV"
+    }
+   ],
+   "kind": "R",
+   "eid": "E002",
+   "origin": "Revisto",
+   "public_model": "FAO ISSCFV — International Standard Statistical Classification of Fishery Vessels",
+   "audit": false,
+   "active_flag": true,
+   "sync": false,
+   "uc": "Gerir Embarcações",
+   "key": "vessel_type"
+  },
+  {
+   "schema": "fps",
+   "name": "EMPLOYEE",
+   "prefix": "EMP",
+   "logical": "Empregado",
+   "desc": "Dados do pessoal (tripulação, vendedoras e pessoal de terra), incluindo informação exigida por lei. Funde PERSONNEL do SQLite.",
+   "cols": [
+    {
+     "name": "ID",
+     "typ": "ID",
+     "desc": "Identificador do empregado.",
+     "pk": true,
+     "label": "Identificador do empregado"
+    },
+    {
+     "name": "NUMBER",
+     "typ": "VC(15)",
+     "desc": "Número mecanográfico.",
+     "unique": true,
+     "label": "Número mecanográfico"
+    },
+    {
+     "name": "FULL_NAME",
+     "typ": "VC(150)",
+     "desc": "Nome completo.",
+     "label": "Nome completo"
+    },
+    {
+     "name": "SHORT_NAME",
+     "typ": "VC(40)",
+     "desc": "Nome curto/alcunha usado no dia-a-dia.",
+     "null": true,
+     "label": "Nome curto/alcunha usado no dia-a-dia"
+    },
+    {
+     "name": "SEX",
+     "typ": "SMALLINT",
+     "desc": "Sexo segundo ISO/IEC 5218 (0 desconhecido, 1 masculino, 2 feminino, 9 não aplicável).",
+     "default": "0",
+     "check": "{c} IN (0,1,2,9)",
+     "std": "ISO/IEC 5218",
+     "label": "Sexo segundo ISO/IEC 5218",
+     "values": [
+      {
+       "value": 0,
+       "label": "Desconhecido"
+      },
+      {
+       "value": 1,
+       "label": "Masculino"
+      },
+      {
+       "value": 2,
+       "label": "Feminino"
+      },
+      {
+       "value": 9,
+       "label": "Não aplicável"
+      }
+     ]
+    },
+    {
+     "name": "BIRTH_DATE",
+     "typ": "DATE",
+     "desc": "Data de nascimento.",
+     "null": true,
+     "label": "Data de nascimento"
+    },
+    {
+     "name": "NATIONALITY_CTR_CODE",
+     "typ": "CH(3)",
+     "desc": "Nacionalidade.",
+     "default": "'AGO'",
+     "fk": "COUNTRY.CTR_CODE",
+     "label": "Nacionalidade"
+    },
+    {
+     "name": "IDT_ID",
+     "typ": "INT",
+     "desc": "Tipo de documento de identificação.",
+     "null": true,
+     "fk": "ID_DOCUMENT_TYPE.IDT_ID",
+     "label": "Tipo de documento de identificação"
+    },
+    {
+     "name": "ID_DOC_NO",
+     "typ": "VC(30)",
+     "desc": "Número do documento de identificação.",
+     "null": true,
+     "label": "Número do documento de identificação"
+    },
+    {
+     "name": "ID_DOC_EXPIRY",
+     "typ": "DATE",
+     "desc": "Validade do documento de identificação.",
+     "null": true,
+     "label": "Validade do documento de identificação"
+    },
+    {
+     "name": "TAX_ID",
+     "typ": "VC(20)",
+     "desc": "NIF.",
+     "null": true,
+     "label": "NIF"
+    },
+    {
+     "name": "SOCIAL_SECURITY_NO",
+     "typ": "VC(20)",
+     "desc": "Número de inscrição no INSS.",
+     "null": true,
+     "label": "Número de inscrição no INSS"
+    },
+    {
+     "name": "SEAFARER_BOOK_NO",
+     "typ": "VC(30)",
+     "desc": "Número da cédula marítima (tripulação).",
+     "null": true,
+     "label": "Número da cédula marítima"
+    },
+    {
+     "name": "SEAFARER_BOOK_EXPIRY",
+     "typ": "DATE",
+     "desc": "Validade da cédula marítima.",
+     "null": true,
+     "label": "Validade da cédula marítima"
+    },
+    {
+     "name": "PHONE",
+     "typ": "VC(16)",
+     "desc": "Telefone E.164.",
+     "null": true,
+     "check": "{{regex({c}, '^\\+[1-9][0-9]{6,14}$')}}",
+     "label": "Telefone E.164"
+    },
+    {
+     "name": "EMAIL",
+     "typ": "VC(254)",
+     "desc": "Correio eletrónico.",
+     "null": true,
+     "label": "Correio eletrónico"
+    },
+    {
+     "name": "ADDRESS",
+     "typ": "VC(200)",
+     "desc": "Morada.",
+     "null": true,
+     "label": "Morada"
+    },
+    {
+     "name": "EMERGENCY_CONTACT",
+     "typ": "VC(150)",
+     "desc": "Nome e telefone do contacto de emergência.",
+     "null": true,
+     "label": "Nome e telefone do contacto de emergência"
+    },
+    {
+     "name": "EPT_ID",
+     "typ": "INT",
+     "desc": "Tipo de empregado.",
+     "fk": "EMPLOYEE_TYPE.EPT_ID",
+     "label": "Tipo de empregado"
+    },
+    {
+     "name": "EJC_ID",
+     "typ": "INT",
+     "desc": "Categoria profissional.",
+     "fk": "EMPLOYEE_JOB_CATEGORY.EJC_ID",
+     "label": "Categoria profissional"
+    },
+    {
+     "name": "HIRE_DATE",
+     "typ": "DATE",
+     "desc": "Data de admissão.",
+     "label": "Data de admissão"
+    },
+    {
+     "name": "TERMINATION_DATE",
+     "typ": "DATE",
+     "desc": "Data de cessação.",
+     "null": true,
+     "label": "Data de cessação"
+    },
+    {
+     "name": "STATUS",
+     "typ": "VC(12)",
+     "desc": "Situação (do SQLite EMPLOYEE_STATUS).",
+     "default": "'ACTIVE'",
+     "check": "{c} IN ('ACTIVE','ON_LEAVE','SUSPENDED','TERMINATED')",
+     "label": "Situação",
+     "values": [
+      {
+       "value": "ACTIVE",
+       "label": "Ativo",
+       "tone": "g"
+      },
+      {
+       "value": "ON_LEAVE",
+       "label": "De licença",
+       "tone": "a"
+      },
+      {
+       "value": "SUSPENDED",
+       "label": "Suspenso",
+       "tone": "r"
+      },
+      {
+       "value": "TERMINATED",
+       "label": "Saiu",
+       "tone": "n"
+      }
+     ]
+    },
+    {
+     "name": "BASE_SALARY",
+     "typ": "MONEY",
+     "desc": "Salário base mensal (assalariados).",
+     "default": "0",
+     "check": "{c} >= 0",
+     "label": "Salário base mensal"
+    },
+    {
+     "name": "SALARY_CUR_CODE",
+     "typ": "CH(3)",
+     "desc": "Moeda do salário.",
+     "default": "'AOA'",
+     "fk": "CURRENCY.CUR_CODE",
+     "label": "Moeda do salário"
+    },
+    {
+     "name": "SHARE_POINTS",
+     "typ": "DEC(5,2)",
+     "desc": "Pontos de quinhão individuais (substitui PaymtPerc do SQLite); nulo = valor da categoria.",
+     "null": true,
+     "label": "Pontos de quinhão individuais"
+    },
+    {
+     "name": "PHOTO_ATT_UID",
+     "typ": "UUID",
+     "desc": "Fotografia.",
+     "null": true,
+     "fk": "ATTACHMENT.ATT_UID",
+     "label": "Fotografia"
+    }
+   ],
+   "kind": "T",
+   "eid": "E023",
+   "origin": "Revisto",
+   "public_model": "ISO/IEC 5218 (sexo); ITU-T E.164 (telefone); Lei n.º 12/23 (Lei Geral do Trabalho)",
+   "audit": true,
+   "active_flag": true,
+   "sync": false,
+   "checks": [
+    [
+     "CK_EMP_DATES",
+     "EMP_TERMINATION_DATE IS NULL OR EMP_TERMINATION_DATE >= EMP_HIRE_DATE"
+    ]
+   ],
+   "uc": "Gerir Pessoal",
+   "key": "employee"
+  },
+  {
+   "schema": "fps",
+   "name": "EMPLOYEE_ABSENCE",
+   "prefix": "EAB",
+   "logical": "Ausências",
+   "desc": "Ausências do pessoal (necessárias para o Relatório do Pessoal, FPS-RF-005.c). Apenas o tipo é registado — sem dados clínicos.",
+   "cols": [
+    {
+     "name": "UID",
+     "typ": "UID",
+     "desc": "Identificador da ausência.",
+     "default": "uuidv7()",
+     "pk": true,
+     "label": "Identificador da ausência"
+    },
+    {
+     "name": "EMP_ID",
+     "typ": "INT",
+     "desc": "Empregado.",
+     "fk": "EMPLOYEE.EMP_ID",
+     "label": "Empregado"
+    },
+    {
+     "name": "ABSENCE_TYPE",
+     "typ": "VC(15)",
+     "desc": "Tipo de ausência.",
+     "check": "{c} IN ('VACATION','SICK_LEAVE','JUSTIFIED','UNJUSTIFIED','OTHER')",
+     "label": "Tipo de ausência",
+     "values": [
+      {
+       "value": "VACATION",
+       "label": "Férias"
+      },
+      {
+       "value": "SICK_LEAVE",
+       "label": "Doença"
+      },
+      {
+       "value": "JUSTIFIED",
+       "label": "Justificada"
+      },
+      {
+       "value": "UNJUSTIFIED",
+       "label": "Injustificada"
+      },
+      {
+       "value": "OTHER",
+       "label": "Outro"
+      }
+     ]
+    },
+    {
+     "name": "START_DATE",
+     "typ": "DATE",
+     "desc": "Início.",
+     "label": "Início"
+    },
+    {
+     "name": "END_DATE",
+     "typ": "DATE",
+     "desc": "Fim.",
+     "label": "Fim"
+    },
+    {
+     "name": "REMARKS",
+     "typ": "VC(200)",
+     "desc": "Observações (sem informação clínica).",
+     "null": true,
+     "label": "Observações"
+    }
+   ],
+   "kind": "T",
+   "origin": "Novo",
+   "audit": true,
+   "active_flag": false,
+   "sync": true,
+   "checks": [
+    [
+     "CK_EAB_DATES",
+     "EAB_END_DATE >= EAB_START_DATE"
+    ]
+   ],
+   "uc": "Gerir Pessoal",
+   "key": "employee_absence"
+  },
+  {
+   "schema": "fps",
+   "name": "EMPLOYEE_JOB_CATEGORY",
+   "prefix": "EJC",
+   "logical": "Categoria profissional",
+   "desc": "Categoria do empregado (mestre, contramestre, maquinista, marinheiro, argoleiro, cozinheiro, vendedora, administrativo) mapeada para a ISCO-08.",
+   "cols": [
+    {
+     "name": "ID",
+     "typ": "ID",
+     "desc": "Identificador.",
+     "pk": true,
+     "label": "Identificador"
+    },
+    {
+     "name": "NAME",
+     "typ": "VC(50)",
+     "desc": "Designação local.",
+     "label": "Designação local"
+    },
+    {
+     "name": "ISCO08_CODE",
+     "typ": "CH(4)",
+     "desc": "Grupo unitário ISCO-08 correspondente.",
+     "null": true,
+     "std": "ISCO-08",
+     "label": "Grupo unitário ISCO-08 correspondente"
+    },
+    {
+     "name": "IS_CREW",
+     "typ": "BOOL",
+     "desc": "Se a categoria embarca (tripulação).",
+     "default": "TRUE",
+     "label": "Se a categoria embarca"
+    },
+    {
+     "name": "CAN_BE_MASTER",
+     "typ": "BOOL",
+     "desc": "Se pode comandar a embarcação (mestre/arrais).",
+     "default": "FALSE",
+     "label": "Se pode comandar a embarcação"
+    },
+    {
+     "name": "DEFAULT_SHARE_POINTS",
+     "typ": "DEC(5,2)",
+     "desc": "Pontos de quinhão por defeito para remuneração à parte.",
+     "default": "1",
+     "label": "Pontos de quinhão por defeito para remuneração à parte"
+    }
+   ],
+   "kind": "R",
+   "eid": "E025",
+   "origin": "Revisto",
+   "public_model": "ILO ISCO-08 — International Standard Classification of Occupations",
+   "audit": false,
+   "active_flag": true,
+   "sync": false,
+   "uc": "Gerir Pessoal",
+   "key": "employee_job_category"
+  },
+  {
+   "schema": "fps",
+   "name": "EMPLOYEE_TYPE",
+   "prefix": "EPT",
+   "logical": "Tipo de empregado",
+   "desc": "Vínculo e forma de remuneração (assalariado, avençado/à parte, diarista).",
+   "cols": [
+    {
+     "name": "ID",
+     "typ": "ID",
+     "desc": "Identificador.",
+     "pk": true,
+     "label": "Identificador"
+    },
+    {
+     "name": "NAME",
+     "typ": "VC(50)",
+     "desc": "Designação.",
+     "label": "Designação"
+    },
+    {
+     "name": "PAY_SCHEME",
+     "typ": "VC(15)",
+     "desc": "Esquema de remuneração.",
+     "check": "{c} IN ('MONTHLY_SALARY','CATCH_SHARE','PER_TRIP','DAILY')",
+     "label": "Esquema de remuneração",
+     "values": [
+      {
+       "value": "MONTHLY_SALARY",
+       "label": "Salário mensal"
+      },
+      {
+       "value": "CATCH_SHARE",
+       "label": "Quinhão da pesca"
+      },
+      {
+       "value": "PER_TRIP",
+       "label": "Por viagem"
+      },
+      {
+       "value": "DAILY",
+       "label": "Diária"
+      }
+     ]
+    }
+   ],
+   "kind": "R",
+   "eid": "E024",
+   "origin": "Revisto",
+   "audit": false,
+   "active_flag": true,
+   "sync": false,
+   "uc": "Gerir Pessoal",
+   "key": "employee_type"
+  },
+  {
+   "schema": "fps",
+   "name": "BOATS",
+   "prefix": "BTS",
+   "logical": "Barcos de apoio",
+   "desc": "Pequenas embarcações (botes/chatas) contratadas para apoiar o cerco.",
+   "cols": [
+    {
+     "name": "ID",
+     "typ": "ID",
+     "desc": "Identificador.",
+     "pk": true,
+     "label": "Identificador"
+    },
+    {
+     "name": "NAME",
+     "typ": "VC(60)",
+     "desc": "Nome do barco.",
+     "label": "Nome do barco"
+    },
+    {
+     "name": "REGISTRATION_NO",
+     "typ": "VC(30)",
+     "desc": "Matrícula.",
+     "null": true,
+     "label": "Matrícula"
+    },
+    {
+     "name": "OWNER_CPY_ID",
+     "typ": "INT",
+     "desc": "Proprietário.",
+     "null": true,
+     "fk": "COMPANY.CPY_ID",
+     "label": "Proprietário"
+    },
+    {
+     "name": "LENGTH_M",
+     "typ": "DEC(5,2)",
+     "desc": "Comprimento (m).",
+     "null": true,
+     "label": "Comprimento"
+    },
+    {
+     "name": "ENGINE_HP",
+     "typ": "DEC(6,1)",
+     "desc": "Potência do motor (cv).",
+     "null": true,
+     "label": "Potência do motor"
+    },
+    {
+     "name": "CONTACT_PHONE",
+     "typ": "VC(16)",
+     "desc": "Telefone de contacto.",
+     "null": true,
+     "label": "Telefone de contacto"
+    }
+   ],
+   "kind": "R",
+   "eid": "E034",
+   "origin": "Revisto",
+   "audit": true,
+   "active_flag": true,
+   "sync": false,
+   "uc": "Gerir Embarcações",
+   "key": "boats"
+  },
+  {
+   "schema": "fps",
+   "name": "CLIMATE_INFO",
+   "prefix": "CLI",
+   "logical": "Clima (meteorologia marinha)",
+   "desc": "Previsões e observações meteorológicas e de agitação marítima por ponto/zona.",
+   "cols": [
+    {
+     "name": "ID",
+     "typ": "BIGID",
+     "desc": "Identificador.",
+     "pk": true,
+     "label": "Identificador"
+    },
+    {
+     "name": "FIA_ID",
+     "typ": "INT",
+     "desc": "Zona de pesca (quando a previsão é por zona).",
+     "null": true,
+     "fk": "FISHING_AREA.FIA_ID",
+     "label": "Zona de pesca"
+    },
+    {
+     "name": "LATITUDE",
+     "typ": "LAT",
+     "desc": "Latitude do ponto.",
+     "label": "Latitude do ponto"
+    },
+    {
+     "name": "LONGITUDE",
+     "typ": "LON",
+     "desc": "Longitude do ponto.",
+     "label": "Longitude do ponto"
+    },
+    {
+     "name": "VALID_AT",
+     "typ": "TS",
+     "desc": "Instante a que os valores se referem.",
+     "label": "Instante a que os valores se referem"
+    },
+    {
+     "name": "ISSUED_AT",
+     "typ": "TS",
+     "desc": "Instante de emissão da previsão.",
+     "null": true,
+     "label": "Instante de emissão da previsão"
+    },
+    {
+     "name": "IS_OBSERVED",
+     "typ": "BOOL",
+     "desc": "TRUE se for observação registada a bordo; FALSE se previsão.",
+     "default": "FALSE",
+     "label": "TRUE se for observação registada a bordo"
+    },
+    {
+     "name": "WIND_SPEED_KN",
+     "typ": "DEC(5,1)",
+     "desc": "Velocidade do vento (nós).",
+     "null": true,
+     "label": "Velocidade do vento"
+    },
+    {
+     "name": "WIND_GUST_KN",
+     "typ": "DEC(5,1)",
+     "desc": "Rajada (nós).",
+     "null": true,
+     "label": "Rajada"
+    },
+    {
+     "name": "WIND_DIR_DEG",
+     "typ": "SMALLINT",
+     "desc": "Direção do vento (graus).",
+     "null": true,
+     "check": "{c} BETWEEN 0 AND 360",
+     "label": "Direção do vento"
+    },
+    {
+     "name": "BEAUFORT",
+     "typ": "SMALLINT",
+     "desc": "Força do vento na escala de Beaufort (derivada).",
+     "null": true,
+     "check": "{c} BETWEEN 0 AND 12",
+     "label": "Força do vento na escala de Beaufort"
+    },
+    {
+     "name": "WAVE_HEIGHT_M",
+     "typ": "DEC(4,2)",
+     "desc": "Altura significativa da onda (m).",
+     "null": true,
+     "label": "Altura significativa da onda"
+    },
+    {
+     "name": "WAVE_PERIOD_S",
+     "typ": "DEC(4,1)",
+     "desc": "Período da onda (s).",
+     "null": true,
+     "label": "Período da onda"
+    },
+    {
+     "name": "WAVE_DIR_DEG",
+     "typ": "SMALLINT",
+     "desc": "Direção da onda (graus).",
+     "null": true,
+     "label": "Direção da onda"
+    },
+    {
+     "name": "SWELL_HEIGHT_M",
+     "typ": "DEC(4,2)",
+     "desc": "Altura da ondulação (swell) (m).",
+     "null": true,
+     "label": "Altura da ondulação"
+    },
+    {
+     "name": "PRECIPITATION_MM",
+     "typ": "DEC(5,1)",
+     "desc": "Precipitação (mm).",
+     "null": true,
+     "label": "Precipitação"
+    },
+    {
+     "name": "VISIBILITY_KM",
+     "typ": "DEC(5,1)",
+     "desc": "Visibilidade (km).",
+     "null": true,
+     "label": "Visibilidade"
+    },
+    {
+     "name": "AIR_TEMP_C",
+     "typ": "DEC(4,1)",
+     "desc": "Temperatura do ar (°C).",
+     "null": true,
+     "label": "Temperatura do ar"
+    },
+    {
+     "name": "SEA_SURFACE_TEMP_C",
+     "typ": "DEC(4,1)",
+     "desc": "Temperatura da superfície do mar (°C).",
+     "null": true,
+     "label": "Temperatura da superfície do mar"
+    },
+    {
+     "name": "PRESSURE_HPA",
+     "typ": "DEC(6,1)",
+     "desc": "Pressão atmosférica (hPa).",
+     "null": true,
+     "label": "Pressão atmosférica"
+    },
+    {
+     "name": "SOURCE",
+     "typ": "VC(20)",
+     "desc": "Fonte (OPEN_METEO, WINDY, CREW).",
+     "check": "{c} IN ('OPEN_METEO','WINDY','CREW','OTHER')",
+     "label": "Fonte",
+     "values": [
+      {
+       "value": "OPEN_METEO",
+       "label": "Open-Meteo"
+      },
+      {
+       "value": "WINDY",
+       "label": "Windy"
+      },
+      {
+       "value": "CREW",
+       "label": "Tripulação"
+      },
+      {
+       "value": "OTHER",
+       "label": "Outro"
+      }
+     ]
+    },
+    {
+     "name": "MODEL",
+     "typ": "VC(40)",
+     "desc": "Modelo numérico usado pela fonte.",
+     "null": true,
+     "label": "Modelo numérico usado pela fonte"
+    }
+   ],
+   "kind": "S",
+   "eid": "E027",
+   "origin": "Revisto",
+   "public_model": "Variáveis Open-Meteo Marine/Weather API e Windy Point Forecast; escala de Beaufort (WMO)",
+   "audit": false,
+   "active_flag": false,
+   "sync": false,
+   "indexes": [
+    [
+     "IX_CLI_POINT_TIME",
+     "CLI_LATITUDE, CLI_LONGITUDE, CLI_VALID_AT",
+     null
+    ]
+   ],
+   "uc": "Gerir Pescas",
+   "key": "climate_info"
+  },
+  {
+   "schema": "fps",
+   "name": "FISH",
+   "prefix": "FSH",
+   "logical": "Peixe (espécie)",
+   "desc": "Catálogo de espécies, em especial pelágicas (carapau, sardinela, cavala).",
+   "cols": [
+    {
+     "name": "ID",
+     "typ": "ID",
+     "desc": "Identificador.",
+     "pk": true,
+     "label": "Identificador"
+    },
+    {
+     "name": "ASFIS_3A_CODE",
+     "typ": "CH(3)",
+     "desc": "Código FAO 3-alfa.",
+     "null": true,
+     "unique": true,
+     "std": "FAO ASFIS",
+     "label": "Código FAO 3-alfa"
+    },
+    {
+     "name": "TAXOCODE",
+     "typ": "VC(13)",
+     "desc": "Código taxonómico ASFIS.",
+     "null": true,
+     "label": "Código taxonómico ASFIS"
+    },
+    {
+     "name": "SCIENTIFIC_NAME",
+     "typ": "VC(100)",
+     "desc": "Nome científico (ex.: Trachurus trecae).",
+     "label": "Nome científico"
+    },
+    {
+     "name": "NAME_EN",
+     "typ": "VC(100)",
+     "desc": "Nome comum FAO em inglês.",
+     "null": true,
+     "label": "Nome comum FAO em inglês"
+    },
+    {
+     "name": "NAME_PT",
+     "typ": "VC(100)",
+     "desc": "Nome comum em português.",
+     "label": "Nome comum em português"
+    },
+    {
+     "name": "LOCAL_NAME",
+     "typ": "VC(60)",
+     "desc": "Designação comercial local (ex.: carapau, carapeta, sardinha, cavala).",
+     "null": true,
+     "label": "Designação comercial local"
+    },
+    {
+     "name": "FSF_ID",
+     "typ": "INT",
+     "desc": "Família.",
+     "fk": "FISH_FAMILY.FSF_ID",
+     "label": "Família"
+    },
+    {
+     "name": "ISSCAAP_GROUP",
+     "typ": "SMALLINT",
+     "desc": "Grupo ISSCAAP.",
+     "null": true,
+     "std": "FAO ISSCAAP",
+     "label": "Grupo ISSCAAP"
+    },
+    {
+     "name": "IS_PELAGIC",
+     "typ": "BOOL",
+     "desc": "Se é espécie pelágica.",
+     "default": "TRUE",
+     "label": "Se é espécie pelágica"
+    },
+    {
+     "name": "MIN_LANDING_SIZE_CM",
+     "typ": "DEC(5,1)",
+     "desc": "Tamanho mínimo legal de captura/desembarque (cm), se definido.",
+     "null": true,
+     "label": "Tamanho mínimo legal de captura/desembarque"
+    }
+   ],
+   "kind": "R",
+   "eid": "E037",
+   "origin": "Revisto",
+   "public_model": "FAO ASFIS List of Species for Fishery Statistics Purposes (código 3-alfa, TAXOCODE, ISSCAAP)",
+   "audit": false,
+   "active_flag": true,
+   "sync": false,
+   "uc": "Gerir Pescas; Vendas",
+   "key": "fish"
+  },
+  {
+   "schema": "fps",
+   "name": "FISH_FAMILY",
+   "prefix": "FSF",
+   "logical": "Família do peixe",
+   "desc": "Famílias taxonómicas (ex.: Carangidae, Clupeidae, Scombridae).",
+   "cols": [
+    {
+     "name": "ID",
+     "typ": "ID",
+     "desc": "Identificador.",
+     "pk": true,
+     "label": "Identificador"
+    },
+    {
+     "name": "SCIENTIFIC_NAME",
+     "typ": "VC(60)",
+     "desc": "Nome científico da família.",
+     "unique": true,
+     "label": "Nome científico da família"
+    },
+    {
+     "name": "ORDER_NAME",
+     "typ": "VC(60)",
+     "desc": "Ordem taxonómica (conforme ASFIS).",
+     "null": true,
+     "label": "Ordem taxonómica"
+    },
+    {
+     "name": "NAME_PT",
+     "typ": "VC(60)",
+     "desc": "Nome comum em português.",
+     "null": true,
+     "label": "Nome comum em português"
+    }
+   ],
+   "kind": "R",
+   "eid": "E038",
+   "origin": "Revisto",
+   "public_model": "FAO ASFIS List of Species (campos Family/Order)",
+   "audit": false,
+   "active_flag": true,
+   "sync": false,
+   "uc": "Gerir Pescas",
+   "key": "fish_family"
+  },
+  {
+   "schema": "fps",
+   "name": "FISHING",
+   "prefix": "FIS",
+   "logical": "Pesca (plano)",
+   "desc": "Plano de pesca (embarcação, mestre, zona, espécie-alvo, datas planeadas) e autorização com risco vermelho (UC-FPS-06). A execução está em FISHING_DEPARTURE, nos lances e leituras, em FISHING_COMPLETION e FISHING_CANCELLATION; o estado é derivado (vw_fishing_status).",
+   "cols": [
+    {
+     "name": "UID",
+     "typ": "UID",
+     "desc": "Identificador da pesca (UUID v7, pode nascer offline).",
+     "default": "uuidv7()",
+     "pk": true,
+     "label": "Identificador da pesca"
+    },
+    {
+     "name": "CODE",
+     "typ": "VC(20)",
+     "desc": "Código legível (ex.: P-2026-0042).",
+     "unique": true,
+     "label": "Código legível"
+    },
+    {
+     "name": "VSL_ID",
+     "typ": "INT",
+     "desc": "Embarcação.",
+     "fk": "VESSEL.VSL_ID",
+     "label": "Embarcação"
+    },
+    {
+     "name": "PLANNED_DEPARTURE_AT",
+     "typ": "TS",
+     "desc": "Partida planeada.",
+     "label": "Partida planeada"
+    },
+    {
+     "name": "PLANNED_RETURN_AT",
+     "typ": "TS",
+     "desc": "Regresso planeado.",
+     "label": "Regresso planeado"
+    },
+    {
+     "name": "DEPARTURE_POR_ID",
+     "typ": "INT",
+     "desc": "Porto de partida.",
+     "fk": "PORT.POR_ID",
+     "label": "Porto de partida"
+    },
+    {
+     "name": "PLANNED_FIA_ID",
+     "typ": "INT",
+     "desc": "Zona de pesca planeada.",
+     "null": true,
+     "fk": "FISHING_AREA.FIA_ID",
+     "label": "Zona de pesca planeada"
+    },
+    {
+     "name": "TARGET_FSH_ID",
+     "typ": "INT",
+     "desc": "Espécie-alvo.",
+     "null": true,
+     "fk": "FISH.FSH_ID",
+     "label": "Espécie-alvo"
+    },
+    {
+     "name": "MASTER_EMP_ID",
+     "typ": "INT",
+     "desc": "Mestre/arrais responsável (CaptainID no SQLite).",
+     "null": true,
+     "fk": "EMPLOYEE.EMP_ID",
+     "label": "Mestre/arrais responsável"
+    },
+    {
+     "name": "RED_RISK_AUTH_BY",
+     "typ": "UUID",
+     "desc": "Gestor de frota que autorizou a partida com risco vermelho (FPL-015).",
+     "label": "Gestor de frota que autorizou a partida com risco vermelho (FPL-015)",
+     "null": true
+    },
+    {
+     "name": "RED_RISK_AUTH_AT",
+     "typ": "TS",
+     "desc": "Data/hora (UTC) da autorização com risco vermelho.",
+     "label": "Data/hora (UTC) da autorização com risco vermelho",
+     "null": true
+    },
+    {
+     "name": "RED_RISK_AUTH_REASON",
+     "typ": "VC(300)",
+     "desc": "Justificação da autorização com risco vermelho.",
+     "label": "Justificação da autorização com risco vermelho",
+     "null": true
+    },
+    {
+     "name": "REMARKS",
+     "typ": "TEXT",
+     "desc": "Observações.",
+     "null": true,
+     "label": "Observações"
+    }
+   ],
+   "kind": "T",
+   "eid": "E029",
+   "origin": "Revisto",
+   "public_model": "UN/CEFACT FLUX Fishing Activity (eventos Departure / Fishing Operation / Arrival / Landing)",
+   "audit": true,
+   "active_flag": false,
+   "sync": true,
+   "checks": [
+    [
+     "CK_FIS_PLANNED_DATES",
+     "FIS_PLANNED_RETURN_AT > FIS_PLANNED_DEPARTURE_AT"
+    ]
+   ],
+   "indexes": [
+    [
+     "IX_FIS_VSL_DEP",
+     "FIS_VSL_ID, FIS_PLANNED_DEPARTURE_AT",
+     null
+    ]
+   ],
+   "uc": "Gerir Pescas",
+   "key": "fishing"
+  },
+  {
+   "schema": "fps",
+   "name": "FISHING_AREA",
+   "prefix": "FIA",
+   "logical": "Zonas de pesca",
+   "desc": "Zonas onde a pesca é efetuada, com geometria e profundidade.",
+   "cols": [
+    {
+     "name": "ID",
+     "typ": "ID",
+     "desc": "Identificador da zona.",
+     "pk": true,
+     "label": "Identificador da zona"
+    },
+    {
+     "name": "NAME",
+     "typ": "VC(80)",
+     "desc": "Designação local da zona.",
+     "label": "Designação local da zona"
+    },
+    {
+     "name": "FAO_AREA_CODE",
+     "typ": "VC(12)",
+     "desc": "Área/subárea FAO (ex.: 47).",
+     "default": "'47'",
+     "std": "FAO Major Fishing Areas",
+     "label": "Área/subárea FAO"
+    },
+    {
+     "name": "CENTER_LAT",
+     "typ": "LAT",
+     "desc": "Latitude do centroide.",
+     "check": "{c} BETWEEN -90 AND 90",
+     "label": "Latitude do centroide"
+    },
+    {
+     "name": "CENTER_LON",
+     "typ": "LON",
+     "desc": "Longitude do centroide.",
+     "check": "{c} BETWEEN -180 AND 180",
+     "label": "Longitude do centroide"
+    },
+    {
+     "name": "GEOMETRY",
+     "typ": "JSON",
+     "desc": "Polígono GeoJSON (RFC 7946) da zona.",
+     "null": true,
+     "std": "RFC 7946",
+     "label": "Polígono GeoJSON"
+    },
+    {
+     "name": "DEPTH_MIN_M",
+     "typ": "DEC(7,1)",
+     "desc": "Profundidade mínima (m).",
+     "null": true,
+     "label": "Profundidade mínima"
+    },
+    {
+     "name": "DEPTH_MAX_M",
+     "typ": "DEC(7,1)",
+     "desc": "Profundidade máxima (m).",
+     "null": true,
+     "label": "Profundidade máxima"
+    },
+    {
+     "name": "BASE_POR_ID",
+     "typ": "INT",
+     "desc": "Porto de referência.",
+     "null": true,
+     "fk": "PORT.POR_ID",
+     "label": "Porto de referência"
+    },
+    {
+     "name": "DISTANCE_FROM_PORT_NM",
+     "typ": "DEC(7,1)",
+     "desc": "Distância ao porto de referência em milhas náuticas.",
+     "null": true,
+     "label": "Distância ao porto de referência em milhas náuticas"
+    }
+   ],
+   "kind": "R",
+   "eid": "E030",
+   "origin": "Revisto",
+   "public_model": "FAO Major Fishing Areas (Área 47 — Atlântico Sudeste); GeoJSON RFC 7946 / WGS84",
+   "audit": true,
+   "active_flag": true,
+   "sync": false,
+   "uc": "Gerir Pescas",
+   "key": "fishing_area"
+  },
+  {
+   "schema": "fps",
+   "name": "FISHING_CREW",
+   "prefix": "FSC",
+   "logical": "Pessoal a bordo",
+   "desc": "Escala da tripulação planeada para a pesca (UC-FPS-08): tripulante, categoria e pontos de quinhão. As presenças à partida estão em DEPARTURE_ATTENDANCE.",
+   "cols": [
+    {
+     "name": "UID",
+     "typ": "UID",
+     "desc": "Identificador.",
+     "default": "uuidv7()",
+     "pk": true,
+     "label": "Identificador"
+    },
+    {
+     "name": "FIS_UID",
+     "typ": "UUID",
+     "desc": "Pesca.",
+     "fk": "FISHING.FIS_UID",
+     "label": "Pesca"
+    },
+    {
+     "name": "EMP_ID",
+     "typ": "INT",
+     "desc": "Empregado.",
+     "fk": "EMPLOYEE.EMP_ID",
+     "label": "Empregado"
+    },
+    {
+     "name": "EJC_ID",
+     "typ": "INT",
+     "desc": "Função nesta pesca.",
+     "fk": "EMPLOYEE_JOB_CATEGORY.EJC_ID",
+     "label": "Função nesta pesca"
+    },
+    {
+     "name": "SHARE_POINTS",
+     "typ": "DEC(5,2)",
+     "desc": "Pontos de quinhão nesta pesca.",
+     "null": true,
+     "label": "Pontos de quinhão nesta pesca"
+    }
+   ],
+   "kind": "T",
+   "eid": "E032",
+   "origin": "Revisto",
+   "audit": true,
+   "active_flag": false,
+   "sync": true,
+   "uniques": [
+    [
+     "FIS_UID",
+     "EMP_ID"
+    ]
+   ],
+   "uc": "Gerir Pescas; Gerir Pessoal",
+   "key": "fishing_crew"
+  },
+  {
+   "schema": "fps",
+   "name": "FISHING_DETAILS",
+   "prefix": "FSD",
+   "logical": "Detalhes da pesca (diário de bordo)",
+   "desc": "Leituras operacionais ao longo da viagem: partida, lances, regresso — combustível, horas de motor, milhas, posição.",
+   "cols": [
+    {
+     "name": "UID",
+     "typ": "UID",
+     "desc": "Identificador da leitura.",
+     "default": "uuidv7()",
+     "pk": true,
+     "label": "Identificador da leitura"
+    },
+    {
+     "name": "FIS_UID",
+     "typ": "UUID",
+     "desc": "Pesca.",
+     "fk": "FISHING.FIS_UID",
+     "label": "Pesca"
+    },
+    {
+     "name": "RECORDED_AT",
+     "typ": "TS",
+     "desc": "Instante da leitura.",
+     "label": "Instante da leitura"
+    },
+    {
+     "name": "PHASE",
+     "typ": "VC(10)",
+     "desc": "Fase (DEPARTURE, AT_SEA, ARRIVAL, LANDING).",
+     "check": "{c} IN ('DEPARTURE','AT_SEA','ARRIVAL','LANDING')",
+     "label": "Fase",
+     "values": [
+      {
+       "value": "DEPARTURE",
+       "label": "Partida"
+      },
+      {
+       "value": "AT_SEA",
+       "label": "No mar"
+      },
+      {
+       "value": "ARRIVAL",
+       "label": "Chegada"
+      },
+      {
+       "value": "LANDING",
+       "label": "Desembarque"
+      }
+     ]
+    },
+    {
+     "name": "LATITUDE",
+     "typ": "LAT",
+     "desc": "Latitude.",
+     "null": true,
+     "label": "Latitude"
+    },
+    {
+     "name": "LONGITUDE",
+     "typ": "LON",
+     "desc": "Longitude.",
+     "null": true,
+     "label": "Longitude"
+    },
+    {
+     "name": "FUEL_LEVEL_L",
+     "typ": "DEC(9,1)",
+     "desc": "Nível de combustível (litros).",
+     "null": true,
+     "check": "{c} >= 0",
+     "label": "Nível de combustível"
+    },
+    {
+     "name": "ENGINE_HOURS",
+     "typ": "DEC(10,1)",
+     "desc": "Contador de horas do motor.",
+     "null": true,
+     "label": "Contador de horas do motor"
+    },
+    {
+     "name": "LOG_NM",
+     "typ": "DEC(10,1)",
+     "desc": "Odómetro/milhas percorridas acumuladas (NM).",
+     "null": true,
+     "label": "Odómetro/milhas percorridas acumuladas"
+    },
+    {
+     "name": "OBS_BEAUFORT",
+     "typ": "SMALLINT",
+     "desc": "Vento observado (Beaufort).",
+     "null": true,
+     "check": "{c} BETWEEN 0 AND 12",
+     "label": "Vento observado"
+    },
+    {
+     "name": "OBS_SEA_STATE",
+     "typ": "SMALLINT",
+     "desc": "Estado do mar observado (escala de Douglas 0-9).",
+     "null": true,
+     "check": "{c} BETWEEN 0 AND 9",
+     "label": "Estado do mar observado"
+    },
+    {
+     "name": "REMARKS",
+     "typ": "VC(300)",
+     "desc": "Observações.",
+     "null": true,
+     "label": "Observações"
+    }
+   ],
+   "kind": "T",
+   "eid": "E031",
+   "origin": "Revisto",
+   "public_model": "UN/CEFACT FLUX Fishing Activity (FA Report)",
+   "audit": true,
+   "active_flag": false,
+   "sync": true,
+   "uc": "Gerir Pescas",
+   "key": "fishing_details"
+  },
+  {
+   "schema": "fps",
+   "name": "FISHING_OPERATION",
+   "prefix": "FOP",
+   "logical": "Lance de pesca",
+   "desc": "Cada lance (largada e alagem da rede) com posição, arte e captura estimada.",
+   "cols": [
+    {
+     "name": "UID",
+     "typ": "UID",
+     "desc": "Identificador do lance.",
+     "default": "uuidv7()",
+     "pk": true,
+     "label": "Identificador do lance"
+    },
+    {
+     "name": "FIS_UID",
+     "typ": "UUID",
+     "desc": "Pesca.",
+     "fk": "FISHING.FIS_UID",
+     "label": "Pesca"
+    },
+    {
+     "name": "SEQ_NO",
+     "typ": "SMALLINT",
+     "desc": "Número sequencial do lance na viagem.",
+     "label": "Número sequencial do lance na viagem"
+    },
+    {
+     "name": "FGT_ID",
+     "typ": "INT",
+     "desc": "Arte usada.",
+     "fk": "FISHING_GEAR_TYPE.FGT_ID",
+     "label": "Arte usada"
+    },
+    {
+     "name": "FIA_ID",
+     "typ": "INT",
+     "desc": "Zona de pesca.",
+     "null": true,
+     "fk": "FISHING_AREA.FIA_ID",
+     "label": "Zona de pesca"
+    },
+    {
+     "name": "START_AT",
+     "typ": "TS",
+     "desc": "Início do lance.",
+     "label": "Início do lance"
+    },
+    {
+     "name": "END_AT",
+     "typ": "TS",
+     "desc": "Fim do lance.",
+     "null": true,
+     "label": "Fim do lance"
+    },
+    {
+     "name": "START_LAT",
+     "typ": "LAT",
+     "desc": "Latitude no início.",
+     "null": true,
+     "label": "Latitude no início"
+    },
+    {
+     "name": "START_LON",
+     "typ": "LON",
+     "desc": "Longitude no início.",
+     "null": true,
+     "label": "Longitude no início"
+    },
+    {
+     "name": "MAIN_FSH_ID",
+     "typ": "INT",
+     "desc": "Espécie predominante.",
+     "null": true,
+     "fk": "FISH.FSH_ID",
+     "label": "Espécie predominante"
+    },
+    {
+     "name": "ESTIMATED_CATCH_KG",
+     "typ": "DEC(10,1)",
+     "desc": "Captura estimada (kg).",
+     "default": "0",
+     "check": "{c} >= 0",
+     "label": "Captura estimada"
+    },
+    {
+     "name": "RESULT",
+     "typ": "VC(12)",
+     "desc": "Resultado do lance.",
+     "default": "'SUCCESS'",
+     "check": "{c} IN ('SUCCESS','EMPTY','GEAR_DAMAGE','ABORTED')",
+     "label": "Resultado do lance",
+     "values": [
+      {
+       "value": "SUCCESS",
+       "label": "Com captura"
+      },
+      {
+       "value": "EMPTY",
+       "label": "Sem captura"
+      },
+      {
+       "value": "GEAR_DAMAGE",
+       "label": "Avaria da arte"
+      },
+      {
+       "value": "ABORTED",
+       "label": "Interrompido"
+      }
+     ]
+    }
+   ],
+   "kind": "T",
+   "origin": "Novo",
+   "public_model": "UN/CEFACT FLUX Fishing Activity (Fishing Operation)",
+   "audit": true,
+   "active_flag": false,
+   "sync": true,
+   "uniques": [
+    [
+     "FIS_UID",
+     "SEQ_NO"
+    ]
+   ],
+   "uc": "Gerir Pescas",
+   "key": "fishing_operation"
+  },
+  {
+   "schema": "fps",
+   "name": "FISHING_PRODUCTION_ALLOCATIONS",
+   "prefix": "FPA",
+   "logical": "Alocação da produção",
+   "desc": "Produto distribuído no fim da pesca que não é vendido: barcos de apoio, quinhão em peixe da tripulação, perdas/rejeições.",
+   "cols": [
+    {
+     "name": "UID",
+     "typ": "UID",
+     "desc": "Identificador.",
+     "default": "uuidv7()",
+     "pk": true,
+     "label": "Identificador"
+    },
+    {
+     "name": "FIS_UID",
+     "typ": "UUID",
+     "desc": "Pesca.",
+     "fk": "FISHING.FIS_UID",
+     "label": "Pesca"
+    },
+    {
+     "name": "ALLOCATION_TYPE",
+     "typ": "VC(15)",
+     "desc": "Destino.",
+     "check": "{c} IN ('SUPPORT_BOAT','CREW_SHARE','LOSS','DISCARD','DONATION','OTHER')",
+     "label": "Destino",
+     "values": [
+      {
+       "value": "SUPPORT_BOAT",
+       "label": "Barco de apoio"
+      },
+      {
+       "value": "CREW_SHARE",
+       "label": "Quinhão da tripulação"
+      },
+      {
+       "value": "LOSS",
+       "label": "Perda"
+      },
+      {
+       "value": "DISCARD",
+       "label": "Rejeição"
+      },
+      {
+       "value": "DONATION",
+       "label": "Doação"
+      },
+      {
+       "value": "OTHER",
+       "label": "Outro"
+      }
+     ]
+    },
+    {
+     "name": "FSB_UID",
+     "typ": "UUID",
+     "desc": "Barco de apoio beneficiário.",
+     "null": true,
+     "fk": "FISHING_SUPPORT_BOATS.FSB_UID",
+     "label": "Barco de apoio beneficiário"
+    },
+    {
+     "name": "EMP_ID",
+     "typ": "INT",
+     "desc": "Tripulante beneficiário.",
+     "null": true,
+     "fk": "EMPLOYEE.EMP_ID",
+     "label": "Tripulante beneficiário"
+    },
+    {
+     "name": "FSH_ID",
+     "typ": "INT",
+     "desc": "Espécie.",
+     "fk": "FISH.FSH_ID",
+     "label": "Espécie"
+    },
+    {
+     "name": "BOXES",
+     "typ": "DEC(7,1)",
+     "desc": "Número de caixas.",
+     "default": "0",
+     "check": "{c} >= 0",
+     "label": "Número de caixas"
+    },
+    {
+     "name": "WEIGHT_KG",
+     "typ": "DEC(10,1)",
+     "desc": "Peso (kg).",
+     "null": true,
+     "label": "Peso"
+    },
+    {
+     "name": "ESTIMATED_VALUE",
+     "typ": "MONEY",
+     "desc": "Valor estimado ao preço do dia (para custos/quinhões).",
+     "null": true,
+     "label": "Valor estimado ao preço do dia"
+    },
+    {
+     "name": "REMARKS",
+     "typ": "VC(200)",
+     "desc": "Observações.",
+     "null": true,
+     "label": "Observações"
+    }
+   ],
+   "kind": "T",
+   "eid": "E036",
+   "origin": "Revisto",
+   "audit": true,
+   "active_flag": false,
+   "sync": true,
+   "checks": [
+    [
+     "CK_FPA_TARGET",
+     "(FPA_ALLOCATION_TYPE <> 'SUPPORT_BOAT' OR FPA_FSB_UID IS NOT NULL) AND (FPA_ALLOCATION_TYPE <> 'CREW_SHARE' OR FPA_EMP_ID IS NOT NULL)"
+    ]
+   ],
+   "uc": "Gerir Pescas",
+   "key": "fishing_production_allocations"
+  },
+  {
+   "schema": "fps",
+   "name": "FISHING_SUPPORT_BOATS",
+   "prefix": "FSB",
+   "logical": "Barcos de apoio à pesca",
+   "desc": "Barcos de apoio que participaram numa pesca e o acordo de pagamento.",
+   "cols": [
+    {
+     "name": "UID",
+     "typ": "UID",
+     "desc": "Identificador.",
+     "default": "uuidv7()",
+     "pk": true,
+     "label": "Identificador"
+    },
+    {
+     "name": "FIS_UID",
+     "typ": "UUID",
+     "desc": "Pesca.",
+     "fk": "FISHING.FIS_UID",
+     "label": "Pesca"
+    },
+    {
+     "name": "BTS_ID",
+     "typ": "INT",
+     "desc": "Barco de apoio.",
+     "fk": "BOATS.BTS_ID",
+     "label": "Barco de apoio"
+    },
+    {
+     "name": "SKIPPER_NAME",
+     "typ": "VC(100)",
+     "desc": "Responsável do barco.",
+     "null": true,
+     "label": "Responsável do barco"
+    },
+    {
+     "name": "CREW_COUNT",
+     "typ": "SMALLINT",
+     "desc": "Número de pessoas.",
+     "null": true,
+     "label": "Número de pessoas"
+    },
+    {
+     "name": "PAYMENT_TYPE",
+     "typ": "VC(10)",
+     "desc": "Forma de pagamento acordada: dinheiro, caixas de peixe ou misto.",
+     "default": "'FISH'",
+     "check": "{c} IN ('CASH','FISH','MIXED')",
+     "label": "Forma de pagamento acordada",
+     "values": [
+      {
+       "value": "CASH",
+       "label": "Dinheiro"
+      },
+      {
+       "value": "FISH",
+       "label": "Peixe"
+      },
+      {
+       "value": "MIXED",
+       "label": "Misto"
+      }
+     ]
+    },
+    {
+     "name": "AGREED_AMOUNT",
+     "typ": "MONEY",
+     "desc": "Valor acordado (componente dinheiro).",
+     "default": "0",
+     "label": "Valor acordado"
+    },
+    {
+     "name": "CUR_CODE",
+     "typ": "CH(3)",
+     "desc": "Moeda.",
+     "default": "'AOA'",
+     "fk": "CURRENCY.CUR_CODE",
+     "label": "Moeda"
+    },
+    {
+     "name": "AGREED_BOXES",
+     "typ": "DEC(7,1)",
+     "desc": "Caixas acordadas (componente peixe).",
+     "default": "0",
+     "label": "Caixas acordadas"
+    }
+   ],
+   "kind": "T",
+   "eid": "E033",
+   "origin": "Revisto",
+   "audit": true,
+   "active_flag": false,
+   "sync": true,
+   "uniques": [
+    [
+     "FIS_UID",
+     "BTS_ID"
+    ]
+   ],
+   "uc": "Gerir Pescas",
+   "key": "fishing_support_boats"
+  },
+  {
+   "schema": "fps",
+   "name": "FISHING_TANKS_VOLUMES",
+   "prefix": "FTV",
+   "logical": "Produção da pesca (estimada)",
+   "desc": "Estimativa da captura por tanque com base no enchimento — o valor real só se conhece no desembarque/venda.",
+   "cols": [
+    {
+     "name": "UID",
+     "typ": "UID",
+     "desc": "Identificador.",
+     "default": "uuidv7()",
+     "pk": true,
+     "label": "Identificador"
+    },
+    {
+     "name": "FIS_UID",
+     "typ": "UUID",
+     "desc": "Pesca.",
+     "fk": "FISHING.FIS_UID",
+     "label": "Pesca"
+    },
+    {
+     "name": "VTD_ID",
+     "typ": "INT",
+     "desc": "Tanque.",
+     "fk": "VESSEL_TANKS_DETAILS.VTD_ID",
+     "label": "Tanque"
+    },
+    {
+     "name": "FSH_ID",
+     "typ": "INT",
+     "desc": "Espécie predominante no tanque.",
+     "fk": "FISH.FSH_ID",
+     "label": "Espécie predominante no tanque"
+    },
+    {
+     "name": "FILL_PERCENT",
+     "typ": "PCT",
+     "desc": "Percentagem de enchimento.",
+     "check": "{c} BETWEEN 0 AND 100",
+     "label": "Percentagem de enchimento"
+    },
+    {
+     "name": "ESTIMATED_VOLUME_M3",
+     "typ": "DEC(8,3)",
+     "desc": "Volume estimado (m³) = volume do tanque × enchimento.",
+     "label": "Volume estimado"
+    },
+    {
+     "name": "ESTIMATED_WEIGHT_KG",
+     "typ": "DEC(10,1)",
+     "desc": "Peso estimado (kg) = volume × fator kg/m³.",
+     "label": "Peso estimado"
+    },
+    {
+     "name": "ESTIMATED_BOXES",
+     "typ": "DEC(7,1)",
+     "desc": "Caixas estimadas = peso / peso nominal da caixa.",
+     "null": true,
+     "label": "Caixas estimadas = peso / peso nominal da caixa"
+    },
+    {
+     "name": "RECORDED_AT",
+     "typ": "TS",
+     "desc": "Instante do registo.",
+     "default": "now()",
+     "label": "Instante do registo"
+    }
+   ],
+   "kind": "T",
+   "eid": "E035",
+   "origin": "Revisto",
+   "audit": true,
+   "active_flag": false,
+   "sync": true,
+   "uniques": [
+    [
+     "FIS_UID",
+     "VTD_ID",
+     "FSH_ID"
+    ]
+   ],
+   "uc": "Gerir Pescas",
+   "key": "fishing_tanks_volumes"
+  },
+  {
+   "schema": "fps",
+   "name": "FISHING_VISITOR",
+   "prefix": "FSV",
+   "logical": "Visitantes a bordo",
+   "desc": "Pessoas a bordo que não são tripulação (fiscais, observadores, técnicos) — completam o manifesto. Origem: BOAT_TRIP_VISITOR do SQLite.",
+   "cols": [
+    {
+     "name": "UID",
+     "typ": "UID",
+     "desc": "Identificador.",
+     "default": "uuidv7()",
+     "pk": true,
+     "label": "Identificador"
+    },
+    {
+     "name": "FIS_UID",
+     "typ": "UUID",
+     "desc": "Pesca.",
+     "fk": "FISHING.FIS_UID",
+     "label": "Pesca"
+    },
+    {
+     "name": "FULL_NAME",
+     "typ": "VC(150)",
+     "desc": "Nome completo.",
+     "label": "Nome completo"
+    },
+    {
+     "name": "IDT_ID",
+     "typ": "INT",
+     "desc": "Tipo de documento.",
+     "null": true,
+     "fk": "ID_DOCUMENT_TYPE.IDT_ID",
+     "label": "Tipo de documento"
+    },
+    {
+     "name": "ID_DOC_NO",
+     "typ": "VC(30)",
+     "desc": "Número do documento.",
+     "null": true,
+     "label": "Número do documento"
+    },
+    {
+     "name": "PURPOSE",
+     "typ": "VC(12)",
+     "desc": "Motivo do embarque.",
+     "check": "{c} IN ('INSPECTOR','OBSERVER','TECHNICIAN','GUEST','OTHER')",
+     "label": "Motivo do embarque",
+     "values": [
+      {
+       "value": "INSPECTOR",
+       "label": "Inspetor"
+      },
+      {
+       "value": "OBSERVER",
+       "label": "Observador"
+      },
+      {
+       "value": "TECHNICIAN",
+       "label": "Técnico"
+      },
+      {
+       "value": "GUEST",
+       "label": "Convidado"
+      },
+      {
+       "value": "OTHER",
+       "label": "Outro"
+      }
+     ]
+    },
+    {
+     "name": "PHONE",
+     "typ": "VC(16)",
+     "desc": "Telefone E.164.",
+     "null": true,
+     "label": "Telefone E.164"
+    }
+   ],
+   "kind": "T",
+   "origin": "SQLite",
+   "audit": true,
+   "active_flag": false,
+   "sync": true,
+   "uc": "Gerir Pescas",
+   "key": "fishing_visitor"
+  },
+  {
+   "schema": "fps",
+   "name": "SEA_CURRENTS_INFO",
+   "prefix": "SCI",
+   "logical": "Correntes marítimas",
+   "desc": "Velocidade e direção das correntes e nível do mar por ponto/zona.",
+   "cols": [
+    {
+     "name": "ID",
+     "typ": "BIGID",
+     "desc": "Identificador.",
+     "pk": true,
+     "label": "Identificador"
+    },
+    {
+     "name": "FIA_ID",
+     "typ": "INT",
+     "desc": "Zona de pesca.",
+     "null": true,
+     "fk": "FISHING_AREA.FIA_ID",
+     "label": "Zona de pesca"
+    },
+    {
+     "name": "LATITUDE",
+     "typ": "LAT",
+     "desc": "Latitude.",
+     "label": "Latitude"
+    },
+    {
+     "name": "LONGITUDE",
+     "typ": "LON",
+     "desc": "Longitude.",
+     "label": "Longitude"
+    },
+    {
+     "name": "VALID_AT",
+     "typ": "TS",
+     "desc": "Instante de validade.",
+     "label": "Instante de validade"
+    },
+    {
+     "name": "ISSUED_AT",
+     "typ": "TS",
+     "desc": "Instante de emissão.",
+     "null": true,
+     "label": "Instante de emissão"
+    },
+    {
+     "name": "VELOCITY_KN",
+     "typ": "DEC(4,2)",
+     "desc": "Velocidade da corrente (nós).",
+     "null": true,
+     "label": "Velocidade da corrente"
+    },
+    {
+     "name": "DIRECTION_DEG",
+     "typ": "SMALLINT",
+     "desc": "Direção da corrente (graus).",
+     "null": true,
+     "label": "Direção da corrente"
+    },
+    {
+     "name": "SEA_LEVEL_M",
+     "typ": "DEC(5,2)",
+     "desc": "Nível do mar incluindo maré, relativo ao nível médio (m).",
+     "null": true,
+     "label": "Nível do mar incluindo maré, relativo ao nível médio"
+    },
+    {
+     "name": "SOURCE",
+     "typ": "VC(20)",
+     "desc": "Fonte dos dados.",
+     "default": "'OPEN_METEO'",
+     "label": "Fonte dos dados"
+    }
+   ],
+   "kind": "S",
+   "eid": "E028",
+   "origin": "Revisto",
+   "public_model": "Open-Meteo Marine API (MeteoFrance SMOC)",
+   "audit": false,
+   "active_flag": false,
+   "sync": false,
+   "uc": "Gerir Pescas",
+   "key": "sea_currents_info"
+  },
+  {
+   "schema": "fps",
+   "name": "SEA_TIDES_INFO",
+   "prefix": "STI",
+   "logical": "Marés",
+   "desc": "Previsões de preia-mar/baixa-mar por porto/estação, com índice de atividade do peixe (dados externos, guardados para histórico).",
+   "cols": [
+    {
+     "name": "ID",
+     "typ": "BIGID",
+     "desc": "Identificador.",
+     "pk": true,
+     "label": "Identificador"
+    },
+    {
+     "name": "POR_ID",
+     "typ": "INT",
+     "desc": "Porto/estação de referência.",
+     "fk": "PORT.POR_ID",
+     "label": "Porto/estação de referência"
+    },
+    {
+     "name": "EVENT_AT",
+     "typ": "TS",
+     "desc": "Data/hora da maré.",
+     "label": "Data/hora da maré"
+    },
+    {
+     "name": "EVENT_TYPE",
+     "typ": "VC(4)",
+     "desc": "HIGH (preia-mar) ou LOW (baixa-mar).",
+     "check": "{c} IN ('HIGH','LOW')",
+     "label": "HIGH",
+     "values": [
+      {
+       "value": "HIGH",
+       "label": "Preia-mar"
+      },
+      {
+       "value": "LOW",
+       "label": "Baixa-mar"
+      }
+     ]
+    },
+    {
+     "name": "HEIGHT_M",
+     "typ": "DEC(5,2)",
+     "desc": "Altura da maré em metros.",
+     "label": "Altura da maré em metros"
+    },
+    {
+     "name": "COEFFICIENT",
+     "typ": "SMALLINT",
+     "desc": "Coeficiente de maré.",
+     "null": true,
+     "label": "Coeficiente de maré"
+    },
+    {
+     "name": "MOON_PHASE",
+     "typ": "VC(15)",
+     "desc": "Fase da lua.",
+     "null": true,
+     "label": "Fase da lua"
+    },
+    {
+     "name": "FISH_ACTIVITY_INDEX",
+     "typ": "SMALLINT",
+     "desc": "Índice de atividade do peixe (0-100) quando fornecido pela fonte.",
+     "null": true,
+     "check": "{c} BETWEEN 0 AND 100",
+     "label": "Índice de atividade do peixe"
+    },
+    {
+     "name": "SOURCE",
+     "typ": "VC(30)",
+     "desc": "Fonte (ex.: TABUA_MARES, OPEN_METEO).",
+     "label": "Fonte"
+    },
+    {
+     "name": "RETRIEVED_AT",
+     "typ": "TS",
+     "desc": "Data/hora da obtenção.",
+     "default": "now()",
+     "label": "Data/hora da obtenção"
+    }
+   ],
+   "kind": "S",
+   "eid": "E026",
+   "origin": "Revisto",
+   "audit": false,
+   "active_flag": false,
+   "sync": false,
+   "uniques": [
+    [
+     "POR_ID",
+     "EVENT_AT",
+     "SOURCE"
+    ]
+   ],
+   "uc": "Gerir Pescas",
+   "key": "sea_tides_info"
+  },
+  {
+   "schema": "fps",
+   "name": "VESSEL_POSITION",
+   "prefix": "VPO",
+   "logical": "Posições da embarcação",
+   "desc": "Trajeto (GPS do tablet ou AIS) com amostragem configurável para poupar dados.",
+   "cols": [
+    {
+     "name": "ID",
+     "typ": "BIGID",
+     "desc": "Identificador.",
+     "pk": true,
+     "label": "Identificador"
+    },
+    {
+     "name": "VSL_ID",
+     "typ": "INT",
+     "desc": "Embarcação.",
+     "fk": "VESSEL.VSL_ID",
+     "label": "Embarcação"
+    },
+    {
+     "name": "FIS_UID",
+     "typ": "UUID",
+     "desc": "Pesca em curso.",
+     "null": true,
+     "fk": "FISHING.FIS_UID",
+     "label": "Pesca em curso"
+    },
+    {
+     "name": "RECORDED_AT",
+     "typ": "TS",
+     "desc": "Instante (UTC).",
+     "label": "Instante"
+    },
+    {
+     "name": "LATITUDE",
+     "typ": "LAT",
+     "desc": "Latitude.",
+     "check": "{c} BETWEEN -90 AND 90",
+     "label": "Latitude"
+    },
+    {
+     "name": "LONGITUDE",
+     "typ": "LON",
+     "desc": "Longitude.",
+     "check": "{c} BETWEEN -180 AND 180",
+     "label": "Longitude"
+    },
+    {
+     "name": "SOG_KN",
+     "typ": "DEC(4,1)",
+     "desc": "Velocidade sobre o fundo (nós).",
+     "null": true,
+     "label": "Velocidade sobre o fundo"
+    },
+    {
+     "name": "COG_DEG",
+     "typ": "DEC(4,1)",
+     "desc": "Rumo sobre o fundo (graus).",
+     "null": true,
+     "label": "Rumo sobre o fundo"
+    },
+    {
+     "name": "SOURCE",
+     "typ": "VC(10)",
+     "desc": "Origem.",
+     "check": "{c} IN ('TABLET_GPS','AIS_API','MANUAL')",
+     "label": "Origem",
+     "values": [
+      {
+       "value": "TABLET_GPS",
+       "label": "GPS do tablet"
+      },
+      {
+       "value": "AIS_API",
+       "label": "AIS"
+      },
+      {
+       "value": "MANUAL",
+       "label": "Manual"
+      }
+     ]
+    },
+    {
+     "name": "DEVICE_MUTATION_UID",
+     "typ": "UUID",
+     "desc": "Identificador gerado no dispositivo (idempotência da sincronização).",
+     "null": true,
+     "unique": true,
+     "label": "Identificador gerado no dispositivo"
+    }
+   ],
+   "kind": "S",
+   "origin": "Novo",
+   "public_model": "NMEA 0183 / AIS (ITU-R M.1371) — campos SOG/COG",
+   "audit": false,
+   "active_flag": false,
+   "sync": false,
+   "indexes": [
+    [
+     "IX_VPO_VSL_TIME",
+     "VPO_VSL_ID, VPO_RECORDED_AT",
+     null
+    ]
+   ],
+   "uc": "Gerir Pescas",
+   "key": "vessel_position"
+  },
+  {
+   "schema": "fps",
+   "name": "FISHING_DEPARTURE",
+   "prefix": "FDP",
+   "logical": "Partida da pesca",
+   "desc": "Início da pesca a bordo ou no backoffice (UC-FPS-09): partida efetiva, porto, gasóleo e horas de motor à saída. Uma por pesca.",
+   "cols": [
+    {
+     "name": "UID",
+     "typ": "UID",
+     "desc": "Identificador (UUID v7, pode nascer offline).",
+     "label": "Identificador",
+     "default": "uuidv7()",
+     "pk": true
+    },
+    {
+     "name": "FIS_UID",
+     "typ": "UUID",
+     "desc": "Pesca.",
+     "label": "Pesca",
+     "fk": "FISHING.FIS_UID",
+     "unique": true
+    },
+    {
+     "name": "ACTUAL_DEPARTURE_AT",
+     "typ": "TS",
+     "desc": "Partida efetiva.",
+     "label": "Partida efetiva"
+    },
+    {
+     "name": "DEPARTURE_POR_ID",
+     "typ": "INT",
+     "desc": "Porto de partida efetivo.",
+     "label": "Porto de partida efetivo",
+     "null": true,
+     "fk": "PORT.POR_ID"
+    },
+    {
+     "name": "FUEL_ON_BOARD_L",
+     "typ": "DEC(9,2)",
+     "desc": "Gasóleo a bordo à partida, em litros.",
+     "label": "Gasóleo a bordo à partida, em litros",
+     "null": true,
+     "check": "{c} >= 0"
+    },
+    {
+     "name": "ENGINE_HOURS",
+     "typ": "DEC(10,1)",
+     "desc": "Contador de horas do motor à partida.",
+     "label": "Contador de horas do motor à partida",
+     "null": true
+    },
+    {
+     "name": "MASTER_EMP_ID",
+     "typ": "INT",
+     "desc": "Mestre que iniciou a pesca.",
+     "label": "Mestre que iniciou a pesca",
+     "null": true,
+     "fk": "EMPLOYEE.EMP_ID"
+    },
+    {
+     "name": "REMARKS",
+     "typ": "VC(500)",
+     "desc": "Observações à partida.",
+     "label": "Observações à partida",
+     "null": true
+    }
+   ],
+   "kind": "T",
+   "origin": "Novo (v5.1 CRUD/AD)",
+   "audit": true,
+   "active_flag": false,
+   "sync": true,
+   "uc": "UC-FPS-09",
+   "key": "fishing_departure",
+   "public_model": "UN/CEFACT FLUX Fishing Activity (Departure)"
+  },
+  {
+   "schema": "fps",
+   "name": "DEPARTURE_ATTENDANCE",
+   "prefix": "DAT",
+   "logical": "Presença à partida",
+   "desc": "Presença de cada tripulante à partida, incluindo tripulantes de última hora não escalados (FPL-011).",
+   "cols": [
+    {
+     "name": "UID",
+     "typ": "UID",
+     "desc": "Identificador (UUID v7, pode nascer offline).",
+     "label": "Identificador",
+     "default": "uuidv7()",
+     "pk": true
+    },
+    {
+     "name": "FDP_UID",
+     "typ": "UUID",
+     "desc": "Partida.",
+     "label": "Partida",
+     "fk": "FISHING_DEPARTURE.FDP_UID"
+    },
+    {
+     "name": "EMP_ID",
+     "typ": "INT",
+     "desc": "Tripulante.",
+     "label": "Tripulante",
+     "fk": "EMPLOYEE.EMP_ID"
+    },
+    {
+     "name": "EJC_ID",
+     "typ": "INT",
+     "desc": "Categoria a bordo.",
+     "label": "Categoria a bordo",
+     "fk": "EMPLOYEE_JOB_CATEGORY.EJC_ID"
+    },
+    {
+     "name": "PRESENT",
+     "typ": "BOOL",
+     "desc": "Se está a bordo (1) ou faltou (0).",
+     "label": "Se está a bordo (1) ou faltou (0)",
+     "default": "TRUE"
+    },
+    {
+     "name": "LAST_MINUTE",
+     "typ": "BOOL",
+     "desc": "Tripulante acrescentado à partida, fora da escala.",
+     "label": "Tripulante acrescentado à partida, fora da escala",
+     "default": "FALSE"
+    },
+    {
+     "name": "ABSENCE_REASON",
+     "typ": "VC(200)",
+     "desc": "Motivo da falta.",
+     "label": "Motivo da falta",
+     "null": true
+    }
+   ],
+   "kind": "T",
+   "origin": "Novo (v5.1 CRUD/AD)",
+   "audit": true,
+   "active_flag": false,
+   "sync": true,
+   "uc": "UC-FPS-09",
+   "key": "departure_attendance",
+   "uniques": [
+    [
+     "FDP_UID",
+     "EMP_ID"
+    ]
+   ]
+  },
+  {
+   "schema": "fps",
+   "name": "FISHING_COMPLETION",
+   "prefix": "FCM",
+   "logical": "Fim da pesca",
+   "desc": "Finalização da pesca (UC-FPS-11): regresso efetivo, porto de desembarque, gasóleo restante, milhas e horas de motor. Origina o evento fps.fishing.completed.v1.",
+   "cols": [
+    {
+     "name": "UID",
+     "typ": "UID",
+     "desc": "Identificador (UUID v7, pode nascer offline).",
+     "label": "Identificador",
+     "default": "uuidv7()",
+     "pk": true
+    },
+    {
+     "name": "FIS_UID",
+     "typ": "UUID",
+     "desc": "Pesca.",
+     "label": "Pesca",
+     "fk": "FISHING.FIS_UID",
+     "unique": true
+    },
+    {
+     "name": "ACTUAL_RETURN_AT",
+     "typ": "TS",
+     "desc": "Regresso efetivo.",
+     "label": "Regresso efetivo"
+    },
+    {
+     "name": "LANDING_POR_ID",
+     "typ": "INT",
+     "desc": "Porto de desembarque.",
+     "label": "Porto de desembarque",
+     "fk": "PORT.POR_ID"
+    },
+    {
+     "name": "FUEL_LEFT_L",
+     "typ": "DEC(9,2)",
+     "desc": "Gasóleo restante, em litros.",
+     "label": "Gasóleo restante, em litros",
+     "null": true,
+     "check": "{c} >= 0"
+    },
+    {
+     "name": "MILES_NM",
+     "typ": "DEC(10,1)",
+     "desc": "Milhas náuticas percorridas.",
+     "label": "Milhas náuticas percorridas",
+     "null": true
+    },
+    {
+     "name": "ENGINE_HOURS",
+     "typ": "DEC(10,1)",
+     "desc": "Contador de horas do motor no regresso.",
+     "label": "Contador de horas do motor no regresso",
+     "null": true
+    },
+    {
+     "name": "REMARKS",
+     "typ": "VC(500)",
+     "desc": "Observações.",
+     "label": "Observações",
+     "null": true
+    }
+   ],
+   "kind": "T",
+   "origin": "Novo (v5.1 CRUD/AD)",
+   "audit": true,
+   "active_flag": false,
+   "sync": true,
+   "uc": "UC-FPS-11",
+   "key": "fishing_completion",
+   "public_model": "UN/CEFACT FLUX Fishing Activity (Arrival)"
+  },
+  {
+   "schema": "fps",
+   "name": "FISHING_CANCELLATION",
+   "prefix": "FCN",
+   "logical": "Cancelamento da pesca",
+   "desc": "Cancelamento de uma pesca planeada ou pendente (UC-FPS-12), manual ou pelo agendador (FPL-005).",
+   "cols": [
+    {
+     "name": "UID",
+     "typ": "UID",
+     "desc": "Identificador (UUID v7, pode nascer offline).",
+     "label": "Identificador",
+     "default": "uuidv7()",
+     "pk": true
+    },
+    {
+     "name": "FIS_UID",
+     "typ": "UUID",
+     "desc": "Pesca.",
+     "label": "Pesca",
+     "fk": "FISHING.FIS_UID",
+     "unique": true
+    },
+    {
+     "name": "REASON_CODE",
+     "typ": "VC(20)",
+     "desc": "Motivo do cancelamento.",
+     "label": "Motivo do cancelamento",
+     "check": "{c} IN ('WEATHER','VESSEL_UNAVAILABLE','CREW','LICENSE','MANAGEMENT','OVERDUE','OTHER')",
+     "values": [
+      {
+       "value": "WEATHER",
+       "label": "Meteorologia"
+      },
+      {
+       "value": "VESSEL_UNAVAILABLE",
+       "label": "Embarcação indisponível"
+      },
+      {
+       "value": "CREW",
+       "label": "Tripulação"
+      },
+      {
+       "value": "LICENSE",
+       "label": "Licença"
+      },
+      {
+       "value": "MANAGEMENT",
+       "label": "Decisão da direção"
+      },
+      {
+       "value": "OVERDUE",
+       "label": "Pendente no dia previsto"
+      },
+      {
+       "value": "OTHER",
+       "label": "Outro"
+      }
+     ]
+    },
+    {
+     "name": "REASON_TEXT",
+     "typ": "VC(300)",
+     "desc": "Descrição do cancelamento.",
+     "label": "Descrição do cancelamento",
+     "null": true
+    },
+    {
+     "name": "CANCELLED_AT",
+     "typ": "TS",
+     "desc": "Data/hora (UTC) do cancelamento.",
+     "label": "Data/hora (UTC) do cancelamento",
+     "default": "now()"
+    },
+    {
+     "name": "SOURCE",
+     "typ": "VC(10)",
+     "desc": "Origem: MANUAL ou SCHEDULER.",
+     "label": "Origem: MANUAL ou SCHEDULER",
+     "default": "'MANUAL'",
+     "check": "{c} IN ('MANUAL','SCHEDULER')"
+    }
+   ],
+   "kind": "T",
+   "origin": "Novo (v5.1 CRUD/AD)",
+   "audit": true,
+   "active_flag": false,
+   "sync": true,
+   "uc": "UC-FPS-12",
+   "key": "fishing_cancellation"
+  }
+ ],
+ "views": [
+  {
+   "schema": "fps",
+   "name": "vw_vessel_status",
+   "key": "vw_vessel_status",
+   "label": "Estado da embarcação",
+   "sql": "SELECT v.vsl_id, s.vss_id, s.vss_code, s.vss_name_pt, s.vss_allows_fishing, c.vsc_changed_at AS status_since\n  FROM fps.vessel v\n  JOIN fps.vessel_status_change c ON c.vsc_id = (SELECT c2.vsc_id FROM fps.vessel_status_change c2\n                                                  WHERE c2.vsc_vsl_id = v.vsl_id AND c2.vsc_is_deleted = {{false}}\n                                                  ORDER BY c2.vsc_changed_at DESC, c2.vsc_id DESC LIMIT 1)\n  JOIN fps.vessel_status s ON s.vss_id = c.vsc_to_vss_id",
+   "notes": "Estado operacional de cada embarcação: o da última mudança registada (UC-FPS-04)."
+  },
+  {
+   "schema": "fps",
+   "name": "vw_fishing_status",
+   "key": "vw_fishing_status",
+   "label": "Estado da pesca",
+   "sql": "SELECT f.fis_uid, f.fis_vsl_id,\n       CASE WHEN c.fcn_uid IS NOT NULL THEN 'CANCELLED'\n            WHEN m.fcm_uid IS NOT NULL THEN 'COMPLETED'\n            WHEN d.fdp_uid IS NOT NULL THEN 'IN_PROGRESS'\n            WHEN vs.vss_allows_fishing = {{false}} THEN 'PENDING'\n            ELSE 'PLANNED' END AS status,\n       d.fdp_actual_departure_at AS actual_departure_at, m.fcm_actual_return_at AS actual_return_at, m.fcm_landing_por_id AS landing_por_id,\n       c.fcn_reason_code AS cancel_reason_code, c.fcn_reason_text AS cancel_reason_text, c.fcn_cancelled_at AS cancelled_at,\n       CASE WHEN c.fcn_uid IS NULL AND d.fdp_uid IS NULL AND vs.vss_allows_fishing = {{false}}\n            THEN {{concat('Embarcação indisponível: ', vs.vss_name_pt)}} END AS pending_reason\n  FROM fps.fishing f\n  LEFT JOIN fps.fishing_departure d ON d.fdp_fis_uid = f.fis_uid AND d.fdp_is_deleted = {{false}}\n  LEFT JOIN fps.fishing_completion m ON m.fcm_fis_uid = f.fis_uid AND m.fcm_is_deleted = {{false}}\n  LEFT JOIN fps.fishing_cancellation c ON c.fcn_fis_uid = f.fis_uid AND c.fcn_is_deleted = {{false}}\n  LEFT JOIN fps.vw_vessel_status vs ON vs.vsl_id = f.fis_vsl_id\n WHERE f.fis_is_deleted = {{false}}",
+   "notes": "Estado da pesca derivado dos factos (ADR-053): CANCELLED (cancelamento), COMPLETED (fim), IN_PROGRESS (partida), PENDING (embarcação indisponível, FPL-005) ou PLANNED."
+  },
+  {
+   "schema": "fps",
+   "name": "vw_fleet_status",
+   "key": "vw_fleet_status",
+   "label": "Situação da frota",
+   "sql": "SELECT v.vsl_id, v.vsl_name, v.vsl_registration_no, s.vss_code, s.vss_name_pt, s.vss_allows_fishing,\n       (SELECT min(vc.vce_valid_to) FROM fps.vessel_certificate vc JOIN fps.certificate_type ct ON ct.cet_id = vc.vce_cet_id\n         WHERE vc.vce_vsl_id = v.vsl_id AND vc.vce_is_active = {{true}} AND ct.cet_required_for_fishing = {{true}} AND vc.vce_valid_to >= {{today}}) AS next_required_doc_expiry,\n       (SELECT max(e.vse_end_at) FROM fps.vessel_events e JOIN fps.vessel_maintenance_event m ON m.vme_vse_uid = e.vse_uid\n         WHERE e.vse_vsl_id = v.vsl_id AND e.vse_status = 'DONE' AND m.vme_maintenance_type = 'PREVENTIVE') AS last_preventive_maintenance,\n       (SELECT min(m.vme_next_due_date) FROM fps.vessel_events e JOIN fps.vessel_maintenance_event m ON m.vme_vse_uid = e.vse_uid\n         WHERE e.vse_vsl_id = v.vsl_id AND m.vme_next_due_date >= {{today}}) AS next_maintenance_due\n  FROM fps.vessel v JOIN fps.vw_vessel_status s ON s.vsl_id = v.vsl_id\n WHERE v.vsl_is_active = {{true}}",
+   "notes": "Situação da frota: estado, próxima expiração de licença, última/próxima manutenção."
+  },
+  {
+   "schema": "fps",
+   "name": "vw_crew_activity",
+   "key": "vw_crew_activity",
+   "label": "Atividade do pessoal por mês",
+   "sql": "SELECT e.emp_id, e.emp_full_name, {{month(s.actual_departure_at)}} AS month,\n       {{bigint(count(DISTINCT s.fis_uid))}} AS trips,\n       round(sum({{seconds(s.actual_departure_at, s.actual_return_at)}}) / 3600.0, 1) AS hours_at_sea,\n       {{bigint(sum({{floor({{seconds(s.actual_departure_at, s.actual_return_at)}} / 86400)}} + 1))}} AS days_at_sea\n  FROM fps.employee e\n  JOIN fps.departure_attendance a ON a.dat_emp_id = e.emp_id AND a.dat_present = {{true}} AND a.dat_is_deleted = {{false}}\n  JOIN fps.fishing_departure d ON d.fdp_uid = a.dat_fdp_uid\n  JOIN fps.vw_fishing_status s ON s.fis_uid = d.fdp_fis_uid AND s.status = 'COMPLETED'\n GROUP BY e.emp_id, e.emp_full_name, {{month(s.actual_departure_at)}}",
+   "notes": "Atividade no mar por tripulante e mês (presenças à partida das pescas concluídas)."
+  }
+ ]
+}

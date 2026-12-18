@@ -1,0 +1,635 @@
+{
+ "_doc": "Vetores de teste partilhados pelos testes TypeScript (node:test) e .NET (xUnit). Valores monetários em cêntimos. irt2026/payslip2026: IRT Grupo A (Lei n.º 14/25), INSS 3%/8%, adiantamentos até ao líquido; profitSplit: quotas pelo maior resto (EMSR-008).",
+ "imo": {
+  "valid": [
+   "9074729",
+   "9176187",
+   "IMO 9074729"
+  ],
+  "invalid": [
+   "9074728",
+   "907472",
+   "ABCDEFG",
+   ""
+  ]
+ },
+ "iban": {
+  "valid": [
+   "AO30004000001234567890123",
+   "AO16005500009876543210177",
+   "GB82 WEST 1234 5698 7654 32"
+  ],
+  "invalid": [
+   "AO31004000001234567890123",
+   "AO3000400000123",
+   "XX",
+   "AO300040000012345678901234"
+  ]
+ },
+ "taxCeil": [
+  {
+   "net": 10000000,
+   "percent": 14,
+   "tax": 1400000
+  },
+  {
+   "net": 12345,
+   "percent": 14,
+   "tax": 1729
+  },
+  {
+   "net": 99,
+   "percent": 14,
+   "tax": 14
+  },
+  {
+   "net": 0,
+   "percent": 14,
+   "tax": 0
+  },
+  {
+   "net": 333,
+   "percent": 5,
+   "tax": 17
+  },
+  {
+   "net": 100,
+   "percent": 0,
+   "tax": 0
+  }
+ ],
+ "apportion": [
+  {
+   "total": 10000,
+   "weights": [
+    60,
+    40
+   ],
+   "result": [
+    6000,
+    4000
+   ]
+  },
+  {
+   "total": 100,
+   "weights": [
+    1,
+    1,
+    1
+   ],
+   "result": [
+    34,
+    33,
+    33
+   ]
+  },
+  {
+   "total": 1000,
+   "weights": [
+    333333,
+    333333,
+    333334
+   ],
+   "result": [
+    333,
+    333,
+    334
+   ]
+  },
+  {
+   "total": 1,
+   "weights": [
+    50,
+    50
+   ],
+   "result": [
+    1,
+    0
+   ]
+  },
+  {
+   "total": 0,
+   "weights": [
+    3,
+    2,
+    1,
+    1
+   ],
+   "result": [
+    0,
+    0,
+    0,
+    0
+   ]
+  }
+ ],
+ "beaufort": [
+  {
+   "kn": 0,
+   "force": 0
+  },
+  {
+   "kn": 0.4,
+   "force": 0
+  },
+  {
+   "kn": 1,
+   "force": 1
+  },
+  {
+   "kn": 3.4,
+   "force": 1
+  },
+  {
+   "kn": 3.6,
+   "force": 2
+  },
+  {
+   "kn": 10,
+   "force": 3
+  },
+  {
+   "kn": 11,
+   "force": 4
+  },
+  {
+   "kn": 21,
+   "force": 5
+  },
+  {
+   "kn": 22,
+   "force": 6
+  },
+  {
+   "kn": 27.4,
+   "force": 6
+  },
+  {
+   "kn": 33,
+   "force": 7
+  },
+  {
+   "kn": 64,
+   "force": 12
+  },
+  {
+   "kn": 100,
+   "force": 12
+  }
+ ],
+ "crewSharePool": [
+  {
+   "netRevenue": 80000000,
+   "commonCosts": 57000000,
+   "crewPercent": 40,
+   "pool": 9200000
+  },
+  {
+   "netRevenue": 1000,
+   "commonCosts": 2000,
+   "crewPercent": 40,
+   "pool": 0
+  },
+  {
+   "netRevenue": 100001,
+   "commonCosts": 0,
+   "crewPercent": 33.33,
+   "pool": 33330
+  }
+ ],
+ "documentNo": [
+  {
+   "type": "FR",
+   "series": "HGPOS1FR2026",
+   "number": 1,
+   "documentNo": "FR HGPOS1FR2026/1"
+  },
+  {
+   "type": "NC",
+   "series": "HGNC2026",
+   "number": 125,
+   "documentNo": "NC HGNC2026/125"
+  }
+ ],
+ "tankEstimate": [
+  {
+   "volumeM3": 16.0,
+   "fillPercent": 50.0,
+   "kgPerM3": 800.0,
+   "boxKg": 25.0,
+   "vol": 8.0,
+   "kg": 6400.0,
+   "boxes": 256.0
+  },
+  {
+   "volumeM3": 13.333,
+   "fillPercent": 37.5,
+   "kgPerM3": 780.0,
+   "boxKg": 25.0,
+   "vol": 5.0,
+   "kg": 3900.0,
+   "boxes": 156.0
+  },
+  {
+   "volumeM3": 1.0,
+   "fillPercent": 0.25,
+   "kgPerM3": 800.0,
+   "boxKg": 25.0,
+   "vol": 0.002,
+   "kg": 1.6,
+   "boxes": 0.1
+  },
+  {
+   "volumeM3": 22.0,
+   "fillPercent": 100.0,
+   "kgPerM3": 780.0,
+   "boxKg": 25.0,
+   "vol": 22.0,
+   "kg": 17160.0,
+   "boxes": 686.4
+  },
+  {
+   "volumeM3": 8.0,
+   "fillPercent": 0.0,
+   "kgPerM3": 800.0,
+   "boxKg": 25.0,
+   "vol": 0.0,
+   "kg": 0.0,
+   "boxes": 0.0
+  },
+  {
+   "volumeM3": 6.5,
+   "fillPercent": 33.3,
+   "kgPerM3": 815.0,
+   "boxKg": 30.0,
+   "vol": 2.164,
+   "kg": 1763.7,
+   "boxes": 58.8
+  }
+ ],
+ "fishingStart": [
+  {
+   "crew": [
+    [
+     1,
+     true,
+     true
+    ],
+    [
+     2,
+     false,
+     true
+    ],
+    [
+     3,
+     false,
+     true
+    ]
+   ],
+   "visitors": 0,
+   "capacity": 10,
+   "minCrew": 3,
+   "rules": []
+  },
+  {
+   "crew": [
+    [
+     1,
+     true,
+     false
+    ],
+    [
+     2,
+     false,
+     true
+    ],
+    [
+     3,
+     false,
+     true
+    ]
+   ],
+   "visitors": 0,
+   "capacity": 10,
+   "minCrew": 2,
+   "rules": [
+    "FPL-013"
+   ]
+  },
+  {
+   "crew": [
+    [
+     1,
+     true,
+     true
+    ],
+    [
+     2,
+     false,
+     true
+    ]
+   ],
+   "visitors": 0,
+   "capacity": 10,
+   "minCrew": 3,
+   "rules": [
+    "FPL-013"
+   ]
+  },
+  {
+   "crew": [
+    [
+     1,
+     true,
+     true
+    ],
+    [
+     2,
+     false,
+     null
+    ],
+    [
+     3,
+     false,
+     true
+    ]
+   ],
+   "visitors": 0,
+   "capacity": 10,
+   "minCrew": 2,
+   "rules": [
+    "FPL-013"
+   ]
+  },
+  {
+   "crew": [
+    [
+     1,
+     true,
+     true
+    ],
+    [
+     2,
+     false,
+     true
+    ],
+    [
+     3,
+     false,
+     true
+    ]
+   ],
+   "visitors": 2,
+   "capacity": 4,
+   "minCrew": 3,
+   "rules": [
+    "FPL-011"
+   ]
+  }
+ ],
+ "chainHash": [
+  {
+   "previous": "",
+   "doc": {
+    "documentNo": "FR HGPOS1FR2026/1",
+    "taxId": "5417000001",
+    "type": "FR",
+    "date": "2026-10-21",
+    "customerTaxId": "",
+    "customerName": "Consumidor final",
+    "totals": {
+     "netTotal": 1500000,
+     "taxPayable": 210000,
+     "grossTotal": 1710000
+    }
+   },
+   "hash": "a4806ff8e7fe1eb7e0079837733ef4357f5e47ec380d25181687357124600ea0"
+  },
+  {
+   "previous": "a4806ff8e7fe1eb7e0079837733ef4357f5e47ec380d25181687357124600ea0",
+   "doc": {
+    "documentNo": "FT HGPOS1FT2026/7",
+    "taxId": "5417000001",
+    "type": "FT",
+    "date": "2026-10-21",
+    "customerTaxId": "000123456LA041",
+    "customerName": "Maria José Kiala — Peixaria \"Mãe\"",
+    "totals": {
+     "netTotal": 4500050,
+     "taxPayable": 630007,
+     "grossTotal": 5130057
+    }
+   },
+   "hash": "3b17c41a96e9235010bd43c2fb70662ad6294b494ef04038e39e3f0fe9909a65"
+  }
+ ],
+ "irt2026": [
+  {
+   "taxable": 0,
+   "irt": 0
+  },
+  {
+   "taxable": 15000000,
+   "irt": 0
+  },
+  {
+   "taxable": 15000001,
+   "irt": 1250000
+  },
+  {
+   "taxable": 20000000,
+   "irt": 2050000
+  },
+  {
+   "taxable": 43650000,
+   "irt": 7518500
+  },
+  {
+   "taxable": 1000000000,
+   "irt": 234225000
+  },
+  {
+   "taxable": 1000000001,
+   "irt": 234225000
+  }
+ ],
+ "payslip2026": [
+  {
+   "openAdvances": 2000000,
+   "gross": 18000000,
+   "inssEmployee": 540000,
+   "inssEmployer": 1440000,
+   "taxable": 17460000,
+   "irt": 1643600,
+   "advances": 2000000,
+   "net": 13816400
+  },
+  {
+   "openAdvances": 0,
+   "gross": 45000000,
+   "inssEmployee": 1350000,
+   "inssEmployer": 3600000,
+   "taxable": 43650000,
+   "irt": 7518500,
+   "advances": 0,
+   "net": 36131500
+  },
+  {
+   "openAdvances": 0,
+   "gross": 15000000,
+   "inssEmployee": 450000,
+   "inssEmployer": 1200000,
+   "taxable": 14550000,
+   "irt": 0,
+   "advances": 0,
+   "net": 14550000
+  },
+  {
+   "openAdvances": 0,
+   "gross": 15463918,
+   "inssEmployee": 463918,
+   "inssEmployer": 1237113,
+   "taxable": 15000000,
+   "irt": 0,
+   "advances": 0,
+   "net": 15000000
+  },
+  {
+   "openAdvances": 5000000,
+   "gross": 260000000,
+   "inssEmployee": 7800000,
+   "inssEmployer": 20800000,
+   "taxable": 252200000,
+   "irt": 52253000,
+   "advances": 5000000,
+   "net": 194947000
+  },
+  {
+   "openAdvances": 0,
+   "gross": 1200000000,
+   "inssEmployee": 36000000,
+   "inssEmployer": 96000000,
+   "taxable": 1164000000,
+   "irt": 275225000,
+   "advances": 0,
+   "net": 888775000
+  },
+  {
+   "openAdvances": 20000000,
+   "gross": 10000000,
+   "inssEmployee": 300000,
+   "inssEmployer": 800000,
+   "taxable": 9700000,
+   "irt": 0,
+   "advances": 9700000,
+   "net": 0
+  }
+ ],
+ "profitSplit": [
+  {
+   "distributable": 100000001,
+   "shares": [
+    50,
+    35,
+    15
+   ],
+   "amounts": [
+    50000001,
+    35000000,
+    15000000
+   ]
+  },
+  {
+   "distributable": 1000,
+   "shares": [
+    33.3333,
+    33.3333,
+    33.3334
+   ],
+   "amounts": [
+    333,
+    333,
+    334
+   ]
+  }
+ ],
+ "irtTable2026": [
+  {
+   "lower": 0,
+   "upper": 15000000,
+   "fixed": 0,
+   "rate_bp": 0,
+   "excess": 0
+  },
+  {
+   "lower": 15000000,
+   "upper": 20000000,
+   "fixed": 1250000,
+   "rate_bp": 1600,
+   "excess": 15000000
+  },
+  {
+   "lower": 20000000,
+   "upper": 30000000,
+   "fixed": 3125000,
+   "rate_bp": 1800,
+   "excess": 20000000
+  },
+  {
+   "lower": 30000000,
+   "upper": 50000000,
+   "fixed": 4925000,
+   "rate_bp": 1900,
+   "excess": 30000000
+  },
+  {
+   "lower": 50000000,
+   "upper": 100000000,
+   "fixed": 8725000,
+   "rate_bp": 2000,
+   "excess": 50000000
+  },
+  {
+   "lower": 100000000,
+   "upper": 150000000,
+   "fixed": 18725000,
+   "rate_bp": 2100,
+   "excess": 100000000
+  },
+  {
+   "lower": 150000000,
+   "upper": 200000000,
+   "fixed": 29225000,
+   "rate_bp": 2200,
+   "excess": 150000000
+  },
+  {
+   "lower": 200000000,
+   "upper": 250000000,
+   "fixed": 40225000,
+   "rate_bp": 2300,
+   "excess": 200000000
+  },
+  {
+   "lower": 250000000,
+   "upper": 500000000,
+   "fixed": 51725000,
+   "rate_bp": 2400,
+   "excess": 250000000
+  },
+  {
+   "lower": 500000000,
+   "upper": 1000000000,
+   "fixed": 111725000,
+   "rate_bp": 2450,
+   "excess": 500000000
+  },
+  {
+   "lower": 1000000000,
+   "upper": null,
+   "fixed": 234225000,
+   "rate_bp": 2500,
+   "excess": 1000000000
+  }
+ ]
+}

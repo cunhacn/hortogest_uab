@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>HortoGest.Infrastructure</RootNamespace>
+    <Description>Persistência em MySQL 8.4 (EF Core 10), regras de negócio na gravação, Identity, auditoria e outbox.</Description>
+    <!-- Código gerado por scaffolding: não tratar avisos como erros nesses ficheiros -->
+    <NoWarn>$(NoWarn);CS8618</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <!-- MySQL: fork do Pomelo com suporte ao EF Core 10 (o Pomelo 9.0 só suporta o EF Core 9) -->
+    <PackageReference Include="Microting.EntityFrameworkCore.MySql" Version="10.0.14" />
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.16" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../HortoGest.Domain/HortoGest.Domain.csproj" />
+  </ItemGroup>
+</Project>

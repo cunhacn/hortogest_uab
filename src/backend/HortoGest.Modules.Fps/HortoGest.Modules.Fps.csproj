@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>HortoGest.Modules.Fps</RootNamespace>
+    <Description>Módulo FPS — embarcações, sócios, licenças, eventos e manutenções, pessoal, pescas, ambiente e sincronização da app de bordo.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../HortoGest.Platform/HortoGest.Platform.csproj" />
+  </ItemGroup>
+</Project>

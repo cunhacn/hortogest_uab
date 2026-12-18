@@ -1,0 +1,53 @@
+# ---------- dependências e compilação
+node_modules/
+bin/
+obj/
+*.log
+__pycache__/
+*.pyc
+*.map
+src/mobile/.expo/
+src/mobile/android/
+src/mobile/ios/
+src/pos/.expo/
+src/pos/android/
+src/pos/ios/
+
+# ---------- saídas de build (refeitas pelo Vite)
+src/backend/HortoGest.Api/wwwroot/
+src/tenants/HortoGest.Tenants.Api/wwwroot/
+
+# ---------- documentação e ferramentas de apoio (fora do repositório de código)
+docs/
+spec/
+diagrams/
+mockups/
+tools/lo_export.py
+tools/shot.mjs
+tools/totp.py
+tools/windows/totp.ps1
+tools/v5/
+db/out/erd_*
+db/out/*.csv
+db/data/
+
+# ---------- resultados de testes
+tests/results/
+tests/ts-results.xml
+**/e2e/.results/
+**/test-results/
+**/playwright-report/
+
+# ---------- segredos e dados locais
+.env
+.env.*
+!.env.example
+appsettings.*.local.json
+*.pfx
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+keys/
+storage/

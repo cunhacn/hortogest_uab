@@ -1,0 +1,18 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="HortoGest.Domain/HortoGest.Domain.csproj" />
+    <Project Path="HortoGest.DbTool/HortoGest.DbTool.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/HortoGest.Api.Tests/HortoGest.Api.Tests.csproj" />
+    <Project Path="tests/HortoGest.Domain.Tests/HortoGest.Domain.Tests.csproj" />
+  </Folder>
+  <Project Path="HortoGest.Api/HortoGest.Api.csproj" />
+  <Project Path="HortoGest.Infrastructure/HortoGest.Infrastructure.csproj" />
+  <Project Path="HortoGest.Modules.Fps/HortoGest.Modules.Fps.csproj" />
+  <Project Path="HortoGest.Modules.Fss/HortoGest.Modules.Fss.csproj" />
+  <Project Path="HortoGest.Modules.Ems/HortoGest.Modules.Ems.csproj" />
+  <Project Path="HortoGest.Modules.Emd/HortoGest.Modules.Emd.csproj" />
+  <Project Path="HortoGest.Platform/HortoGest.Platform.csproj" />
+  <Project Path="HortoGest.Worker/HortoGest.Worker.csproj" />
+</Solution>

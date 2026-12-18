@@ -1,0 +1,2584 @@
+{
+ "tables": [
+  {
+   "schema": "fss",
+   "name": "BUYER",
+   "prefix": "BUY",
+   "logical": "Compradores (peixeiras)",
+   "desc": "Registo dos compradores, em especial peixeiras, incluindo autorização e limite de crédito (FSSR-001). Origem: BUYER do SQLite.",
+   "cols": [
+    {
+     "name": "UID",
+     "typ": "UID",
+     "desc": "Identificador (pode ser criado no POS durante uma venda).",
+     "default": "uuidv7()",
+     "pk": true,
+     "label": "Identificador"
+    },
+    {
+     "name": "CODE",
+     "typ": "VC(15)",
+     "desc": "Código curto do comprador (impresso no talão).",
+     "unique": true,
+     "label": "Código curto do comprador"
+    },
+    {
+     "name": "FULL_NAME",
+     "typ": "VC(150)",
+     "desc": "Nome completo.",
+     "label": "Nome completo"
+    },
+    {
+     "name": "NICKNAME",
+     "typ": "VC(40)",
+     "desc": "Nome pelo qual é conhecida na praça.",
+     "null": true,
+     "label": "Nome pelo qual é conhecida na praça"
+    },
+    {
+     "name": "SEX",
+     "typ": "SMALLINT",
+     "desc": "Sexo (ISO/IEC 5218).",
+     "default": "0",
+     "check": "{c} IN (0,1,2,9)",
+     "label": "Sexo",
+     "values": [
+      {
+       "value": 0,
+       "label": "Desconhecido"
+      },
+      {
+       "value": 1,
+       "label": "Masculino"
+      },
+      {
+       "value": 2,
+       "label": "Feminino"
+      },
+      {
+       "value": 9,
+       "label": "Não aplicável"
+      }
+     ]
+    },
+    {
+     "name": "TAX_ID",
+     "typ": "VC(20)",
+     "desc": "NIF. Quando ausente, as faturas usam o NIF genérico de consumidor final definido pela AGT.",
+     "null": true,
+     "label": "NIF"
+    },
+    {
+     "name": "IDT_ID",
+     "typ": "INT",
+     "desc": "Tipo de documento de identificação.",
+     "null": true,
+     "fk": "ID_DOCUMENT_TYPE.IDT_ID",
+     "label": "Tipo de documento de identificação"
+    },
+    {
+     "name": "ID_DOC_NO",
+     "typ": "VC(30)",
+     "desc": "Número do documento de identificação.",
+     "null": true,
+     "label": "Número do documento de identificação"
+    },
+    {
+     "name": "PHONE1",
+     "typ": "VC(16)",
+     "desc": "Telefone principal (E.164).",
+     "null": true,
+     "check": "{{regex({c}, '^\\+[1-9][0-9]{6,14}$')}}",
+     "label": "Telefone principal"
+    },
+    {
+     "name": "PHONE2",
+     "typ": "VC(16)",
+     "desc": "Telefone alternativo (E.164).",
+     "null": true,
+     "label": "Telefone alternativo"
+    },
+    {
+     "name": "CPY_ID",
+     "typ": "INT",
+     "desc": "Empresa, quando o comprador é institucional.",
+     "null": true,
+     "fk": "COMPANY.CPY_ID",
+     "label": "Empresa, quando o comprador é institucional"
+    },
+    {
+     "name": "SUB_CODE",
+     "typ": "VC(6)",
+     "desc": "Província de atividade.",
+     "null": true,
+     "fk": "ADMIN_SUBDIVISION.SUB_CODE",
+     "label": "Província de atividade"
+    },
+    {
+     "name": "MARKET_NAME",
+     "typ": "VC(80)",
+     "desc": "Mercado/praça onde revende.",
+     "null": true,
+     "label": "Mercado/praça onde revende"
+    },
+    {
+     "name": "PHOTO_ATT_UID",
+     "typ": "UUID",
+     "desc": "Fotografia (identificação visual na doca).",
+     "null": true,
+     "fk": "ATTACHMENT.ATT_UID",
+     "label": "Fotografia"
+    }
+   ],
+   "kind": "T",
+   "origin": "SQLite",
+   "public_model": "ISO/IEC 5218 (sexo); ITU-T E.164 (telefone); ISO 3166-2 (província)",
+   "audit": true,
+   "active_flag": true,
+   "sync": true,
+   "checks": [],
+   "uc": "Gerir Compradores",
+   "key": "buyer"
+  },
+  {
+   "schema": "fss",
+   "name": "INVOICE_SERIES",
+   "prefix": "SER",
+   "logical": "Séries de faturação",
+   "desc": "Séries de numeração autorizadas pela AGT (serviço solicitarSerie), uma por tipo de documento, ano, estabelecimento e dispositivo — permite numeração offline sem colisões.",
+   "cols": [
+    {
+     "name": "ID",
+     "typ": "ID",
+     "desc": "Identificador.",
+     "pk": true,
+     "label": "Identificador"
+    },
+    {
+     "name": "CODE",
+     "typ": "VC(60)",
+     "desc": "Código da série atribuído pela AGT (seriesCode).",
+     "unique": true,
+     "std": "AGT FE",
+     "label": "Código da série atribuído pela AGT"
+    },
+    {
+     "name": "DOC_TYPE",
+     "typ": "CH(2)",
+     "desc": "Tipo de documento AGT (FT, FR, NC, ND, RC, RG, ...).",
+     "check": "{c} IN ('FA','FT','FR','FG','GF','AC','AR','TV','RC','RG','RE','ND','NC','AF','RP','RA','CS','LD')",
+     "label": "Tipo de documento AGT",
+     "values": [
+      {
+       "value": "FA",
+       "label": "Fatura de adiantamento"
+      },
+      {
+       "value": "FT",
+       "label": "Fatura"
+      },
+      {
+       "value": "FR",
+       "label": "Fatura-recibo"
+      },
+      {
+       "value": "FG",
+       "label": "Fatura global"
+      },
+      {
+       "value": "GF",
+       "label": "Fatura genérica"
+      },
+      {
+       "value": "AC",
+       "label": "Aviso de cobrança"
+      },
+      {
+       "value": "AR",
+       "label": "Aviso de cobrança/recibo"
+      },
+      {
+       "value": "TV",
+       "label": "Talão de venda"
+      },
+      {
+       "value": "RC",
+       "label": "Recibo"
+      },
+      {
+       "value": "RG",
+       "label": "Outro recibo"
+      },
+      {
+       "value": "RE",
+       "label": "Estorno"
+      },
+      {
+       "value": "ND",
+       "label": "Nota de débito"
+      },
+      {
+       "value": "NC",
+       "label": "Nota de crédito"
+      },
+      {
+       "value": "AF",
+       "label": "Fatura/recibo (autofaturação)"
+      },
+      {
+       "value": "RP",
+       "label": "Prémio ou recibo de prémio"
+      },
+      {
+       "value": "RA",
+       "label": "Resseguro aceite"
+      },
+      {
+       "value": "CS",
+       "label": "Imputação a cosseguradoras"
+      },
+      {
+       "value": "LD",
+       "label": "Imputação a cosseguradora líder"
+      }
+     ]
+    },
+    {
+     "name": "SERIES_YEAR",
+     "typ": "SMALLINT",
+     "desc": "Ano da série.",
+     "label": "Ano da série"
+    },
+    {
+     "name": "ESTABLISHMENT_NO",
+     "typ": "VC(20)",
+     "desc": "Estabelecimento (SEDE ou filial registada no Portal do Contribuinte).",
+     "default": "'SEDE'",
+     "label": "Estabelecimento"
+    },
+    {
+     "name": "DEV_ID",
+     "typ": "UUID",
+     "desc": "Dispositivo POS a que a série está atribuída (nulo = backoffice).",
+     "null": true,
+     "fk": "DEVICE.DEV_ID",
+     "label": "Dispositivo POS a que a série está atribuída"
+    },
+    {
+     "name": "IS_CONTINGENCY",
+     "typ": "BOOL",
+     "desc": "Série de contingência (seriesContingencyIndicator = C).",
+     "default": "FALSE",
+     "label": "Série de contingência"
+    },
+    {
+     "name": "FIRST_NO",
+     "typ": "INT",
+     "desc": "Primeiro número autorizado.",
+     "default": "1",
+     "label": "Primeiro número autorizado"
+    },
+    {
+     "name": "LAST_NO",
+     "typ": "INT",
+     "desc": "Último número autorizado (authorizedQuantity).",
+     "null": true,
+     "label": "Último número autorizado"
+    },
+    {
+     "name": "STATUS",
+     "typ": "VC(10)",
+     "desc": "Estado da série.",
+     "default": "'REQUESTED'",
+     "check": "{c} IN ('REQUESTED','ACTIVE','EXHAUSTED','CLOSED')",
+     "label": "Estado da série",
+     "values": [
+      {
+       "value": "REQUESTED",
+       "label": "Pedida",
+       "tone": "a"
+      },
+      {
+       "value": "ACTIVE",
+       "label": "Ativa",
+       "tone": "g"
+      },
+      {
+       "value": "EXHAUSTED",
+       "label": "Esgotada",
+       "tone": "n"
+      },
+      {
+       "value": "CLOSED",
+       "label": "Fechada",
+       "tone": "n"
+      }
+     ]
+    },
+    {
+     "name": "AGT_RESPONSE",
+     "typ": "JSON",
+     "desc": "Resposta do serviço solicitarSerie.",
+     "null": true,
+     "label": "Resposta do serviço solicitarSerie"
+    }
+   ],
+   "kind": "R",
+   "origin": "Novo",
+   "public_model": "AGT — Faturação Eletrónica, serviço 'Solicitar Criação de Série' (seriesCode, seriesYear, documentType, establishmentNumber, seriesContingencyIndicator)",
+   "audit": true,
+   "active_flag": false,
+   "sync": false,
+   "checks": [],
+   "uc": "Faturação",
+   "key": "invoice_series"
+  },
+  {
+   "schema": "fss",
+   "name": "PAYMENT",
+   "prefix": "PAY",
+   "logical": "Recebimentos",
+   "desc": "Pagamentos recebidos de compradores (numerário, TPA, transferência), ligados ao recibo/fatura-recibo emitido.",
+   "cols": [
+    {
+     "name": "UID",
+     "typ": "UID",
+     "desc": "Identificador.",
+     "default": "uuidv7()",
+     "pk": true,
+     "label": "Identificador"
+    },
+    {
+     "name": "BUY_UID",
+     "typ": "UUID",
+     "desc": "Comprador.",
+     "null": true,
+     "fk": "BUYER.BUY_UID",
+     "label": "Comprador"
+    },
+    {
+     "name": "RECEIPT_SDC_UID",
+     "typ": "UUID",
+     "desc": "Documento de quitação (FR ou RC).",
+     "null": true,
+     "fk": "SALES_DOCUMENT.SDC_UID",
+     "label": "Documento de quitação"
+    },
+    {
+     "name": "PAID_AT",
+     "typ": "TS",
+     "desc": "Data/hora do pagamento.",
+     "label": "Data/hora do pagamento"
+    },
+    {
+     "name": "AMOUNT",
+     "typ": "MONEY",
+     "desc": "Montante recebido.",
+     "check": "{c} > 0",
+     "label": "Montante recebido"
+    },
+    {
+     "name": "CUR_CODE",
+     "typ": "CH(3)",
+     "desc": "Moeda.",
+     "default": "'AOA'",
+     "fk": "CURRENCY.CUR_CODE",
+     "label": "Moeda"
+    },
+    {
+     "name": "PMT_ID",
+     "typ": "INT",
+     "desc": "Meio de pagamento.",
+     "fk": "PAYMENT_METHOD.PMT_ID",
+     "label": "Meio de pagamento"
+    },
+    {
+     "name": "TRANSACTION_REF",
+     "typ": "VC(60)",
+     "desc": "Referência da transação TPA/transferência.",
+     "null": true,
+     "label": "Referência da transação TPA/transferência"
+    },
+    {
+     "name": "BKA_ID",
+     "typ": "INT",
+     "desc": "Conta da Hortomar onde o valor entra.",
+     "null": true,
+     "fk": "BANK_ACCOUNT.BKA_ID",
+     "label": "Conta da Hortomar onde o valor entra"
+    },
+    {
+     "name": "CSS_UID",
+     "typ": "UUID",
+     "desc": "Sessão de caixa (pagamentos no POS).",
+     "null": true,
+     "fk": "CASH_SESSION.CSS_UID",
+     "label": "Sessão de caixa"
+    },
+    {
+     "name": "STATUS",
+     "typ": "VC(10)",
+     "desc": "Estado.",
+     "default": "'CONFIRMED'",
+     "check": "{c} IN ('CONFIRMED','PENDING','REVERSED')",
+     "label": "Estado",
+     "values": [
+      {
+       "value": "CONFIRMED",
+       "label": "Confirmado",
+       "tone": "g"
+      },
+      {
+       "value": "PENDING",
+       "label": "Pendente",
+       "tone": "a"
+      },
+      {
+       "value": "REVERSED",
+       "label": "Estornado",
+       "tone": "r"
+      }
+     ]
+    }
+   ],
+   "kind": "T",
+   "origin": "Novo",
+   "audit": true,
+   "active_flag": false,
+   "sync": true,
+   "uc": "Vendas; Gerir Devedores",
+   "key": "payment"
+  },
+  {
+   "schema": "fss",
+   "name": "PAYMENT_ALLOCATION",
+   "prefix": "PAL",
+   "logical": "Imputação de recebimentos",
+   "desc": "Imputação de cada recebimento às faturas em dívida (conta corrente do comprador).",
+   "cols": [
+    {
+     "name": "UID",
+     "typ": "UID",
+     "desc": "Identificador.",
+     "default": "uuidv7()",
+     "pk": true,
+     "label": "Identificador"
+    },
+    {
+     "name": "PAY_UID",
+     "typ": "UUID",
+     "desc": "Recebimento.",
+     "fk": "PAYMENT.PAY_UID",
+     "label": "Recebimento"
+    },
+    {
+     "name": "SDC_UID",
+     "typ": "UUID",
+     "desc": "Fatura liquidada.",
+     "fk": "SALES_DOCUMENT.SDC_UID",
+     "label": "Fatura liquidada"
+    },
+    {
+     "name": "AMOUNT",
+     "typ": "MONEY",
+     "desc": "Montante imputado.",
+     "check": "{c} > 0",
+     "label": "Montante imputado"
+    }
+   ],
+   "kind": "T",
+   "origin": "Novo",
+   "audit": true,
+   "active_flag": false,
+   "sync": true,
+   "uniques": [
+    [
+     "PAY_UID",
+     "SDC_UID"
+    ]
+   ],
+   "uc": "Gerir Devedores",
+   "key": "payment_allocation"
+  },
+  {
+   "schema": "fss",
+   "name": "PAYMENT_METHOD",
+   "prefix": "PMT",
+   "logical": "Meios de pagamento",
+   "desc": "Meios de pagamento (numerário, cartão Multicaixa/TPA, transferência, referência). Origem: PAYMENT_TYPE do SQLite.",
+   "cols": [
+    {
+     "name": "ID",
+     "typ": "ID",
+     "desc": "Identificador.",
+     "pk": true,
+     "label": "Identificador"
+    },
+    {
+     "name": "CODE",
+     "typ": "VC(2)",
+     "desc": "Código SAF-T PaymentMechanism (ex.: NU numerário, CD cartão de débito, TB transferência).",
+     "unique": true,
+     "label": "Código SAF-T PaymentMechanism"
+    },
+    {
+     "name": "NAME",
+     "typ": "VC(50)",
+     "desc": "Designação.",
+     "label": "Designação"
+    },
+    {
+     "name": "REQUIRES_REFERENCE",
+     "typ": "BOOL",
+     "desc": "Exige referência da transação (ex.: talão TPA).",
+     "default": "FALSE",
+     "label": "Exige referência da transação"
+    },
+    {
+     "name": "IS_CASH",
+     "typ": "BOOL",
+     "desc": "Afeta o saldo físico de caixa.",
+     "default": "FALSE",
+     "label": "Afeta o saldo físico de caixa"
+    }
+   ],
+   "kind": "R",
+   "origin": "SQLite",
+   "public_model": "SAF-T (AO) — PaymentMechanism (códigos a confirmar com a estrutura em vigor)",
+   "audit": false,
+   "active_flag": true,
+   "sync": false,
+   "uc": "Vendas; Gerir Devedores; Gerir Despesas",
+   "key": "payment_method"
+  },
+  {
+   "schema": "fss",
+   "name": "PRODUCT",
+   "prefix": "PRD",
+   "logical": "Produtos",
+   "desc": "Artigos vendáveis (espécie × apresentação × unidade de venda, normalmente a caixa). Origem: PRODUCT do SQLite.",
+   "cols": [
+    {
+     "name": "ID",
+     "typ": "ID",
+     "desc": "Identificador.",
+     "pk": true,
+     "label": "Identificador"
+    },
+    {
+     "name": "CODE",
+     "typ": "VC(30)",
+     "desc": "Código do produto (productCode na fatura eletrónica).",
+     "unique": true,
+     "label": "Código do produto"
+    },
+    {
+     "name": "NAME",
+     "typ": "VC(100)",
+     "desc": "Descrição do produto (productDescription).",
+     "label": "Descrição do produto"
+    },
+    {
+     "name": "FSH_ID",
+     "typ": "INT",
+     "desc": "Espécie.",
+     "null": true,
+     "fk": "FISH.FSH_ID",
+     "label": "Espécie"
+    },
+    {
+     "name": "PRESENTATION",
+     "typ": "VC(15)",
+     "desc": "Apresentação.",
+     "default": "'FRESH_WHOLE'",
+     "check": "{c} IN ('FRESH_WHOLE','CHILLED','FROZEN','DRIED','OTHER')",
+     "label": "Apresentação",
+     "values": [
+      {
+       "value": "FRESH_WHOLE",
+       "label": "Fresco inteiro"
+      },
+      {
+       "value": "CHILLED",
+       "label": "Refrigerado"
+      },
+      {
+       "value": "FROZEN",
+       "label": "Congelado"
+      },
+      {
+       "value": "DRIED",
+       "label": "Seco"
+      },
+      {
+       "value": "OTHER",
+       "label": "Outro"
+      }
+     ]
+    },
+    {
+     "name": "UOM_CODE",
+     "typ": "VC(3)",
+     "desc": "Unidade de venda (BX caixa, KGM quilograma).",
+     "default": "'BX'",
+     "fk": "UNIT_OF_MEASURE.UOM_CODE",
+     "label": "Unidade de venda"
+    },
+    {
+     "name": "NOMINAL_WEIGHT_KG",
+     "typ": "DEC(6,2)",
+     "desc": "Peso nominal por unidade de venda (ex.: caixa de 25 kg).",
+     "null": true,
+     "label": "Peso nominal por unidade de venda"
+    },
+    {
+     "name": "TXR_ID",
+     "typ": "INT",
+     "desc": "Taxa de imposto por defeito.",
+     "fk": "TAX_RATE.TXR_ID",
+     "label": "Taxa de imposto por defeito"
+    },
+    {
+     "name": "TXE_CODE",
+     "typ": "VC(5)",
+     "desc": "Motivo de isenção por defeito (se isento).",
+     "null": true,
+     "fk": "TAX_EXEMPTION_REASON.TXE_CODE",
+     "label": "Motivo de isenção por defeito"
+    },
+    {
+     "name": "ISSCFC_CODE",
+     "typ": "VC(15)",
+     "desc": "Código ISSCFC (opcional, estatística).",
+     "null": true,
+     "label": "Código ISSCFC"
+    },
+    {
+     "name": "PHOTO_ATT_UID",
+     "typ": "UUID",
+     "desc": "Fotografia do produto (botões do POS).",
+     "null": true,
+     "fk": "ATTACHMENT.ATT_UID",
+     "label": "Fotografia do produto"
+    }
+   ],
+   "kind": "R",
+   "origin": "SQLite",
+   "public_model": "UN/ECE Rec. 20 (unidades); FAO ISSCFC (mercadorias da pesca)",
+   "audit": true,
+   "active_flag": true,
+   "sync": false,
+   "uc": "Vendas; Administração",
+   "key": "product"
+  },
+  {
+   "schema": "fss",
+   "name": "PRODUCT_PRICE",
+   "prefix": "PRC",
+   "logical": "Preços",
+   "desc": "Preço de venda por produto e período (normalmente fixado por dia/desembarque pela direção), com preço mínimo.",
+   "cols": [
+    {
+     "name": "UID",
+     "typ": "UID",
+     "desc": "Identificador.",
+     "default": "uuidv7()",
+     "pk": true,
+     "label": "Identificador"
+    },
+    {
+     "name": "PRD_ID",
+     "typ": "INT",
+     "desc": "Produto.",
+     "fk": "PRODUCT.PRD_ID",
+     "label": "Produto"
+    },
+    {
+     "name": "VALID_FROM",
+     "typ": "TS",
+     "desc": "Início da validade.",
+     "label": "Início da validade"
+    },
+    {
+     "name": "VALID_TO",
+     "typ": "TS",
+     "desc": "Fim da validade (nulo = em vigor).",
+     "null": true,
+     "label": "Fim da validade"
+    },
+    {
+     "name": "UNIT_PRICE",
+     "typ": "MONEY",
+     "desc": "Preço unitário sem imposto.",
+     "check": "{c} >= 0",
+     "label": "Preço unitário sem imposto"
+    },
+    {
+     "name": "MIN_UNIT_PRICE",
+     "typ": "MONEY",
+     "desc": "Preço mínimo permitido sem autorização de supervisor.",
+     "null": true,
+     "label": "Preço mínimo permitido sem autorização de supervisor"
+    },
+    {
+     "name": "CUR_CODE",
+     "typ": "CH(3)",
+     "desc": "Moeda.",
+     "default": "'AOA'",
+     "fk": "CURRENCY.CUR_CODE",
+     "label": "Moeda"
+    },
+    {
+     "name": "LND_UID",
+     "typ": "UUID",
+     "desc": "Desembarque específico a que o preço se aplica (opcional).",
+     "null": true,
+     "fk": "LANDING.LND_UID",
+     "label": "Desembarque específico a que o preço se aplica"
+    }
+   ],
+   "kind": "T",
+   "origin": "Novo",
+   "audit": true,
+   "active_flag": false,
+   "sync": true,
+   "uc": "Vendas",
+   "key": "product_price"
+  },
+  {
+   "schema": "fss",
+   "name": "SALES_DOCUMENT",
+   "prefix": "SDC",
+   "logical": "Documentos de venda",
+   "desc": "Documento de venda (tabela única por tipo): FR — fatura-recibo (UC-FSS-04), FT — fatura (UC-FSS-05), RC — recibo (UC-FSS-07), NC/ND — nota de crédito/débito (UC-FSS-08a). Um documento emitido não é alterado: a certificação, a anulação, a comunicação à AGT e as impressões estão em tabelas próprias.",
+   "cols": [
+    {
+     "name": "UID",
+     "typ": "UID",
+     "desc": "Identificador interno.",
+     "default": "uuidv7()",
+     "pk": true,
+     "label": "Identificador interno"
+    },
+    {
+     "name": "DOC_TYPE",
+     "typ": "CH(2)",
+     "desc": "Tipo de documento AGT (igual ao da série).",
+     "check": "{c} IN ('FT','FR','NC','ND','RC','RG','AR','FA')",
+     "label": "Tipo de documento AGT",
+     "values": [
+      {
+       "value": "FT",
+       "label": "Fatura"
+      },
+      {
+       "value": "FR",
+       "label": "Fatura-recibo"
+      },
+      {
+       "value": "NC",
+       "label": "Nota de crédito"
+      },
+      {
+       "value": "ND",
+       "label": "Nota de débito"
+      },
+      {
+       "value": "RC",
+       "label": "Recibo"
+      },
+      {
+       "value": "RG",
+       "label": "Outro recibo"
+      },
+      {
+       "value": "AR",
+       "label": "Aviso de cobrança/recibo"
+      },
+      {
+       "value": "FA",
+       "label": "Fatura de adiantamento"
+      }
+     ]
+    },
+    {
+     "name": "DOCUMENT_DATE",
+     "typ": "DATE",
+     "desc": "Data do documento (documentDate).",
+     "label": "Data do documento"
+    },
+    {
+     "name": "SYSTEM_ENTRY_AT",
+     "typ": "TS",
+     "desc": "Data/hora de registo e assinatura (systemEntryDate).",
+     "label": "Data/hora de registo e assinatura"
+    },
+    {
+     "name": "BUY_UID",
+     "typ": "UUID",
+     "desc": "Comprador.",
+     "null": true,
+     "fk": "BUYER.BUY_UID",
+     "label": "Comprador"
+    },
+    {
+     "name": "CUSTOMER_TAX_ID",
+     "typ": "VC(50)",
+     "desc": "NIF do adquirente no documento (customerTaxID).",
+     "label": "NIF do adquirente no documento"
+    },
+    {
+     "name": "CUSTOMER_COUNTRY",
+     "typ": "CH(2)",
+     "desc": "País do adquirente (ISO 3166-1 alpha-2).",
+     "default": "'AO'",
+     "label": "País do adquirente"
+    },
+    {
+     "name": "CUSTOMER_NAME",
+     "typ": "VC(200)",
+     "desc": "Nome do adquirente (companyName).",
+     "label": "Nome do adquirente"
+    },
+    {
+     "name": "LND_UID",
+     "typ": "UUID",
+     "desc": "Desembarque de origem do produto.",
+     "null": true,
+     "fk": "LANDING.LND_UID",
+     "label": "Desembarque de origem do produto"
+    },
+    {
+     "name": "FIS_UID",
+     "typ": "UUID",
+     "desc": "Pesca de origem (após reconciliação).",
+     "null": true,
+     "fk": "FISHING.FIS_UID",
+     "label": "Pesca de origem"
+    },
+    {
+     "name": "PAYMENT_TERMS",
+     "typ": "VC(6)",
+     "desc": "CASH (pronto pagamento) ou CREDIT (a crédito).",
+     "default": "'CASH'",
+     "check": "{c} IN ('CASH','CREDIT')",
+     "label": "CASH",
+     "values": [
+      {
+       "value": "CASH",
+       "label": "Pronto pagamento"
+      },
+      {
+       "value": "CREDIT",
+       "label": "A crédito"
+      }
+     ]
+    },
+    {
+     "name": "DUE_DATE",
+     "typ": "DATE",
+     "desc": "Data de vencimento (vendas a crédito).",
+     "null": true,
+     "label": "Data de vencimento"
+    },
+    {
+     "name": "NET_TOTAL",
+     "typ": "MONEY",
+     "desc": "Total sem impostos (netTotal).",
+     "check": "{c} >= 0",
+     "label": "Total sem impostos"
+    },
+    {
+     "name": "TAX_PAYABLE",
+     "typ": "MONEY",
+     "desc": "Total de impostos (taxPayable).",
+     "check": "{c} >= 0",
+     "label": "Total de impostos"
+    },
+    {
+     "name": "GROSS_TOTAL",
+     "typ": "MONEY",
+     "desc": "Total com impostos (grossTotal).",
+     "label": "Total com impostos"
+    },
+    {
+     "name": "CUR_CODE",
+     "typ": "CH(3)",
+     "desc": "Moeda.",
+     "default": "'AOA'",
+     "fk": "CURRENCY.CUR_CODE",
+     "label": "Moeda"
+    },
+    {
+     "name": "EXCHANGE_RATE",
+     "typ": "RATE",
+     "desc": "Câmbio (apenas documentos em moeda estrangeira).",
+     "null": true,
+     "label": "Câmbio"
+    },
+    {
+     "name": "REFERENCE_SDC_UID",
+     "typ": "UUID",
+     "desc": "Documento de origem (obrigatório em NC/ND).",
+     "null": true,
+     "fk": "SALES_DOCUMENT.SDC_UID",
+     "label": "Documento de origem"
+    },
+    {
+     "name": "REASON",
+     "typ": "VC(300)",
+     "desc": "Motivo (retificação ou anulação).",
+     "null": true,
+     "label": "Motivo"
+    },
+    {
+     "name": "OPERATOR_USR_ID",
+     "typ": "UUID",
+     "desc": "Utilizador que emitiu.",
+     "fk": "APP_USER.USR_ID",
+     "label": "Utilizador que emitiu"
+    }
+   ],
+   "kind": "T",
+   "origin": "Revisto",
+   "public_model": "AGT — Faturação Eletrónica (registarFactura, schema 2.0); SAF-T (AO); Decreto Presidencial n.º 71/25 (Regime Jurídico das Faturas)",
+   "audit": true,
+   "active_flag": false,
+   "sync": true,
+   "checks": [
+    [
+     "CK_SDC_TOTALS",
+     "SDC_GROSS_TOTAL = SDC_NET_TOTAL + SDC_TAX_PAYABLE"
+    ],
+    [
+     "CK_SDC_REFERENCE",
+     "SDC_DOC_TYPE NOT IN ('NC','ND') OR SDC_REFERENCE_SDC_UID IS NOT NULL"
+    ],
+    [
+     "CK_SDC_CREDIT_DUE",
+     "SDC_PAYMENT_TERMS <> 'CREDIT' OR (SDC_DUE_DATE IS NOT NULL AND SDC_DOC_TYPE IN ('FT','ND'))"
+    ]
+   ],
+   "indexes": [
+    [
+     "IX_SDC_BUYER_DATE",
+     "SDC_BUY_UID, SDC_DOCUMENT_DATE",
+     null
+    ]
+   ],
+   "uc": "Vendas; Gerir Devedores",
+   "key": "sales_document"
+  },
+  {
+   "schema": "fss",
+   "name": "SALES_DOCUMENT_LINE",
+   "prefix": "SDL",
+   "logical": "Linhas dos documentos de venda",
+   "desc": "Linhas de produto com preços, descontos e impostos (estrutura lines[] da AGT).",
+   "cols": [
+    {
+     "name": "UID",
+     "typ": "UID",
+     "desc": "Identificador.",
+     "default": "uuidv7()",
+     "pk": true,
+     "label": "Identificador"
+    },
+    {
+     "name": "SDC_UID",
+     "typ": "UUID",
+     "desc": "Documento.",
+     "fk": "SALES_DOCUMENT.SDC_UID",
+     "label": "Documento"
+    },
+    {
+     "name": "LINE_NO",
+     "typ": "SMALLINT",
+     "desc": "Número da linha (sequencial a partir de 1).",
+     "label": "Número da linha"
+    },
+    {
+     "name": "PRD_ID",
+     "typ": "INT",
+     "desc": "Produto.",
+     "fk": "PRODUCT.PRD_ID",
+     "label": "Produto"
+    },
+    {
+     "name": "PRODUCT_CODE",
+     "typ": "VC(30)",
+     "desc": "Código do produto no momento da venda (productCode).",
+     "label": "Código do produto no momento da venda"
+    },
+    {
+     "name": "DESCRIPTION",
+     "typ": "VC(200)",
+     "desc": "Descrição (productDescription).",
+     "label": "Descrição"
+    },
+    {
+     "name": "QUANTITY",
+     "typ": "QTY",
+     "desc": "Quantidade.",
+     "check": "{c} > 0",
+     "label": "Quantidade"
+    },
+    {
+     "name": "UOM_CODE",
+     "typ": "VC(3)",
+     "desc": "Unidade (unitOfMeasure).",
+     "fk": "UNIT_OF_MEASURE.UOM_CODE",
+     "label": "Unidade"
+    },
+    {
+     "name": "UNIT_PRICE_BASE",
+     "typ": "MONEY",
+     "desc": "Preço unitário antes de descontos e impostos (unitPriceBase).",
+     "label": "Preço unitário antes de descontos e impostos"
+    },
+    {
+     "name": "DISCOUNT_AMOUNT",
+     "typ": "MONEY",
+     "desc": "Desconto total da linha.",
+     "default": "0",
+     "check": "{c} >= 0",
+     "label": "Desconto total da linha"
+    },
+    {
+     "name": "UNIT_PRICE",
+     "typ": "MONEY",
+     "desc": "Preço unitário após desconto, sem impostos (unitPrice).",
+     "label": "Preço unitário após desconto, sem impostos"
+    },
+    {
+     "name": "SETTLEMENT_AMOUNT",
+     "typ": "MONEY",
+     "desc": "Desconto de liquidação (settlementAmount).",
+     "default": "0",
+     "label": "Desconto de liquidação"
+    },
+    {
+     "name": "LINE_NET_AMOUNT",
+     "typ": "MONEY",
+     "desc": "Valor líquido da linha (quantidade × preço unitário).",
+     "label": "Valor líquido da linha"
+    },
+    {
+     "name": "TXR_ID",
+     "typ": "INT",
+     "desc": "Taxa de imposto aplicada.",
+     "fk": "TAX_RATE.TXR_ID",
+     "label": "Taxa de imposto aplicada"
+    },
+    {
+     "name": "TAX_PERCENT",
+     "typ": "PCT",
+     "desc": "Percentagem do imposto no momento da venda.",
+     "label": "Percentagem do imposto no momento da venda"
+    },
+    {
+     "name": "TAX_AMOUNT",
+     "typ": "MONEY",
+     "desc": "Imposto da linha (arredondado ao cêntimo superior, conforme AGT).",
+     "label": "Imposto da linha"
+    },
+    {
+     "name": "TXE_CODE",
+     "typ": "VC(5)",
+     "desc": "Motivo de isenção (obrigatório se taxa ISE).",
+     "null": true,
+     "fk": "TAX_EXEMPTION_REASON.TXE_CODE",
+     "label": "Motivo de isenção"
+    },
+    {
+     "name": "REFERENCE_SDL_UID",
+     "typ": "UUID",
+     "desc": "Linha do documento de origem (NC/ND).",
+     "null": true,
+     "fk": "SALES_DOCUMENT_LINE.SDL_UID",
+     "label": "Linha do documento de origem"
+    },
+    {
+     "name": "PRICE_APPROVED_BY",
+     "typ": "UUID",
+     "desc": "Supervisor que autorizou o preço abaixo do mínimo (FSSR-006).",
+     "null": true,
+     "fk": "APP_USER.USR_ID",
+     "label": "Supervisor que autorizou o preço abaixo do mínimo"
+    }
+   ],
+   "kind": "T",
+   "origin": "Novo",
+   "public_model": "AGT — Faturação Eletrónica (lines[], taxes[])",
+   "audit": true,
+   "active_flag": false,
+   "sync": true,
+   "uniques": [
+    [
+     "SDC_UID",
+     "LINE_NO"
+    ]
+   ],
+   "uc": "Vendas",
+   "key": "sales_document_line"
+  },
+  {
+   "schema": "fss",
+   "name": "TAX_EXEMPTION_REASON",
+   "prefix": "TXE",
+   "logical": "Motivos de isenção",
+   "desc": "Códigos de motivo de isenção de IVA a indicar nas linhas isentas (lista oficial AGT a carregar).",
+   "cols": [
+    {
+     "name": "CODE",
+     "typ": "VC(5)",
+     "desc": "Código AGT do motivo de isenção.",
+     "pk": true,
+     "label": "Código AGT do motivo de isenção"
+    },
+    {
+     "name": "DESCRIPTION",
+     "typ": "VC(300)",
+     "desc": "Descrição.",
+     "label": "Descrição"
+    },
+    {
+     "name": "LEGAL_BASIS",
+     "typ": "VC(200)",
+     "desc": "Norma legal aplicável.",
+     "null": true,
+     "label": "Norma legal aplicável"
+    }
+   ],
+   "kind": "R",
+   "origin": "Novo",
+   "public_model": "AGT — tabela de códigos de isenção (taxExemptionCode)",
+   "audit": false,
+   "active_flag": true,
+   "sync": false,
+   "uc": "Administração; Vendas",
+   "key": "tax_exemption_reason"
+  },
+  {
+   "schema": "fss",
+   "name": "TAX_RATE",
+   "prefix": "TXR",
+   "logical": "Taxas de imposto",
+   "desc": "Taxas de IVA/Imposto de Selo aplicáveis, com tipos e códigos conforme a especificação da faturação eletrónica AGT.",
+   "cols": [
+    {
+     "name": "ID",
+     "typ": "ID",
+     "desc": "Identificador.",
+     "pk": true,
+     "label": "Identificador"
+    },
+    {
+     "name": "TAX_TYPE",
+     "typ": "VC(4)",
+     "desc": "Tipo de imposto AGT.",
+     "check": "{c} IN ('IVA','IS','IEC','CEOC','NS')",
+     "std": "AGT FE taxType",
+     "label": "Tipo de imposto AGT",
+     "values": [
+      {
+       "value": "IVA",
+       "label": "IVA"
+      },
+      {
+       "value": "IS",
+       "label": "Imposto do selo"
+      },
+      {
+       "value": "IEC",
+       "label": "Imposto especial de consumo"
+      },
+      {
+       "value": "CEOC",
+       "label": "Contribuição especial"
+      },
+      {
+       "value": "NS",
+       "label": "Não sujeito"
+      }
+     ]
+    },
+    {
+     "name": "TAX_CODE",
+     "typ": "VC(3)",
+     "desc": "Código de taxa AGT.",
+     "check": "{c} IN ('NOR','INT','RED','ISE','OUT')",
+     "std": "AGT FE taxCode",
+     "label": "Código de taxa AGT",
+     "values": [
+      {
+       "value": "NOR",
+       "label": "Normal"
+      },
+      {
+       "value": "INT",
+       "label": "Intermédia"
+      },
+      {
+       "value": "RED",
+       "label": "Reduzida"
+      },
+      {
+       "value": "ISE",
+       "label": "Isenta"
+      },
+      {
+       "value": "OUT",
+       "label": "Outra"
+      }
+     ]
+    },
+    {
+     "name": "REGION",
+     "typ": "VC(6)",
+     "desc": "Região fiscal (AO ou AO-CAB para Cabinda).",
+     "default": "'AO'",
+     "label": "Região fiscal"
+    },
+    {
+     "name": "PERCENTAGE",
+     "typ": "PCT",
+     "desc": "Taxa em percentagem.",
+     "check": "{c} >= 0 AND {c} <= 100",
+     "label": "Taxa em percentagem"
+    },
+    {
+     "name": "VALID_FROM",
+     "typ": "DATE",
+     "desc": "Início de vigência.",
+     "label": "Início de vigência"
+    },
+    {
+     "name": "VALID_TO",
+     "typ": "DATE",
+     "desc": "Fim de vigência.",
+     "null": true,
+     "label": "Fim de vigência"
+    },
+    {
+     "name": "DESCRIPTION",
+     "typ": "VC(150)",
+     "desc": "Descrição (ex.: IVA taxa normal).",
+     "null": true,
+     "label": "Descrição"
+    }
+   ],
+   "kind": "R",
+   "origin": "Novo",
+   "public_model": "AGT — Faturação Eletrónica (taxType: IVA, IS, IEC, NS; taxCode: NOR, INT, RED, ISE, OUT); Código do IVA (Lei n.º 7/19)",
+   "audit": true,
+   "active_flag": false,
+   "sync": false,
+   "uc": "Administração; Vendas",
+   "key": "tax_rate"
+  },
+  {
+   "schema": "fss",
+   "name": "LANDING",
+   "prefix": "LND",
+   "logical": "Desembarque",
+   "desc": "Lote desembarcado no cais. Pode existir sem pesca associada (venda direta, FSS-RF-002) e ser reconciliado depois.",
+   "cols": [
+    {
+     "name": "UID",
+     "typ": "UID",
+     "desc": "Identificador.",
+     "default": "uuidv7()",
+     "pk": true,
+     "label": "Identificador"
+    },
+    {
+     "name": "CODE",
+     "typ": "VC(20)",
+     "desc": "Código legível (ex.: D-2026-0042).",
+     "unique": true,
+     "label": "Código legível"
+    },
+    {
+     "name": "FIS_UID",
+     "typ": "UUID",
+     "desc": "Pesca de origem (nula até à reconciliação).",
+     "null": true,
+     "fk": "FISHING.FIS_UID",
+     "label": "Pesca de origem"
+    },
+    {
+     "name": "VSL_ID",
+     "typ": "INT",
+     "desc": "Embarcação.",
+     "null": true,
+     "fk": "VESSEL.VSL_ID",
+     "label": "Embarcação"
+    },
+    {
+     "name": "POR_ID",
+     "typ": "INT",
+     "desc": "Local de desembarque.",
+     "fk": "PORT.POR_ID",
+     "label": "Local de desembarque"
+    },
+    {
+     "name": "LANDED_AT",
+     "typ": "TS",
+     "desc": "Data/hora do desembarque.",
+     "label": "Data/hora do desembarque"
+    },
+    {
+     "name": "REMARKS",
+     "typ": "VC(300)",
+     "desc": "Observações.",
+     "null": true,
+     "label": "Observações"
+    }
+   ],
+   "kind": "T",
+   "origin": "Novo",
+   "public_model": "UN/CEFACT FLUX Fishing Activity (Landing)",
+   "audit": true,
+   "active_flag": false,
+   "sync": true,
+   "checks": [],
+   "uc": "Vendas; Reconciliação",
+   "key": "landing"
+  },
+  {
+   "schema": "fss",
+   "name": "LANDING_ITEM",
+   "prefix": "LNI",
+   "logical": "Itens do desembarque",
+   "desc": "Quantidades desembarcadas por produto (caixas e peso).",
+   "cols": [
+    {
+     "name": "UID",
+     "typ": "UID",
+     "desc": "Identificador.",
+     "default": "uuidv7()",
+     "pk": true,
+     "label": "Identificador"
+    },
+    {
+     "name": "LND_UID",
+     "typ": "UUID",
+     "desc": "Desembarque.",
+     "fk": "LANDING.LND_UID",
+     "label": "Desembarque"
+    },
+    {
+     "name": "PRD_ID",
+     "typ": "INT",
+     "desc": "Produto.",
+     "fk": "PRODUCT.PRD_ID",
+     "label": "Produto"
+    },
+    {
+     "name": "BOXES",
+     "typ": "DEC(7,1)",
+     "desc": "Caixas desembarcadas.",
+     "check": "{c} >= 0",
+     "label": "Caixas desembarcadas"
+    },
+    {
+     "name": "WEIGHT_KG",
+     "typ": "DEC(10,1)",
+     "desc": "Peso total (kg), se pesado.",
+     "null": true,
+     "label": "Peso total"
+    },
+    {
+     "name": "FRESHNESS_GRADE",
+     "typ": "VC(5)",
+     "desc": "Categoria de frescura (EXTRA, A, B).",
+     "null": true,
+     "check": "{c} IN ('EXTRA','A','B')",
+     "label": "Categoria de frescura",
+     "values": [
+      {
+       "value": "EXTRA",
+       "label": "Extra"
+      },
+      {
+       "value": "A",
+       "label": "A"
+      },
+      {
+       "value": "B",
+       "label": "B"
+      }
+     ]
+    }
+   ],
+   "kind": "T",
+   "origin": "Novo",
+   "audit": true,
+   "active_flag": false,
+   "sync": true,
+   "uniques": [
+    [
+     "LND_UID",
+     "PRD_ID"
+    ]
+   ],
+   "uc": "Vendas",
+   "key": "landing_item"
+  },
+  {
+   "schema": "fss",
+   "name": "CASH_MOVEMENT",
+   "prefix": "CSM",
+   "logical": "Movimentos de caixa",
+   "desc": "Movimentos de caixa que não são vendas (reforços, sangrias, despesas e adiantamentos pagos em numerário). As entradas por vendas e recibos são derivadas dos documentos.",
+   "cols": [
+    {
+     "name": "UID",
+     "typ": "UID",
+     "desc": "Identificador.",
+     "default": "uuidv7()",
+     "pk": true,
+     "label": "Identificador"
+    },
+    {
+     "name": "CSS_UID",
+     "typ": "UUID",
+     "desc": "Sessão de caixa.",
+     "fk": "CASH_SESSION.CSS_UID",
+     "label": "Sessão de caixa"
+    },
+    {
+     "name": "DIRECTION",
+     "typ": "VC(3)",
+     "desc": "IN ou OUT.",
+     "check": "{c} IN ('IN','OUT')",
+     "label": "IN ou OUT",
+     "values": [
+      {
+       "value": "IN",
+       "label": "Entrada"
+      },
+      {
+       "value": "OUT",
+       "label": "Saída"
+      }
+     ]
+    },
+    {
+     "name": "AMOUNT",
+     "typ": "MONEY",
+     "desc": "Montante.",
+     "check": "{c} > 0",
+     "label": "Montante"
+    },
+    {
+     "name": "REASON",
+     "typ": "VC(200)",
+     "desc": "Motivo.",
+     "label": "Motivo"
+    },
+    {
+     "name": "EXP_UID",
+     "typ": "UUID",
+     "desc": "Despesa paga a partir da caixa.",
+     "null": true,
+     "fk": "EXPENSE.EXP_UID",
+     "label": "Despesa paga a partir da caixa"
+    },
+    {
+     "name": "OCCURRED_AT",
+     "typ": "TS",
+     "desc": "Data/hora.",
+     "default": "now()",
+     "label": "Data/hora"
+    }
+   ],
+   "kind": "T",
+   "origin": "Novo",
+   "audit": true,
+   "active_flag": false,
+   "sync": true,
+   "uc": "Fecho de caixa",
+   "key": "cash_movement"
+  },
+  {
+   "schema": "fss",
+   "name": "CASH_SESSION",
+   "prefix": "CSS",
+   "logical": "Sessões de caixa",
+   "desc": "Abertura e fecho de caixa por operador/dispositivo, com conferência do numerário.",
+   "cols": [
+    {
+     "name": "UID",
+     "typ": "UID",
+     "desc": "Identificador.",
+     "default": "uuidv7()",
+     "pk": true,
+     "label": "Identificador"
+    },
+    {
+     "name": "DEV_ID",
+     "typ": "UUID",
+     "desc": "Dispositivo (POS).",
+     "fk": "DEVICE.DEV_ID",
+     "label": "Dispositivo"
+    },
+    {
+     "name": "OPERATOR_USR_ID",
+     "typ": "UUID",
+     "desc": "Operador.",
+     "fk": "APP_USER.USR_ID",
+     "label": "Operador"
+    },
+    {
+     "name": "LND_UID",
+     "typ": "UUID",
+     "desc": "Desembarque principal da sessão.",
+     "null": true,
+     "fk": "LANDING.LND_UID",
+     "label": "Desembarque principal da sessão"
+    },
+    {
+     "name": "OPENED_AT",
+     "typ": "TS",
+     "desc": "Abertura.",
+     "label": "Abertura"
+    },
+    {
+     "name": "OPENING_FLOAT",
+     "typ": "MONEY",
+     "desc": "Fundo de maneio inicial.",
+     "default": "0",
+     "label": "Fundo de maneio inicial"
+    },
+    {
+     "name": "CLOSED_AT",
+     "typ": "TS",
+     "desc": "Fecho.",
+     "null": true,
+     "label": "Fecho"
+    },
+    {
+     "name": "COUNTED_CASH",
+     "typ": "MONEY",
+     "desc": "Numerário contado no fecho.",
+     "null": true,
+     "label": "Numerário contado no fecho"
+    },
+    {
+     "name": "STATUS",
+     "typ": "VC(8)",
+     "desc": "Estado.",
+     "default": "'OPEN'",
+     "check": "{c} IN ('OPEN','CLOSED','VERIFIED')",
+     "label": "Estado",
+     "values": [
+      {
+       "value": "OPEN",
+       "label": "Aberta",
+       "tone": "g"
+      },
+      {
+       "value": "CLOSED",
+       "label": "Fechada — por conferir",
+       "tone": "a"
+      },
+      {
+       "value": "VERIFIED",
+       "label": "Conferida",
+       "tone": "n"
+      }
+     ]
+    },
+    {
+     "name": "REMARKS",
+     "typ": "VC(300)",
+     "desc": "Justificação da diferença de caixa (FSSR-011).",
+     "null": true,
+     "label": "Justificação da diferença de caixa"
+    },
+    {
+     "name": "VERIFIED_BY",
+     "typ": "UUID",
+     "desc": "Quem validou o fecho (Financeiro).",
+     "null": true,
+     "fk": "APP_USER.USR_ID",
+     "label": "Quem validou o fecho"
+    },
+    {
+     "name": "VERIFIED_AT",
+     "typ": "TS",
+     "desc": "Quando foi validado o fecho.",
+     "null": true,
+     "label": "Quando foi validado o fecho"
+    }
+   ],
+   "kind": "T",
+   "origin": "Novo",
+   "audit": true,
+   "active_flag": false,
+   "sync": true,
+   "checks": [
+    [
+     "CK_CSS_VERIFIED",
+     "CSS_STATUS <> 'VERIFIED' OR CSS_VERIFIED_BY IS NOT NULL"
+    ]
+   ],
+   "uc": "Vendas; Fecho de caixa",
+   "key": "cash_session"
+  },
+  {
+   "schema": "fss",
+   "name": "AGT_SUBMISSION",
+   "prefix": "AGS",
+   "logical": "Submissões à AGT",
+   "desc": "Pedidos registarFactura enviados à AGT (máx. 30 documentos por pedido) e seu estado de validação.",
+   "cols": [
+    {
+     "name": "UID",
+     "typ": "UID",
+     "desc": "Identificador.",
+     "default": "uuidv7()",
+     "pk": true,
+     "label": "Identificador"
+    },
+    {
+     "name": "SUBMISSION_UUID",
+     "typ": "UUID",
+     "desc": "submissionUUID enviado (idempotência).",
+     "unique": true,
+     "label": "submissionUUID enviado"
+    },
+    {
+     "name": "REQUEST_ID",
+     "typ": "VC(15)",
+     "desc": "requestID devolvido pela AGT.",
+     "null": true,
+     "label": "requestID devolvido pela AGT"
+    },
+    {
+     "name": "SUBMITTED_AT",
+     "typ": "TS",
+     "desc": "Instante do envio.",
+     "label": "Instante do envio"
+    },
+    {
+     "name": "DOCUMENT_COUNT",
+     "typ": "SMALLINT",
+     "desc": "Número de documentos (numberOfEntries).",
+     "check": "{c} BETWEEN 1 AND 30",
+     "label": "Número de documentos"
+    },
+    {
+     "name": "HTTP_STATUS",
+     "typ": "SMALLINT",
+     "desc": "Código HTTP da resposta.",
+     "null": true,
+     "label": "Código HTTP da resposta"
+    },
+    {
+     "name": "VALIDATION_STATUS",
+     "typ": "VC(12)",
+     "desc": "Estado da validação assíncrona.",
+     "default": "'SENT'",
+     "check": "{c} IN ('SENT','PROCESSING','DONE','REJECTED','ERROR')",
+     "label": "Estado da validação assíncrona",
+     "values": [
+      {
+       "value": "SENT",
+       "label": "Enviada"
+      },
+      {
+       "value": "PROCESSING",
+       "label": "Em processamento"
+      },
+      {
+       "value": "DONE",
+       "label": "Concluída"
+      },
+      {
+       "value": "REJECTED",
+       "label": "Rejeitada"
+      },
+      {
+       "value": "ERROR",
+       "label": "Erro"
+      }
+     ]
+    },
+    {
+     "name": "RESPONSE",
+     "typ": "JSON",
+     "desc": "Resposta completa (para auditoria).",
+     "null": true,
+     "label": "Resposta completa"
+    },
+    {
+     "name": "LAST_CHECKED_AT",
+     "typ": "TS",
+     "desc": "Última consulta de estado.",
+     "null": true,
+     "label": "Última consulta de estado"
+    }
+   ],
+   "kind": "S",
+   "origin": "Novo",
+   "public_model": "AGT — Faturação Eletrónica (registarFactura, obterEstado)",
+   "audit": true,
+   "active_flag": false,
+   "sync": false,
+   "uc": "Faturação",
+   "key": "agt_submission"
+  },
+  {
+   "schema": "fss",
+   "name": "AGT_SUBMISSION_DOCUMENT",
+   "prefix": "AGD",
+   "logical": "Documentos submetidos",
+   "desc": "Resultado da validação AGT por documento.",
+   "cols": [
+    {
+     "name": "ID",
+     "typ": "BIGID",
+     "desc": "Identificador.",
+     "pk": true,
+     "label": "Identificador"
+    },
+    {
+     "name": "AGS_UID",
+     "typ": "UUID",
+     "desc": "Submissão.",
+     "fk": "AGT_SUBMISSION.AGS_UID",
+     "label": "Submissão"
+    },
+    {
+     "name": "SDC_UID",
+     "typ": "UUID",
+     "desc": "Documento.",
+     "fk": "SALES_DOCUMENT.SDC_UID",
+     "label": "Documento"
+    },
+    {
+     "name": "RESULT",
+     "typ": "VC(10)",
+     "desc": "Resultado.",
+     "default": "'PENDING'",
+     "check": "{c} IN ('PENDING','VALID','INVALID')",
+     "label": "Resultado",
+     "values": [
+      {
+       "value": "PENDING",
+       "label": "Pendente"
+      },
+      {
+       "value": "VALID",
+       "label": "Válido"
+      },
+      {
+       "value": "INVALID",
+       "label": "Inválido"
+      }
+     ]
+    },
+    {
+     "name": "ERROR_CODE",
+     "typ": "VC(5)",
+     "desc": "Código de erro AGT (ex.: E09, E46).",
+     "null": true,
+     "label": "Código de erro AGT"
+    },
+    {
+     "name": "ERROR_DESC",
+     "typ": "VC(500)",
+     "desc": "Descrição do erro.",
+     "null": true,
+     "label": "Descrição do erro"
+    }
+   ],
+   "kind": "S",
+   "origin": "Novo",
+   "audit": true,
+   "active_flag": false,
+   "sync": false,
+   "uniques": [
+    [
+     "AGS_UID",
+     "SDC_UID"
+    ]
+   ],
+   "uc": "Faturação",
+   "key": "agt_submission_document"
+  },
+  {
+   "schema": "fss",
+   "name": "SAFT_EXPORT",
+   "prefix": "SFX",
+   "logical": "Exportações SAF-T (AO)",
+   "desc": "Ficheiros SAF-T (AO) gerados por período para entrega/consulta da AGT.",
+   "cols": [
+    {
+     "name": "ID",
+     "typ": "ID",
+     "desc": "Identificador.",
+     "pk": true,
+     "label": "Identificador"
+    },
+    {
+     "name": "FILE_TYPE",
+     "typ": "VC(12)",
+     "desc": "Tipo de ficheiro.",
+     "check": "{c} IN ('BILLING','ACCOUNTING','INVENTORY')",
+     "label": "Tipo de ficheiro",
+     "values": [
+      {
+       "value": "BILLING",
+       "label": "Faturação"
+      },
+      {
+       "value": "ACCOUNTING",
+       "label": "Contabilidade"
+      },
+      {
+       "value": "INVENTORY",
+       "label": "Inventário"
+      }
+     ]
+    },
+    {
+     "name": "PERIOD_START",
+     "typ": "DATE",
+     "desc": "Início do período.",
+     "label": "Início do período"
+    },
+    {
+     "name": "PERIOD_END",
+     "typ": "DATE",
+     "desc": "Fim do período.",
+     "label": "Fim do período"
+    },
+    {
+     "name": "FILE_ATT_UID",
+     "typ": "UUID",
+     "desc": "Ficheiro XML gerado.",
+     "fk": "ATTACHMENT.ATT_UID",
+     "label": "Ficheiro XML gerado"
+    },
+    {
+     "name": "GENERATED_AT",
+     "typ": "TS",
+     "desc": "Data/hora de geração.",
+     "default": "now()",
+     "label": "Data/hora de geração"
+    }
+   ],
+   "kind": "S",
+   "origin": "Novo",
+   "public_model": "SAF-T (AO) — estrutura de dados de auditoria tributária da AGT",
+   "audit": true,
+   "active_flag": false,
+   "sync": false,
+   "uc": "Faturação; Relatórios",
+   "key": "saft_export"
+  },
+  {
+   "schema": "fss",
+   "name": "SIGNING_KEY",
+   "prefix": "SGK",
+   "logical": "Chaves de assinatura",
+   "desc": "Metadados das chaves RSA (contribuinte e produtor de software). As chaves privadas residem num cofre/HSM, nunca na base de dados.",
+   "cols": [
+    {
+     "name": "ID",
+     "typ": "ID",
+     "desc": "Identificador.",
+     "pk": true,
+     "label": "Identificador"
+    },
+    {
+     "name": "PURPOSE",
+     "typ": "VC(20)",
+     "desc": "Finalidade.",
+     "check": "{c} IN ('TAXPAYER_DOCUMENT','SOFTWARE_PRODUCER')",
+     "label": "Finalidade",
+     "values": [
+      {
+       "value": "TAXPAYER_DOCUMENT",
+       "label": "Documentos do contribuinte"
+      },
+      {
+       "value": "SOFTWARE_PRODUCER",
+       "label": "Produtor do software"
+      }
+     ]
+    },
+    {
+     "name": "KEY_VERSION",
+     "typ": "SMALLINT",
+     "desc": "Versão da chave.",
+     "label": "Versão da chave"
+    },
+    {
+     "name": "PUBLIC_KEY_PEM",
+     "typ": "TEXT",
+     "desc": "Chave pública em PEM.",
+     "label": "Chave pública em PEM"
+    },
+    {
+     "name": "VAULT_KEY_REF",
+     "typ": "VC(200)",
+     "desc": "Referência da chave privada no cofre de segredos/HSM.",
+     "label": "Referência da chave privada no cofre de segredos/HSM"
+    },
+    {
+     "name": "VALID_FROM",
+     "typ": "TS",
+     "desc": "Início de utilização.",
+     "label": "Início de utilização"
+    },
+    {
+     "name": "REVOKED_AT",
+     "typ": "TS",
+     "desc": "Revogação (chave comprometida ou substituída).",
+     "null": true,
+     "label": "Revogação"
+    }
+   ],
+   "kind": "S",
+   "origin": "Novo",
+   "public_model": "AGT — Gestão de Certificados e Chaves (RSA ≥ 2048 bits, JWS RS256, PEM)",
+   "audit": true,
+   "active_flag": false,
+   "sync": false,
+   "uniques": [
+    [
+     "PURPOSE",
+     "KEY_VERSION"
+    ]
+   ],
+   "uc": "Administração; Faturação",
+   "key": "signing_key"
+  },
+  {
+   "schema": "fss",
+   "name": "BUYER_CREDIT",
+   "prefix": "BCR",
+   "logical": "Crédito do comprador",
+   "desc": "Autorização de crédito de um comprador pela Direção (UC-FSS-09a): limite, prazo e validade. Vale a autorização mais recente em vigor.",
+   "cols": [
+    {
+     "name": "UID",
+     "typ": "UID",
+     "desc": "Identificador (UUID v7, pode nascer offline).",
+     "label": "Identificador",
+     "default": "uuidv7()",
+     "pk": true
+    },
+    {
+     "name": "BUY_UID",
+     "typ": "UUID",
+     "desc": "Comprador.",
+     "label": "Comprador",
+     "fk": "BUYER.BUY_UID"
+    },
+    {
+     "name": "CREDIT_LIMIT",
+     "typ": "MONEY",
+     "desc": "Limite de crédito (0 = sem crédito).",
+     "label": "Limite de crédito (0 = sem crédito)",
+     "check": "{c} >= 0"
+    },
+    {
+     "name": "TERM_DAYS",
+     "typ": "SMALLINT",
+     "desc": "Prazo de pagamento, em dias.",
+     "label": "Prazo de pagamento, em dias",
+     "check": "{c} >= 0"
+    },
+    {
+     "name": "VALID_FROM",
+     "typ": "DATE",
+     "desc": "Início da validade.",
+     "label": "Início da validade"
+    },
+    {
+     "name": "VALID_TO",
+     "typ": "DATE",
+     "desc": "Fim da validade.",
+     "label": "Fim da validade",
+     "null": true
+    },
+    {
+     "name": "AUTHORIZED_BY",
+     "typ": "UUID",
+     "desc": "Utilizador da Direção que autorizou.",
+     "label": "Utilizador da Direção que autorizou"
+    },
+    {
+     "name": "AUTHORIZED_AT",
+     "typ": "TS",
+     "desc": "Data/hora (UTC) da autorização.",
+     "label": "Data/hora (UTC) da autorização",
+     "default": "now()"
+    },
+    {
+     "name": "REASON",
+     "typ": "VC(300)",
+     "desc": "Justificação.",
+     "label": "Justificação",
+     "null": true
+    }
+   ],
+   "kind": "T",
+   "origin": "Novo (v5.1 CRUD/AD)",
+   "audit": true,
+   "active_flag": false,
+   "sync": true,
+   "uc": "UC-FSS-09a",
+   "key": "buyer_credit"
+  },
+  {
+   "schema": "fss",
+   "name": "LOT_CLOSURE",
+   "prefix": "LCL",
+   "logical": "Fecho do lote",
+   "desc": "Fecho do lote desembarcado (UC-FSS-15); uma reabertura justificada marca o fecho como reaberto.",
+   "cols": [
+    {
+     "name": "UID",
+     "typ": "UID",
+     "desc": "Identificador (UUID v7, pode nascer offline).",
+     "label": "Identificador",
+     "default": "uuidv7()",
+     "pk": true
+    },
+    {
+     "name": "LND_UID",
+     "typ": "UUID",
+     "desc": "Lote.",
+     "label": "Lote",
+     "fk": "LANDING.LND_UID"
+    },
+    {
+     "name": "CLOSED_AT",
+     "typ": "TS",
+     "desc": "Data/hora (UTC) do fecho.",
+     "label": "Data/hora (UTC) do fecho",
+     "default": "now()"
+    },
+    {
+     "name": "CLOSED_BY",
+     "typ": "UUID",
+     "desc": "Utilizador que fechou.",
+     "label": "Utilizador que fechou",
+     "null": true
+    },
+    {
+     "name": "REOPENED_AT",
+     "typ": "TS",
+     "desc": "Data/hora da reabertura.",
+     "label": "Data/hora da reabertura",
+     "null": true
+    },
+    {
+     "name": "REOPEN_REASON",
+     "typ": "VC(300)",
+     "desc": "Motivo da reabertura.",
+     "label": "Motivo da reabertura",
+     "null": true
+    }
+   ],
+   "kind": "T",
+   "origin": "Novo (v5.1 CRUD/AD)",
+   "audit": true,
+   "active_flag": false,
+   "sync": true,
+   "uc": "UC-FSS-15",
+   "key": "lot_closure",
+   "checks": [
+    [
+     "CK_LCL_REOPEN",
+     "LCL_REOPENED_AT IS NULL OR LCL_REOPEN_REASON IS NOT NULL"
+    ]
+   ]
+  },
+  {
+   "schema": "fss",
+   "name": "LOT_CLOSURE_ITEM",
+   "prefix": "LCI",
+   "logical": "Saída do lote (não venda)",
+   "desc": "Saídas do lote que não são vendas: quinhão em peixe, barcos de apoio pagos em peixe, perdas, doações e acertos (UC-FSS-15). Substitui STOCK_MOVEMENT; as vendas saem das linhas dos documentos.",
+   "cols": [
+    {
+     "name": "UID",
+     "typ": "UID",
+     "desc": "Identificador (UUID v7, pode nascer offline).",
+     "label": "Identificador",
+     "default": "uuidv7()",
+     "pk": true
+    },
+    {
+     "name": "LND_UID",
+     "typ": "UUID",
+     "desc": "Lote.",
+     "label": "Lote",
+     "fk": "LANDING.LND_UID"
+    },
+    {
+     "name": "PRD_ID",
+     "typ": "INT",
+     "desc": "Produto.",
+     "label": "Produto",
+     "fk": "PRODUCT.PRD_ID"
+    },
+    {
+     "name": "ITEM_TYPE",
+     "typ": "VC(15)",
+     "desc": "Tipo de saída.",
+     "label": "Tipo de saída",
+     "check": "{c} IN ('CREW_SHARE','SUPPORT_BOAT','LOSS','DONATION','ADJUSTMENT')",
+     "values": [
+      {
+       "value": "CREW_SHARE",
+       "label": "Quinhão em peixe"
+      },
+      {
+       "value": "SUPPORT_BOAT",
+       "label": "Barco de apoio"
+      },
+      {
+       "value": "LOSS",
+       "label": "Perda"
+      },
+      {
+       "value": "DONATION",
+       "label": "Doação"
+      },
+      {
+       "value": "ADJUSTMENT",
+       "label": "Acerto"
+      }
+     ]
+    },
+    {
+     "name": "BOXES",
+     "typ": "DEC(7,1)",
+     "desc": "Caixas (negativas só em acertos).",
+     "label": "Caixas (negativas só em acertos)",
+     "check": "{c} <> 0"
+    },
+    {
+     "name": "WEIGHT_KG",
+     "typ": "DEC(10,1)",
+     "desc": "Peso em kg.",
+     "label": "Peso em kg",
+     "null": true
+    },
+    {
+     "name": "EMP_ID",
+     "typ": "INT",
+     "desc": "Tripulante (quinhão em peixe).",
+     "label": "Tripulante (quinhão em peixe)",
+     "null": true,
+     "fk": "EMPLOYEE.EMP_ID"
+    },
+    {
+     "name": "FSB_UID",
+     "typ": "UUID",
+     "desc": "Barco de apoio.",
+     "label": "Barco de apoio",
+     "null": true,
+     "fk": "FISHING_SUPPORT_BOATS.FSB_UID"
+    },
+    {
+     "name": "REASON",
+     "typ": "VC(200)",
+     "desc": "Motivo.",
+     "label": "Motivo",
+     "null": true
+    },
+    {
+     "name": "OCCURRED_AT",
+     "typ": "TS",
+     "desc": "Data/hora (UTC).",
+     "label": "Data/hora (UTC)",
+     "default": "now()"
+    }
+   ],
+   "kind": "T",
+   "origin": "Novo (v5.1 CRUD/AD)",
+   "audit": true,
+   "active_flag": false,
+   "sync": true,
+   "uc": "UC-FSS-15",
+   "key": "lot_closure_item",
+   "checks": [
+    [
+     "CK_LCI_REFS",
+     "(LCI_ITEM_TYPE <> 'CREW_SHARE' OR LCI_EMP_ID IS NOT NULL) AND (LCI_ITEM_TYPE <> 'SUPPORT_BOAT' OR LCI_FSB_UID IS NOT NULL) AND (LCI_ITEM_TYPE NOT IN ('LOSS','ADJUSTMENT') OR LCI_REASON IS NOT NULL) AND (LCI_ITEM_TYPE = 'ADJUSTMENT' OR LCI_BOXES > 0)"
+    ]
+   ]
+  },
+  {
+   "schema": "fss",
+   "name": "LOT_RECONCILIATION",
+   "prefix": "LRC",
+   "logical": "Reconciliação do lote",
+   "desc": "Reconciliação do lote com a pesca de origem (UC-FSS-10): desembarcado = vendido + quinhão + barcos de apoio + outras saídas.",
+   "cols": [
+    {
+     "name": "UID",
+     "typ": "UID",
+     "desc": "Identificador (UUID v7, pode nascer offline).",
+     "label": "Identificador",
+     "default": "uuidv7()",
+     "pk": true
+    },
+    {
+     "name": "LND_UID",
+     "typ": "UUID",
+     "desc": "Lote.",
+     "label": "Lote",
+     "fk": "LANDING.LND_UID",
+     "unique": true
+    },
+    {
+     "name": "FIS_UID",
+     "typ": "UUID",
+     "desc": "Pesca de origem.",
+     "label": "Pesca de origem",
+     "fk": "FISHING.FIS_UID"
+    },
+    {
+     "name": "ESTIMATED_KG",
+     "typ": "DEC(10,1)",
+     "desc": "Captura estimada a bordo (porões).",
+     "label": "Captura estimada a bordo (porões)",
+     "null": true
+    },
+    {
+     "name": "LANDED_BOXES",
+     "typ": "DEC(9,1)",
+     "desc": "Caixas desembarcadas.",
+     "label": "Caixas desembarcadas"
+    },
+    {
+     "name": "ACCOUNTED_BOXES",
+     "typ": "DEC(9,1)",
+     "desc": "Caixas justificadas (vendas, quinhão, apoio, outras saídas).",
+     "label": "Caixas justificadas (vendas, quinhão, apoio, outras saídas)"
+    },
+    {
+     "name": "DIFFERENCE_BOXES",
+     "typ": "DEC(9,1)",
+     "desc": "Diferença (desembarcado − justificado).",
+     "label": "Diferença (desembarcado − justificado)"
+    },
+    {
+     "name": "RECONCILED_AT",
+     "typ": "TS",
+     "desc": "Data/hora (UTC) da reconciliação.",
+     "label": "Data/hora (UTC) da reconciliação",
+     "default": "now()"
+    },
+    {
+     "name": "RECONCILED_BY",
+     "typ": "UUID",
+     "desc": "Utilizador (Financeiro).",
+     "label": "Utilizador (Financeiro)",
+     "null": true
+    },
+    {
+     "name": "REMARKS",
+     "typ": "VC(500)",
+     "desc": "Observações.",
+     "label": "Observações",
+     "null": true
+    }
+   ],
+   "kind": "T",
+   "origin": "Novo (v5.1 CRUD/AD)",
+   "audit": true,
+   "active_flag": false,
+   "sync": false,
+   "uc": "UC-FSS-10",
+   "key": "lot_reconciliation"
+  },
+  {
+   "schema": "fss",
+   "name": "DOCUMENT_CERTIFICATION",
+   "prefix": "DCE",
+   "logical": "Certificação do documento",
+   "desc": "Numeração na série, encadeamento e assinatura de cada documento de venda (UC-FSS-06, incluído na emissão). Uma por documento; o número é dado pelo servidor ou, em contingência, pelo POS; a assinatura é sempre do servidor.",
+   "cols": [
+    {
+     "name": "UID",
+     "typ": "UID",
+     "desc": "Identificador (UUID v7, pode nascer offline).",
+     "label": "Identificador",
+     "default": "uuidv7()",
+     "pk": true
+    },
+    {
+     "name": "SDC_UID",
+     "typ": "UUID",
+     "desc": "Documento.",
+     "label": "Documento",
+     "fk": "SALES_DOCUMENT.SDC_UID",
+     "unique": true
+    },
+    {
+     "name": "SER_ID",
+     "typ": "INT",
+     "desc": "Série.",
+     "label": "Série",
+     "fk": "INVOICE_SERIES.SER_ID"
+    },
+    {
+     "name": "NUMBER",
+     "typ": "INT",
+     "desc": "Número sequencial na série.",
+     "label": "Número sequencial na série",
+     "check": "{c} > 0"
+    },
+    {
+     "name": "DOCUMENT_NO",
+     "typ": "VC(60)",
+     "desc": "Número do documento (ex.: FR HGPAB12FR2026/57).",
+     "label": "Número do documento (ex.: FR HGPAB12FR2026/57)",
+     "unique": true
+    },
+    {
+     "name": "IS_CONTINGENCY",
+     "typ": "BOOL",
+     "desc": "Emitido em contingência (sem rede, numeração do POS).",
+     "label": "Emitido em contingência (sem rede, numeração do POS)",
+     "default": "FALSE"
+    },
+    {
+     "name": "PREVIOUS_SDC_UID",
+     "typ": "UUID",
+     "desc": "Documento anterior na cadeia da série.",
+     "label": "Documento anterior na cadeia da série",
+     "null": true,
+     "fk": "SALES_DOCUMENT.SDC_UID"
+    },
+    {
+     "name": "CHAIN_HASH",
+     "typ": "CH(64)",
+     "desc": "Hash SHA-256 em cadeia (FSSR-004).",
+     "label": "Hash SHA-256 em cadeia (FSSR-004)",
+     "null": true
+    },
+    {
+     "name": "JWS_SIGNATURE",
+     "typ": "VC(1024)",
+     "desc": "Assinatura JWS RS256 (FSSR-005).",
+     "label": "Assinatura JWS RS256 (FSSR-005)",
+     "null": true
+    },
+    {
+     "name": "SIGNING_KEY_VERSION",
+     "typ": "SMALLINT",
+     "desc": "Versão da chave usada.",
+     "label": "Versão da chave usada",
+     "null": true
+    },
+    {
+     "name": "QR_PAYLOAD",
+     "typ": "VC(1000)",
+     "desc": "Conteúdo do código QR.",
+     "label": "Conteúdo do código QR",
+     "null": true
+    },
+    {
+     "name": "SIGNED_AT",
+     "typ": "TS",
+     "desc": "Data/hora (UTC) da assinatura.",
+     "label": "Data/hora (UTC) da assinatura",
+     "null": true
+    }
+   ],
+   "kind": "T",
+   "origin": "Novo (v5.1 CRUD/AD)",
+   "audit": true,
+   "active_flag": false,
+   "sync": true,
+   "uc": "UC-FSS-06",
+   "key": "document_certification",
+   "public_model": "AGT — Faturação Eletrónica (Decreto Presidencial n.º 71/25): numeração, hash e assinatura",
+   "uniques": [
+    [
+     "SER_ID",
+     "NUMBER"
+    ]
+   ]
+  },
+  {
+   "schema": "fss",
+   "name": "DOCUMENT_CANCELLATION",
+   "prefix": "DCA",
+   "logical": "Anulação do documento",
+   "desc": "Anulação de um documento de venda com motivo (UC-FSS-08b). O estado A do documento é derivado; a anulação é comunicada à AGT.",
+   "cols": [
+    {
+     "name": "UID",
+     "typ": "UID",
+     "desc": "Identificador (UUID v7, pode nascer offline).",
+     "label": "Identificador",
+     "default": "uuidv7()",
+     "pk": true
+    },
+    {
+     "name": "SDC_UID",
+     "typ": "UUID",
+     "desc": "Documento anulado.",
+     "label": "Documento anulado",
+     "fk": "SALES_DOCUMENT.SDC_UID",
+     "unique": true
+    },
+    {
+     "name": "REASON",
+     "typ": "VC(300)",
+     "desc": "Motivo da anulação.",
+     "label": "Motivo da anulação"
+    },
+    {
+     "name": "CANCELLED_AT",
+     "typ": "TS",
+     "desc": "Data/hora (UTC) da anulação.",
+     "label": "Data/hora (UTC) da anulação",
+     "default": "now()"
+    },
+    {
+     "name": "CANCELLED_BY",
+     "typ": "UUID",
+     "desc": "Utilizador (Financeiro ou Direção).",
+     "label": "Utilizador (Financeiro ou Direção)",
+     "null": true
+    }
+   ],
+   "kind": "T",
+   "origin": "Novo (v5.1 CRUD/AD)",
+   "audit": true,
+   "active_flag": false,
+   "sync": false,
+   "uc": "UC-FSS-08b",
+   "key": "document_cancellation"
+  },
+  {
+   "schema": "fss",
+   "name": "PRINT_RECORD",
+   "prefix": "PRR",
+   "logical": "Impressão do documento",
+   "desc": "Cada impressão do talão ou do PDF (UC-FSS-14); a partir da segunda é uma 2.ª via.",
+   "cols": [
+    {
+     "name": "UID",
+     "typ": "UID",
+     "desc": "Identificador (UUID v7, pode nascer offline).",
+     "label": "Identificador",
+     "default": "uuidv7()",
+     "pk": true
+    },
+    {
+     "name": "SDC_UID",
+     "typ": "UUID",
+     "desc": "Documento.",
+     "label": "Documento",
+     "fk": "SALES_DOCUMENT.SDC_UID"
+    },
+    {
+     "name": "PRINTED_AT",
+     "typ": "TS",
+     "desc": "Data/hora (UTC).",
+     "label": "Data/hora (UTC)",
+     "default": "now()"
+    },
+    {
+     "name": "PRINTED_BY",
+     "typ": "UUID",
+     "desc": "Utilizador.",
+     "label": "Utilizador",
+     "null": true
+    },
+    {
+     "name": "CHANNEL",
+     "typ": "VC(10)",
+     "desc": "Canal: POS ou WEB.",
+     "label": "Canal: POS ou WEB",
+     "default": "'POS'",
+     "check": "{c} IN ('POS','WEB')"
+    }
+   ],
+   "kind": "T",
+   "origin": "Novo (v5.1 CRUD/AD)",
+   "audit": true,
+   "active_flag": false,
+   "sync": true,
+   "uc": "UC-FSS-14",
+   "key": "print_record"
+  }
+ ],
+ "views": [
+  {
+   "schema": "fss",
+   "name": "vw_sales_document_status",
+   "key": "vw_sales_document_status",
+   "label": "Estado do documento de venda",
+   "sql": "SELECT d.sdc_uid, d.sdc_doc_type,\n       CASE WHEN a.dca_uid IS NULL THEN 'N' ELSE 'A' END AS doc_status,\n       CASE WHEN a.dca_uid IS NOT NULL AND NOT EXISTS (SELECT 1 FROM fss.agt_submission_document ag JOIN fss.agt_submission s ON s.ags_uid = ag.agd_ags_uid\n                                                       WHERE ag.agd_sdc_uid = d.sdc_uid AND s.ags_submitted_at >= a.dca_cancelled_at) THEN 'PENDING'\n            ELSE COALESCE((SELECT CASE WHEN ag.agd_result = 'VALID' THEN 'VALID' WHEN ag.agd_result = 'INVALID' THEN 'INVALID' ELSE 'SENT' END\n                             FROM fss.agt_submission_document ag WHERE ag.agd_sdc_uid = d.sdc_uid ORDER BY ag.agd_id DESC LIMIT 1), 'PENDING') END AS agt_status,\n       (SELECT s.ags_request_id FROM fss.agt_submission_document ag JOIN fss.agt_submission s ON s.ags_uid = ag.agd_ags_uid\n         WHERE ag.agd_sdc_uid = d.sdc_uid ORDER BY ag.agd_id DESC LIMIT 1) AS agt_request_id,\n       c.dce_document_no AS document_no, c.dce_is_contingency AS is_contingency, c.dce_jws_signature IS NOT NULL AS is_signed,\n       (SELECT {{bigint(count(*))}} FROM fss.print_record p WHERE p.prr_sdc_uid = d.sdc_uid AND p.prr_is_deleted = {{false}}) AS print_count,\n       a.dca_reason AS cancel_reason, a.dca_cancelled_at AS cancelled_at\n  FROM fss.sales_document d\n  LEFT JOIN fss.document_certification c ON c.dce_sdc_uid = d.sdc_uid\n  LEFT JOIN fss.document_cancellation a ON a.dca_sdc_uid = d.sdc_uid",
+   "notes": "Estado N/A (anulação), estado na AGT (PENDING/SENT/VALID/INVALID), número, assinatura e vias impressas de cada documento (ADR-053)."
+  },
+  {
+   "schema": "fss",
+   "name": "vw_landing_status",
+   "key": "vw_landing_status",
+   "label": "Estado do lote",
+   "sql": "SELECT l.lnd_uid,\n       CASE WHEN r.lrc_uid IS NOT NULL THEN 'RECONCILED' WHEN c.lcl_uid IS NOT NULL THEN 'CLOSED' ELSE 'OPEN' END AS status,\n       c.lcl_closed_at AS closed_at, r.lrc_reconciled_at AS reconciled_at\n  FROM fss.landing l\n  LEFT JOIN fss.lot_closure c ON c.lcl_uid = (SELECT c2.lcl_uid FROM fss.lot_closure c2 WHERE c2.lcl_lnd_uid = l.lnd_uid AND c2.lcl_reopened_at IS NULL\n                                               AND c2.lcl_is_deleted = {{false}} ORDER BY c2.lcl_closed_at DESC LIMIT 1)\n  LEFT JOIN fss.lot_reconciliation r ON r.lrc_lnd_uid = l.lnd_uid",
+   "notes": "OPEN, CLOSED ou RECONCILED, derivado de LOT_CLOSURE e LOT_RECONCILIATION (ADR-053)."
+  },
+  {
+   "schema": "fss",
+   "name": "vw_open_items",
+   "key": "vw_open_items",
+   "label": "Faturas a crédito em aberto",
+   "sql": "SELECT d.sdc_uid, d.sdc_buy_uid AS buy_uid, st.document_no AS sdc_document_no, d.sdc_document_date, d.sdc_due_date,\n       d.sdc_gross_total,\n       COALESCE(a.paid, 0) AS paid_amount,\n       COALESCE(n.credited, 0) AS credited_amount,\n       d.sdc_gross_total - COALESCE(a.paid, 0) - COALESCE(n.credited, 0) AS open_amount,\n       {{greatest({{days(d.sdc_due_date, {{today}})}}, 0)}} AS days_overdue\n  FROM fss.sales_document d\n  JOIN fss.vw_sales_document_status st ON st.sdc_uid = d.sdc_uid AND st.doc_status = 'N'\n  LEFT JOIN (SELECT pa.pal_sdc_uid, sum(pa.pal_amount) AS paid\n               FROM fss.payment_allocation pa JOIN fss.payment p ON p.pay_uid = pa.pal_pay_uid\n              WHERE p.pay_status <> 'REVERSED' AND pa.pal_is_deleted = {{false}}\n                AND (p.pay_receipt_sdc_uid IS NULL OR p.pay_receipt_sdc_uid IN (SELECT s.sdc_uid FROM fss.vw_sales_document_status s WHERE s.doc_status = 'N'))\n              GROUP BY pa.pal_sdc_uid) a ON a.pal_sdc_uid = d.sdc_uid\n  LEFT JOIN (SELECT n0.sdc_reference_sdc_uid, sum(n0.sdc_gross_total) AS credited\n               FROM fss.sales_document n0 WHERE n0.sdc_doc_type = 'NC' AND n0.sdc_uid IN (SELECT s.sdc_uid FROM fss.vw_sales_document_status s WHERE s.doc_status = 'N')\n              GROUP BY n0.sdc_reference_sdc_uid) n ON n.sdc_reference_sdc_uid = d.sdc_uid\n WHERE d.sdc_doc_type IN ('FT', 'ND') AND d.sdc_payment_terms = 'CREDIT'\n   AND d.sdc_gross_total - COALESCE(a.paid, 0) - COALESCE(n.credited, 0) > 0",
+   "comment": "Faturas a crédito com valor em dívida (conta corrente das peixeiras).",
+   "notes": "Faturas a crédito em aberto (conta corrente) — base de FSSR-002/003/009. Faturas a crédito com valor em dívida (conta corrente das peixeiras)."
+  },
+  {
+   "schema": "fss",
+   "name": "vw_buyer_credit_status",
+   "key": "vw_buyer_credit_status",
+   "label": "Situação de crédito do comprador",
+   "sql": "SELECT b.buy_uid,\n       COALESCE(c.bcr_credit_limit, 0) AS credit_limit, COALESCE(c.bcr_term_days, 0) AS term_days,\n       c.bcr_credit_limit IS NOT NULL AND c.bcr_credit_limit > 0 AS credit_authorized,\n       c.bcr_authorized_by AS authorized_by, c.bcr_authorized_at AS authorized_at,\n       COALESCE((SELECT sum(o.open_amount) FROM fss.vw_open_items o WHERE o.buy_uid = b.buy_uid), 0) AS open_amount,\n       COALESCE((SELECT max(o.days_overdue) FROM fss.vw_open_items o WHERE o.buy_uid = b.buy_uid), 0) AS max_days_overdue\n  FROM fss.buyer b\n  LEFT JOIN fss.buyer_credit c ON c.bcr_uid = (SELECT c2.bcr_uid FROM fss.buyer_credit c2 WHERE c2.bcr_buy_uid = b.buy_uid AND c2.bcr_is_deleted = {{false}}\n                                                 AND c2.bcr_valid_from <= {{today}} AND (c2.bcr_valid_to IS NULL OR c2.bcr_valid_to >= {{today}})\n                                               ORDER BY c2.bcr_valid_from DESC, c2.bcr_authorized_at DESC LIMIT 1)",
+   "notes": "Limite e prazo de crédito em vigor (BUYER_CREDIT), saldo em aberto e maior atraso; o bloqueio por dívida vencida é calculado pela aplicação com o prazo de tolerância (FSSR-003)."
+  },
+  {
+   "schema": "fss",
+   "name": "vw_receivables_aging",
+   "key": "vw_receivables_aging",
+   "label": "Antiguidade dos saldos por comprador",
+   "sql": "SELECT b.buy_uid, b.buy_code, b.buy_full_name, cs.credit_limit AS buy_credit_limit,\n       sum(o.open_amount) AS total_open,\n       sum(CASE WHEN o.days_overdue = 0 THEN o.open_amount END) AS not_due,\n       sum(CASE WHEN o.days_overdue BETWEEN 1 AND 30 THEN o.open_amount END) AS overdue_1_30,\n       sum(CASE WHEN o.days_overdue BETWEEN 31 AND 60 THEN o.open_amount END) AS overdue_31_60,\n       sum(CASE WHEN o.days_overdue BETWEEN 61 AND 90 THEN o.open_amount END) AS overdue_61_90,\n       sum(CASE WHEN o.days_overdue > 90 THEN o.open_amount END) AS overdue_90_plus,\n       cs.credit_limit - sum(o.open_amount) AS available_credit\n  FROM fss.buyer b JOIN fss.vw_open_items o ON o.buy_uid = b.buy_uid\n  JOIN fss.vw_buyer_credit_status cs ON cs.buy_uid = b.buy_uid\n GROUP BY b.buy_uid, b.buy_code, b.buy_full_name, cs.credit_limit",
+   "comment": "Antiguidade dos saldos em dívida por comprador (FSS-RF-006/007).",
+   "notes": "Antiguidade de saldos (aging) por comprador. Antiguidade dos saldos em dívida por comprador (FSS-RF-006/007)."
+  },
+  {
+   "schema": "fss",
+   "name": "vw_landing_balance",
+   "key": "vw_landing_balance",
+   "label": "Balanço dos lotes desembarcados",
+   "sql": "SELECT l.lnd_uid, l.lnd_code, l.lnd_landed_at, i.lni_prd_id AS prd_id, i.lni_boxes AS landed_boxes,\n       COALESCE(s.sold, 0) AS sold_boxes,\n       COALESCE(o.crew, 0) AS crew_boxes,\n       COALESCE(o.support, 0) AS support_boat_boxes,\n       COALESCE(o.other, 0) AS other_boxes,\n       i.lni_boxes - COALESCE(s.sold, 0) - COALESCE(o.crew, 0) - COALESCE(o.support, 0) - COALESCE(o.other, 0) AS remaining_boxes\n  FROM fss.landing l\n  JOIN fss.landing_item i ON i.lni_lnd_uid = l.lnd_uid AND i.lni_is_deleted = {{false}}\n  LEFT JOIN (SELECT d.sdc_lnd_uid, sl.sdl_prd_id,\n                    sum((CASE WHEN d.sdc_doc_type = 'NC' THEN -1 ELSE 1 END)\n                        * CASE WHEN pr.prd_uom_code IN ('BX','H87') OR COALESCE(pr.prd_nominal_weight_kg, 0) <= 0 THEN sl.sdl_quantity\n                               ELSE round(sl.sdl_quantity / pr.prd_nominal_weight_kg, 1) END) AS sold\n               FROM fss.sales_document d JOIN fss.sales_document_line sl ON sl.sdl_sdc_uid = d.sdc_uid\n               JOIN fss.product pr ON pr.prd_id = sl.sdl_prd_id\n              WHERE d.sdc_doc_type IN ('FR','FT','NC') AND d.sdc_lnd_uid IS NOT NULL AND d.sdc_uid IN (SELECT s.sdc_uid FROM fss.vw_sales_document_status s WHERE s.doc_status = 'N')\n              GROUP BY d.sdc_lnd_uid, sl.sdl_prd_id) s ON s.sdc_lnd_uid = l.lnd_uid AND s.sdl_prd_id = i.lni_prd_id\n  LEFT JOIN (SELECT lci_lnd_uid, lci_prd_id,\n                    sum(CASE WHEN lci_item_type = 'CREW_SHARE' THEN lci_boxes END) AS crew,\n                    sum(CASE WHEN lci_item_type = 'SUPPORT_BOAT' THEN lci_boxes END) AS support,\n                    sum(CASE WHEN lci_item_type IN ('LOSS','DONATION','ADJUSTMENT') THEN lci_boxes END) AS other\n               FROM fss.lot_closure_item WHERE lci_is_deleted = {{false}}\n              GROUP BY lci_lnd_uid, lci_prd_id) o ON o.lci_lnd_uid = l.lnd_uid AND o.lci_prd_id = i.lni_prd_id",
+   "comment": "Reconciliação do lote (FSSR-007).",
+   "notes": "Stock por lote e produto em caixas (ADR-053): desembarcado − vendido (linhas FR/FT − NC não anuladas, convertidas em caixas pelo peso nominal quando vendidas ao quilo) − saídas não venda (LOT_CLOSURE_ITEM)."
+  },
+  {
+   "schema": "fss",
+   "name": "vw_cash_session_balance",
+   "key": "vw_cash_session_balance",
+   "label": "Balanço da sessão de caixa",
+   "sql": "SELECT s.css_uid,\n       COALESCE((SELECT sum(p.pay_amount) FROM fss.payment p JOIN fss.payment_method m ON m.pmt_id = p.pay_pmt_id\n                  WHERE p.pay_css_uid = s.css_uid AND m.pmt_is_cash = {{true}} AND p.pay_status <> 'REVERSED'\n                    AND (p.pay_receipt_sdc_uid IS NULL OR p.pay_receipt_sdc_uid IN (SELECT x.sdc_uid FROM fss.vw_sales_document_status x WHERE x.doc_status = 'N'))), 0) AS cash_received,\n       COALESCE((SELECT sum(m.csm_amount) FROM fss.cash_movement m WHERE m.csm_css_uid = s.css_uid AND m.csm_direction = 'IN' AND m.csm_is_deleted = {{false}}), 0) AS cash_in,\n       COALESCE((SELECT sum(m.csm_amount) FROM fss.cash_movement m WHERE m.csm_css_uid = s.css_uid AND m.csm_direction = 'OUT' AND m.csm_is_deleted = {{false}}), 0) AS cash_out\n  FROM fss.cash_session s",
+   "notes": "Recebimentos em numerário (pagamentos da sessão cujo documento não foi anulado), entradas e saídas de caixa; o esperado é fundo + recebimentos + entradas − saídas, calculado pela aplicação (ADR-053, FSSR-011)."
+  }
+ ]
+}

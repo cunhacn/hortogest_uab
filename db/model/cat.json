@@ -1,0 +1,530 @@
+{
+ "tables": [
+  {
+   "schema": "cat",
+   "name": "CATALOG_KEY_SEQUENCE",
+   "prefix": "CKS",
+   "logical": "Tabela de chaves",
+   "desc": "Tabela de chaves do catálogo (padrão Key Table/HiLo): próximo valor das chaves inteiras das tabelas do catálogo e do Identity (ADR-041).",
+   "cols": [
+    {
+     "name": "NAME",
+     "typ": "VC(128)",
+     "desc": "Nome lógico da tabela (esquema.tabela) cuja chave inteira é gerada.",
+     "pk": true,
+     "label": "Sequência"
+    },
+    {
+     "name": "NEXT_VALUE",
+     "typ": "BIGINT",
+     "desc": "Próximo valor ainda não reservado.",
+     "label": "Próximo valor livre"
+    }
+   ],
+   "kind": "S",
+   "origin": "Novo",
+   "audit": false,
+   "active_flag": false,
+   "sync": false,
+   "uc": "Todos",
+   "key": "cat_key_sequence"
+  },
+  {
+   "schema": "cat",
+   "name": "PLATFORM_OPERATOR",
+   "prefix": "PLO",
+   "logical": "Operadores da plataforma",
+   "desc": "Utilizadores globais com acesso à aplicação de Gestão de Empresas (fornecedor do HortoGest).",
+   "cols": [
+    {
+     "name": "USR_ID",
+     "typ": "UUID",
+     "desc": "Utilizador global.",
+     "pk": true,
+     "label": "Utilizador global"
+    },
+    {
+     "name": "ROLE",
+     "typ": "VC(10)",
+     "desc": "Papel: OWNER (tudo), OPERATOR (criar/suspender empresas), SUPPORT (só consulta).",
+     "default": "'OPERATOR'",
+     "check": "{c} IN ('OWNER','OPERATOR','SUPPORT')",
+     "label": "Papel",
+     "values": [
+      {
+       "value": "OWNER",
+       "label": "Proprietário"
+      },
+      {
+       "value": "OPERATOR",
+       "label": "Operador"
+      },
+      {
+       "value": "SUPPORT",
+       "label": "Suporte (só leitura)"
+      }
+     ]
+    }
+   ],
+   "kind": "R",
+   "origin": "Novo",
+   "audit": true,
+   "active_flag": true,
+   "sync": false,
+   "uc": "Gerir Empresas",
+   "key": "platform_operator"
+  },
+  {
+   "schema": "cat",
+   "name": "TENANT",
+   "prefix": "TNT",
+   "logical": "Empresas (tenants)",
+   "desc": "Empresa cliente do HortoGest. Toda a informação de negócio (utilizadores locais, embarcações, sócios, vendas, despesas) pertence a uma empresa e vive na base de dados indicada em DB_NAME.",
+   "cols": [
+    {
+     "name": "ID",
+     "typ": "ID",
+     "desc": "Identificador.",
+     "pk": true,
+     "label": "Identificador"
+    },
+    {
+     "name": "CODE",
+     "typ": "VC(30)",
+     "desc": "Código da empresa (minúsculas, usado no login das apps móveis e no cabeçalho X-Tenant).",
+     "check": "{{regex({c}, '^[a-z][a-z0-9-]{1,29}$')}}",
+     "unique": true,
+     "label": "Código da empresa"
+    },
+    {
+     "name": "NAME",
+     "typ": "VC(120)",
+     "desc": "Nome comercial apresentado no ecrã de entrada.",
+     "label": "Nome comercial apresentado no ecrã de entrada"
+    },
+    {
+     "name": "LEGAL_NAME",
+     "typ": "VC(200)",
+     "desc": "Denominação social.",
+     "null": true,
+     "label": "Denominação social"
+    },
+    {
+     "name": "NIF",
+     "typ": "VC(20)",
+     "desc": "Número de identificação fiscal (AGT).",
+     "null": true,
+     "unique": true,
+     "label": "Número de identificação fiscal"
+    },
+    {
+     "name": "COUNTRY_CODE",
+     "typ": "CH(2)",
+     "desc": "País (ISO 3166-1 alfa-2).",
+     "default": "'AO'",
+     "std": "ISO 3166-1",
+     "label": "País"
+    },
+    {
+     "name": "SUBDOMAIN",
+     "typ": "VC(63)",
+     "desc": "Subdomínio (ex.: hortomar → hortomar.hortogest.ao); nulo = só por seletor/código.",
+     "null": true,
+     "check": "{{regex({c}, '^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$')}}",
+     "unique": true,
+     "std": "RFC 1035",
+     "label": "Subdomínio"
+    },
+    {
+     "name": "DB_NAME",
+     "typ": "VC(63)",
+     "desc": "Nome da base de dados da empresa.",
+     "check": "{{regex({c}, '^[a-z_][a-z0-9_]{0,62}$')}}",
+     "unique": true,
+     "label": "Nome da base de dados da empresa"
+    },
+    {
+     "name": "DB_SERVER_VERSION",
+     "typ": "VC(20)",
+     "desc": "Versão do servidor MySQL da base (opcional; omissão: a da configuração).",
+     "null": true,
+     "label": "Versão do servidor"
+    },
+    {
+     "name": "CONNECTION_REF",
+     "typ": "VC(100)",
+     "desc": "Nome de uma connection string guardada no cofre/configuração (ex.: servidor dedicado); nulo = modelo ConnectionStrings:TenantTemplate. As credenciais nunca ficam no catálogo.",
+     "null": true,
+     "label": "Nome de uma connection string guardada no cofre/configuração"
+    },
+    {
+     "name": "TIME_ZONE",
+     "typ": "VC(40)",
+     "desc": "Fuso horário IANA da empresa.",
+     "default": "'Africa/Luanda'",
+     "std": "IANA tz",
+     "label": "Fuso horário IANA da empresa"
+    },
+    {
+     "name": "LOCALE",
+     "typ": "VC(10)",
+     "desc": "Idioma/região por omissão (BCP 47).",
+     "default": "'pt-AO'",
+     "std": "BCP 47",
+     "label": "Idioma/região por omissão"
+    },
+    {
+     "name": "PROVISIONED_AT",
+     "typ": "TS",
+     "desc": "Fim do aprovisionamento da base de dados.",
+     "null": true,
+     "label": "Fim do aprovisionamento da base de dados"
+    },
+    {
+     "name": "PROVISION_ERROR",
+     "typ": "VC(500)",
+     "desc": "Erro do último aprovisionamento falhado (a empresa fica FAILED até novo aprovisionamento).",
+     "label": "Erro do último aprovisionamento falhado (a empresa fica FAILED até novo aprovisionamento)",
+     "null": true
+    },
+    {
+     "name": "ARCHIVED_AT",
+     "typ": "TS",
+     "desc": "Data/hora em que a empresa foi arquivada.",
+     "label": "Data/hora em que a empresa foi arquivada",
+     "null": true
+    }
+   ],
+   "kind": "R",
+   "origin": "Novo",
+   "public_model": "Tenant Catalog (Azure SaaS tenancy patterns); ISO 3166-1; RFC 1035 (subdomínio)",
+   "audit": true,
+   "active_flag": false,
+   "sync": false,
+   "uc": "Gerir Empresas",
+   "key": "tenant"
+  },
+  {
+   "schema": "cat",
+   "name": "TENANT_EVENT",
+   "prefix": "TNE",
+   "logical": "Registo de operações do catálogo",
+   "desc": "Auditoria das operações sobre empresas (criação, suspensão, logótipo, administradores, migrações, logins recusados).",
+   "cols": [
+    {
+     "name": "ID",
+     "typ": "BIGID",
+     "desc": "Identificador.",
+     "pk": true,
+     "label": "Identificador"
+    },
+    {
+     "name": "TNT_ID",
+     "typ": "INT",
+     "desc": "Empresa (nulo = operação global).",
+     "null": true,
+     "fk": "TENANT.TNT_ID",
+     "label": "Empresa"
+    },
+    {
+     "name": "OCCURRED_AT",
+     "typ": "TS",
+     "desc": "Data/hora (UTC).",
+     "default": "now()",
+     "label": "Data/hora"
+    },
+    {
+     "name": "USR_ID",
+     "typ": "UUID",
+     "desc": "Utilizador que fez a operação.",
+     "null": true,
+     "label": "Utilizador que fez a operação"
+    },
+    {
+     "name": "ACTION",
+     "typ": "VC(40)",
+     "desc": "Operação (CREATE, PROVISIONED, SUSPEND, RESUME, LOGO, ADD_ADMIN, MIGRATE, ...).",
+     "label": "Operação"
+    },
+    {
+     "name": "DETAILS",
+     "typ": "JSON",
+     "desc": "Detalhes.",
+     "null": true,
+     "label": "Detalhes"
+    }
+   ],
+   "kind": "S",
+   "origin": "Novo",
+   "audit": false,
+   "active_flag": false,
+   "sync": false,
+   "uc": "Gerir Empresas",
+   "key": "tenant_event"
+  },
+  {
+   "schema": "cat",
+   "name": "TENANT_MEMBERSHIP",
+   "prefix": "TNM",
+   "logical": "Utilizadores da empresa",
+   "desc": "Associação de um utilizador global (identity.AspNetUsers) a uma empresa. Os papéis e o âmbito por embarcação ficam na base da empresa (plt.USER_ROLE); aqui só se decide se a pessoa pode entrar nessa empresa.",
+   "cols": [
+    {
+     "name": "ID",
+     "typ": "ID",
+     "desc": "Identificador.",
+     "pk": true,
+     "label": "Identificador"
+    },
+    {
+     "name": "TNT_ID",
+     "typ": "INT",
+     "desc": "Empresa.",
+     "fk": "TENANT.TNT_ID",
+     "label": "Empresa"
+    },
+    {
+     "name": "USR_ID",
+     "typ": "UUID",
+     "desc": "Utilizador global (Id do ASP.NET Core Identity = plt.APP_USER.USR_ID na base da empresa).",
+     "label": "Utilizador global"
+    },
+    {
+     "name": "STATUS",
+     "typ": "VC(10)",
+     "desc": "Estado do acesso.",
+     "default": "'ACTIVE'",
+     "check": "{c} IN ('ACTIVE','SUSPENDED')",
+     "label": "Estado do acesso",
+     "values": [
+      {
+       "value": "ACTIVE",
+       "label": "Ativo"
+      },
+      {
+       "value": "SUSPENDED",
+       "label": "Suspenso"
+      }
+     ]
+    },
+    {
+     "name": "IS_TENANT_ADMIN",
+     "typ": "BOOL",
+     "desc": "Administrador da empresa (gere utilizadores e configuração nessa empresa).",
+     "default": "FALSE",
+     "label": "Administrador da empresa"
+    },
+    {
+     "name": "LAST_ACCESS_AT",
+     "typ": "TS",
+     "desc": "Último login nesta empresa.",
+     "null": true,
+     "label": "Último login nesta empresa"
+    }
+   ],
+   "kind": "R",
+   "origin": "Novo",
+   "public_model": "NIST RBAC (INCITS 359) — atribuição utilizador↔domínio",
+   "audit": true,
+   "active_flag": false,
+   "sync": false,
+   "uniques": [
+    [
+     "TNT_ID",
+     "USR_ID"
+    ]
+   ],
+   "indexes": [
+    [
+     "IX_TNM_USR",
+     "TNM_USR_ID",
+     null
+    ]
+   ],
+   "uc": "Gerir Empresas",
+   "key": "tenant_membership"
+  },
+  {
+   "schema": "cat",
+   "name": "TENANT_MIGRATION",
+   "prefix": "TMG",
+   "logical": "Migrações aplicadas",
+   "desc": "Scripts de db/migrations aplicados à base de cada empresa (as migrações são executadas empresa a empresa).",
+   "cols": [
+    {
+     "name": "ID",
+     "typ": "ID",
+     "desc": "Identificador.",
+     "pk": true,
+     "label": "Identificador"
+    },
+    {
+     "name": "TNT_ID",
+     "typ": "INT",
+     "desc": "Empresa.",
+     "fk": "TENANT.TNT_ID",
+     "label": "Empresa"
+    },
+    {
+     "name": "NAME",
+     "typ": "VC(120)",
+     "desc": "Nome do ficheiro de migração.",
+     "label": "Nome do ficheiro de migração"
+    },
+    {
+     "name": "APPLIED_AT",
+     "typ": "TS",
+     "desc": "Data de aplicação.",
+     "default": "now()",
+     "label": "Data de aplicação"
+    }
+   ],
+   "kind": "S",
+   "origin": "Novo",
+   "audit": false,
+   "active_flag": false,
+   "sync": false,
+   "uniques": [
+    [
+     "TNT_ID",
+     "NAME"
+    ]
+   ],
+   "uc": "Gerir Empresas",
+   "key": "tenant_migration"
+  },
+  {
+   "schema": "cat",
+   "name": "COMPANY_BRANDING",
+   "prefix": "TBR",
+   "logical": "Imagem da empresa",
+   "desc": "Logótipo e cor principal da empresa (UC-CAT-04).",
+   "cols": [
+    {
+     "name": "ID",
+     "typ": "ID",
+     "desc": "Identificador.",
+     "label": "Identificador",
+     "pk": true
+    },
+    {
+     "name": "TNT_ID",
+     "typ": "INT",
+     "desc": "Empresa.",
+     "label": "Empresa",
+     "fk": "TENANT.TNT_ID",
+     "unique": true
+    },
+    {
+     "name": "PRIMARY_COLOR",
+     "typ": "CH(7)",
+     "desc": "Cor principal (#RRGGBB).",
+     "label": "Cor principal (#RRGGBB)",
+     "null": true
+    },
+    {
+     "name": "LOGO",
+     "typ": "BYTES",
+     "desc": "Logótipo.",
+     "label": "Logótipo",
+     "null": true
+    },
+    {
+     "name": "LOGO_MIME",
+     "typ": "VC(40)",
+     "desc": "Tipo MIME do logótipo.",
+     "label": "Tipo MIME do logótipo",
+     "null": true
+    },
+    {
+     "name": "LOGO_UPDATED_AT",
+     "typ": "TS",
+     "desc": "Última alteração do logótipo.",
+     "label": "Última alteração do logótipo",
+     "null": true
+    }
+   ],
+   "kind": "S",
+   "origin": "Novo (v5.1 CRUD/AD)",
+   "audit": true,
+   "active_flag": false,
+   "sync": false,
+   "uc": "UC-CAT-04",
+   "key": "company_branding"
+  },
+  {
+   "schema": "cat",
+   "name": "COMPANY_SUSPENSION",
+   "prefix": "TSU",
+   "logical": "Suspensão da empresa",
+   "desc": "Suspensão e reativação de uma empresa (UC-CAT-05); está suspensa enquanto houver uma suspensão sem data de reativação.",
+   "cols": [
+    {
+     "name": "ID",
+     "typ": "ID",
+     "desc": "Identificador.",
+     "label": "Identificador",
+     "pk": true
+    },
+    {
+     "name": "TNT_ID",
+     "typ": "INT",
+     "desc": "Empresa.",
+     "label": "Empresa",
+     "fk": "TENANT.TNT_ID"
+    },
+    {
+     "name": "REASON",
+     "typ": "VC(300)",
+     "desc": "Motivo.",
+     "label": "Motivo"
+    },
+    {
+     "name": "SUSPENDED_AT",
+     "typ": "TS",
+     "desc": "Início.",
+     "label": "Início",
+     "default": "now()"
+    },
+    {
+     "name": "SUSPENDED_BY",
+     "typ": "UUID",
+     "desc": "Operador.",
+     "label": "Operador",
+     "null": true
+    },
+    {
+     "name": "REACTIVATED_AT",
+     "typ": "TS",
+     "desc": "Reativação.",
+     "label": "Reativação",
+     "null": true
+    },
+    {
+     "name": "REACTIVATED_BY",
+     "typ": "UUID",
+     "desc": "Operador da reativação.",
+     "label": "Operador da reativação",
+     "null": true
+    }
+   ],
+   "kind": "S",
+   "origin": "Novo (v5.1 CRUD/AD)",
+   "audit": true,
+   "active_flag": false,
+   "sync": false,
+   "uc": "UC-CAT-05",
+   "key": "company_suspension"
+  }
+ ],
+ "views": [
+  {
+   "schema": "cat",
+   "name": "vw_tenant_status",
+   "key": "vw_tenant_status",
+   "label": "Estado da empresa",
+   "sql": "SELECT t.tnt_id,\n       CASE WHEN t.tnt_archived_at IS NOT NULL THEN 'ARCHIVED'\n            WHEN EXISTS (SELECT 1 FROM cat.company_suspension s WHERE s.tsu_tnt_id = t.tnt_id AND s.tsu_reactivated_at IS NULL) THEN 'SUSPENDED'\n            WHEN t.tnt_provisioned_at IS NOT NULL THEN 'ACTIVE'\n            WHEN t.tnt_provision_error IS NOT NULL THEN 'FAILED'\n            ELSE 'PROVISIONING' END AS status,\n       (SELECT s.tsu_reason FROM cat.company_suspension s WHERE s.tsu_tnt_id = t.tnt_id AND s.tsu_reactivated_at IS NULL ORDER BY s.tsu_suspended_at DESC LIMIT 1) AS status_reason,\n       (SELECT m.tmg_name FROM cat.tenant_migration m WHERE m.tmg_tnt_id = t.tnt_id ORDER BY m.tmg_name DESC LIMIT 1) AS last_migration\n  FROM cat.tenant t",
+   "notes": "PROVISIONING, ACTIVE, SUSPENDED, ARCHIVED ou FAILED, motivo da suspensão e última migração aplicada (ADR-053)."
+  }
+ ]
+}

@@ -1,0 +1,11 @@
+{
+  "name": "@hortogest/domain",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Regras de negócio partilhadas (web + móvel offline) do HortoGest",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test test/*.test.ts"
+  }
+}

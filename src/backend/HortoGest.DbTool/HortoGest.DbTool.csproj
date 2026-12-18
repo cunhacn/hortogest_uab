@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>HortoGest.DbTool</RootNamespace>
+    <Description>Ferramenta de linha de comandos para criar bases HortoGest em qualquer motor suportado (catálogo, empresas, dados de referência e demonstração) — ADR-040/044.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../HortoGest.Infrastructure/HortoGest.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>

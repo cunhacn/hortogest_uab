@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>HortoGest.Domain</RootNamespace>
+    <Description>Núcleo de domínio do HortoGest (regras de negócio FPS, FSS, EMS, EMD) — sem dependências de infraestrutura.</Description>
+  </PropertyGroup>
+</Project>

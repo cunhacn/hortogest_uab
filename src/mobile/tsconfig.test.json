@@ -1,0 +1,17 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": [
+      "node"
+    ]
+  },
+  "include": [
+    "src/core/**/*.ts",
+    "test/**/*.ts",
+    "../shared/**/*.ts"
+  ],
+  "exclude": [
+    "src/core/expoDb.ts",
+    "node_modules"
+  ]
+}

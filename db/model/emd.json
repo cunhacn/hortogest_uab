@@ -1,0 +1,525 @@
+{
+ "tables": [
+  {
+   "schema": "emd",
+   "name": "DASHBOARD",
+   "prefix": "DSH",
+   "logical": "Painéis",
+   "desc": "Painéis guardados (por utilizador ou partilhados).",
+   "cols": [
+    {
+     "name": "ID",
+     "typ": "ID",
+     "desc": "Identificador.",
+     "pk": true,
+     "label": "Identificador"
+    },
+    {
+     "name": "NAME",
+     "typ": "VC(80)",
+     "desc": "Nome do painel.",
+     "label": "Nome do painel"
+    },
+    {
+     "name": "OWNER_USR_ID",
+     "typ": "UUID",
+     "desc": "Dono do painel.",
+     "fk": "APP_USER.USR_ID",
+     "label": "Dono do painel"
+    },
+    {
+     "name": "IS_SHARED",
+     "typ": "BOOL",
+     "desc": "Visível para outros utilizadores com acesso ao EMD.",
+     "default": "FALSE",
+     "label": "Visível para outros utilizadores com acesso ao EMD"
+    },
+    {
+     "name": "IS_DEFAULT",
+     "typ": "BOOL",
+     "desc": "Painel inicial do dono.",
+     "default": "FALSE",
+     "label": "Painel inicial do dono"
+    }
+   ],
+   "kind": "R",
+   "origin": "Novo",
+   "audit": true,
+   "active_flag": false,
+   "sync": false,
+   "uc": "Consultar Painel",
+   "key": "dashboard"
+  },
+  {
+   "schema": "emd",
+   "name": "DASHBOARD_WIDGET",
+   "prefix": "DSW",
+   "logical": "Componentes do painel",
+   "desc": "Gráficos/cartões de um painel, com o indicador, tipo de visualização, posição e filtros.",
+   "cols": [
+    {
+     "name": "ID",
+     "typ": "ID",
+     "desc": "Identificador.",
+     "pk": true,
+     "label": "Identificador"
+    },
+    {
+     "name": "DSH_ID",
+     "typ": "INT",
+     "desc": "Painel.",
+     "fk": "DASHBOARD.DSH_ID",
+     "label": "Painel"
+    },
+    {
+     "name": "KPI_CODE",
+     "typ": "VC(30)",
+     "desc": "Indicador apresentado.",
+     "fk": "KPI_DEFINITION.KPI_CODE",
+     "label": "Indicador apresentado"
+    },
+    {
+     "name": "VISUAL",
+     "typ": "VC(12)",
+     "desc": "Tipo de visualização.",
+     "check": "{c} IN ('STAT','LINE','BAR','TABLE','GAUGE','MAP')",
+     "label": "Tipo de visualização",
+     "values": [
+      {
+       "value": "STAT",
+       "label": "Indicador"
+      },
+      {
+       "value": "LINE",
+       "label": "Linha"
+      },
+      {
+       "value": "BAR",
+       "label": "Barras"
+      },
+      {
+       "value": "TABLE",
+       "label": "Tabela"
+      },
+      {
+       "value": "GAUGE",
+       "label": "Mostrador"
+      },
+      {
+       "value": "MAP",
+       "label": "Mapa"
+      }
+     ]
+    },
+    {
+     "name": "LAYOUT",
+     "typ": "JSON",
+     "desc": "Posição e tamanho na grelha (x, y, w, h).",
+     "label": "Posição e tamanho na grelha"
+    },
+    {
+     "name": "FILTERS",
+     "typ": "JSON",
+     "desc": "Filtros aplicados (período, embarcação, espécie).",
+     "null": true,
+     "label": "Filtros aplicados"
+    }
+   ],
+   "kind": "R",
+   "origin": "Novo",
+   "audit": true,
+   "active_flag": false,
+   "sync": false,
+   "uc": "Consultar Painel",
+   "key": "dashboard_widget"
+  },
+  {
+   "schema": "emd",
+   "name": "KPI_DEFINITION",
+   "prefix": "KPI",
+   "logical": "Definição de indicadores",
+   "desc": "Catálogo de indicadores (KPI) com fórmula, unidade, perspetiva Balanced Scorecard e tipo (leading/lagging).",
+   "cols": [
+    {
+     "name": "CODE",
+     "typ": "VC(30)",
+     "desc": "Código do indicador (ex.: CPUE_KG_PER_DAY).",
+     "pk": true,
+     "label": "Código do indicador"
+    },
+    {
+     "name": "NAME",
+     "typ": "VC(100)",
+     "desc": "Designação.",
+     "label": "Designação"
+    },
+    {
+     "name": "DESCRIPTION",
+     "typ": "VC(500)",
+     "desc": "Descrição e interpretação.",
+     "label": "Descrição e interpretação"
+    },
+    {
+     "name": "FORMULA",
+     "typ": "VC(500)",
+     "desc": "Fórmula de cálculo (documental).",
+     "label": "Fórmula de cálculo"
+    },
+    {
+     "name": "UOM_CODE",
+     "typ": "VC(3)",
+     "desc": "Unidade do valor.",
+     "null": true,
+     "fk": "UNIT_OF_MEASURE.UOM_CODE",
+     "label": "Unidade do valor"
+    },
+    {
+     "name": "UNIT_LABEL",
+     "typ": "VC(20)",
+     "desc": "Rótulo da unidade (ex.: kg/dia, %, Kz).",
+     "null": true,
+     "label": "Rótulo da unidade"
+    },
+    {
+     "name": "PERSPECTIVE",
+     "typ": "VC(10)",
+     "desc": "Perspetiva BSC.",
+     "check": "{c} IN ('FINANCIAL','CUSTOMER','PROCESS','LEARNING')",
+     "label": "Perspetiva BSC",
+     "values": [
+      {
+       "value": "FINANCIAL",
+       "label": "Financeira"
+      },
+      {
+       "value": "CUSTOMER",
+       "label": "Clientes"
+      },
+      {
+       "value": "PROCESS",
+       "label": "Processos internos"
+      },
+      {
+       "value": "LEARNING",
+       "label": "Aprendizagem e crescimento"
+      }
+     ]
+    },
+    {
+     "name": "INDICATOR_TYPE",
+     "typ": "VC(7)",
+     "desc": "LEADING (antecipa resultados) ou LAGGING (mede resultados).",
+     "check": "{c} IN ('LEADING','LAGGING')",
+     "label": "LEADING",
+     "values": [
+      {
+       "value": "LEADING",
+       "label": "Indutor"
+      },
+      {
+       "value": "LAGGING",
+       "label": "De resultado"
+      }
+     ]
+    },
+    {
+     "name": "DIRECTION",
+     "typ": "VC(6)",
+     "desc": "Sentido desejável.",
+     "check": "{c} IN ('UP','DOWN','TARGET')",
+     "label": "Sentido desejável",
+     "values": [
+      {
+       "value": "UP",
+       "label": "Quanto maior melhor"
+      },
+      {
+       "value": "DOWN",
+       "label": "Quanto menor melhor"
+      },
+      {
+       "value": "TARGET",
+       "label": "Igual à meta"
+      }
+     ]
+    },
+    {
+     "name": "SOURCE_VIEW",
+     "typ": "VC(60)",
+     "desc": "Vista/materialized view que calcula o indicador.",
+     "label": "Vista/materialized view que calcula o indicador"
+    }
+   ],
+   "kind": "R",
+   "origin": "Novo",
+   "public_model": "Balanced Scorecard (Kaplan & Norton, 1992); FAO — CPUE (captura por unidade de esforço)",
+   "audit": true,
+   "active_flag": true,
+   "sync": false,
+   "uc": "Configurar Indicadores",
+   "key": "kpi_definition"
+  },
+  {
+   "schema": "emd",
+   "name": "KPI_SNAPSHOT",
+   "prefix": "KPS",
+   "logical": "Valores dos indicadores",
+   "desc": "Valores pré-calculados por dia/embarcação/espécie para garantir tempos de resposta < 20 s (EMD-RN-002).",
+   "cols": [
+    {
+     "name": "ID",
+     "typ": "BIGID",
+     "desc": "Identificador.",
+     "pk": true,
+     "label": "Identificador"
+    },
+    {
+     "name": "KPI_CODE",
+     "typ": "VC(30)",
+     "desc": "Indicador.",
+     "fk": "KPI_DEFINITION.KPI_CODE",
+     "label": "Indicador"
+    },
+    {
+     "name": "SNAPSHOT_DATE",
+     "typ": "DATE",
+     "desc": "Dia a que o valor respeita.",
+     "label": "Dia a que o valor respeita"
+    },
+    {
+     "name": "VSL_ID",
+     "typ": "INT",
+     "desc": "Embarcação (nula = total).",
+     "null": true,
+     "fk": "VESSEL.VSL_ID",
+     "label": "Embarcação"
+    },
+    {
+     "name": "FSH_ID",
+     "typ": "INT",
+     "desc": "Espécie (nula = todas).",
+     "null": true,
+     "fk": "FISH.FSH_ID",
+     "label": "Espécie"
+    },
+    {
+     "name": "VALUE",
+     "typ": "DEC(18,4)",
+     "desc": "Valor calculado.",
+     "label": "Valor calculado"
+    },
+    {
+     "name": "COMPUTED_AT",
+     "typ": "TS",
+     "desc": "Data/hora do cálculo.",
+     "default": "now()",
+     "label": "Data/hora do cálculo"
+    }
+   ],
+   "kind": "S",
+   "origin": "Novo",
+   "audit": false,
+   "active_flag": false,
+   "sync": false,
+   "indexes": [
+    [
+     "UX_KPS_KEY",
+     "KPS_KPI_CODE, KPS_SNAPSHOT_DATE, COALESCE(KPS_VSL_ID,0), COALESCE(KPS_FSH_ID,0)",
+     null
+    ]
+   ],
+   "uc": "Consultar Painel",
+   "key": "kpi_snapshot"
+  },
+  {
+   "schema": "emd",
+   "name": "KPI_TARGET",
+   "prefix": "KPT",
+   "logical": "Metas dos indicadores",
+   "desc": "Metas e limiares de alerta por indicador, período e (opcionalmente) embarcação.",
+   "cols": [
+    {
+     "name": "ID",
+     "typ": "ID",
+     "desc": "Identificador.",
+     "pk": true,
+     "label": "Identificador"
+    },
+    {
+     "name": "KPI_CODE",
+     "typ": "VC(30)",
+     "desc": "Indicador.",
+     "fk": "KPI_DEFINITION.KPI_CODE",
+     "label": "Indicador"
+    },
+    {
+     "name": "VSL_ID",
+     "typ": "INT",
+     "desc": "Embarcação (nula = empresa).",
+     "null": true,
+     "fk": "VESSEL.VSL_ID",
+     "label": "Embarcação"
+    },
+    {
+     "name": "PERIOD_START",
+     "typ": "DATE",
+     "desc": "Início do período.",
+     "label": "Início do período"
+    },
+    {
+     "name": "PERIOD_END",
+     "typ": "DATE",
+     "desc": "Fim do período.",
+     "label": "Fim do período"
+    },
+    {
+     "name": "TARGET_VALUE",
+     "typ": "DEC(18,4)",
+     "desc": "Valor-meta.",
+     "label": "Valor-meta"
+    },
+    {
+     "name": "WARNING_VALUE",
+     "typ": "DEC(18,4)",
+     "desc": "Limiar de aviso (amarelo).",
+     "null": true,
+     "label": "Limiar de aviso"
+    },
+    {
+     "name": "CRITICAL_VALUE",
+     "typ": "DEC(18,4)",
+     "desc": "Limiar crítico (vermelho) — gera notificação.",
+     "null": true,
+     "label": "Limiar crítico"
+    }
+   ],
+   "kind": "T",
+   "origin": "Novo",
+   "audit": true,
+   "active_flag": false,
+   "sync": false,
+   "checks": [
+    [
+     "CK_KPT_PERIOD",
+     "KPT_PERIOD_END >= KPT_PERIOD_START"
+    ]
+   ],
+   "uc": "Configurar Indicadores",
+   "key": "kpi_target"
+  },
+  {
+   "schema": "emd",
+   "name": "KPI_ALERT",
+   "prefix": "KAL",
+   "logical": "Alerta de meta",
+   "desc": "Alerta gerado quando um indicador ultrapassa o limiar de aviso ou crítico da meta (UC-EMD-06, tarefa emd.alerts).",
+   "cols": [
+    {
+     "name": "ID",
+     "typ": "ID",
+     "desc": "Identificador.",
+     "label": "Identificador",
+     "pk": true
+    },
+    {
+     "name": "KPI_CODE",
+     "typ": "VC(30)",
+     "desc": "Indicador.",
+     "label": "Indicador",
+     "fk": "KPI_DEFINITION.KPI_CODE"
+    },
+    {
+     "name": "KPT_ID",
+     "typ": "INT",
+     "desc": "Meta.",
+     "label": "Meta",
+     "fk": "KPI_TARGET.KPT_ID"
+    },
+    {
+     "name": "VSL_ID",
+     "typ": "INT",
+     "desc": "Embarcação (se aplicável).",
+     "label": "Embarcação (se aplicável)",
+     "null": true,
+     "fk": "VESSEL.VSL_ID"
+    },
+    {
+     "name": "PERIOD_START",
+     "typ": "DATE",
+     "desc": "Início do período avaliado.",
+     "label": "Início do período avaliado"
+    },
+    {
+     "name": "LEVEL",
+     "typ": "VC(8)",
+     "desc": "Nível.",
+     "label": "Nível",
+     "check": "{c} IN ('WARNING','CRITICAL')",
+     "values": [
+      {
+       "value": "WARNING",
+       "label": "Aviso"
+      },
+      {
+       "value": "CRITICAL",
+       "label": "Crítico"
+      }
+     ]
+    },
+    {
+     "name": "VALUE",
+     "typ": "DEC(18,4)",
+     "desc": "Valor do indicador.",
+     "label": "Valor do indicador"
+    },
+    {
+     "name": "RAISED_AT",
+     "typ": "TS",
+     "desc": "Data/hora (UTC).",
+     "label": "Data/hora (UTC)",
+     "default": "now()"
+    },
+    {
+     "name": "ACKNOWLEDGED_AT",
+     "typ": "TS",
+     "desc": "Visto pela Direção.",
+     "label": "Visto pela Direção",
+     "null": true
+    }
+   ],
+   "kind": "T",
+   "origin": "Novo (v5.1 CRUD/AD)",
+   "audit": true,
+   "active_flag": false,
+   "sync": false,
+   "uc": "UC-EMD-06",
+   "key": "kpi_alert",
+   "uniques": [
+    [
+     "KPT_ID",
+     "PERIOD_START",
+     "LEVEL"
+    ]
+   ]
+  }
+ ],
+ "views": [
+  {
+   "schema": "emd",
+   "name": "mv_daily_sales",
+   "key": "mv_daily_sales",
+   "label": "Vendas diárias por produto",
+   "sql": "SELECT d.sdc_document_date AS sale_date, l.sdl_prd_id AS prd_id,\n       sum(CASE WHEN d.sdc_doc_type = 'NC' THEN -l.sdl_quantity ELSE l.sdl_quantity END) AS quantity,\n       sum(CASE WHEN d.sdc_doc_type = 'NC' THEN -l.sdl_line_net_amount ELSE l.sdl_line_net_amount END) AS net_amount,\n       sum(CASE WHEN d.sdc_payment_terms = 'CREDIT' THEN l.sdl_line_net_amount END) AS credit_net_amount,\n       {{bigint(count(DISTINCT d.sdc_buy_uid))}} AS buyers\n  FROM fss.sales_document d JOIN fss.sales_document_line l ON l.sdl_sdc_uid = d.sdc_uid\n  JOIN fss.vw_sales_document_status s ON s.sdc_uid = d.sdc_uid AND s.doc_status = 'N'\n WHERE d.sdc_doc_type IN ('FT','FR','NC')\n GROUP BY d.sdc_document_date, l.sdl_prd_id",
+   "notes": "Vendas diárias por produto (vista normal; lida pelo recálculo dos indicadores, UC-EMD-08)."
+  },
+  {
+   "schema": "emd",
+   "name": "vw_trip_economics",
+   "key": "vw_trip_economics",
+   "label": "Economia das pescas",
+   "sql": "WITH sales AS (\n  SELECT COALESCE(d.sdc_fis_uid, l.lnd_fis_uid, r.lrc_fis_uid) AS fis_uid,\n         sum(CASE WHEN d.sdc_doc_type = 'NC' THEN -d.sdc_net_total ELSE d.sdc_net_total END) AS revenue_net\n    FROM fss.sales_document d JOIN fss.vw_sales_document_status s ON s.sdc_uid = d.sdc_uid AND s.doc_status = 'N'\n    LEFT JOIN fss.landing l ON l.lnd_uid = d.sdc_lnd_uid\n    LEFT JOIN fss.lot_reconciliation r ON r.lrc_lnd_uid = d.sdc_lnd_uid\n   WHERE d.sdc_doc_type IN ('FT','FR','NC','ND') AND COALESCE(d.sdc_fis_uid, l.lnd_fis_uid, r.lrc_fis_uid) IS NOT NULL\n   GROUP BY COALESCE(d.sdc_fis_uid, l.lnd_fis_uid, r.lrc_fis_uid)),\ncosts AS (\n  SELECT c.exp_fis_uid AS fis_uid, sum(c.cost_aoa) AS direct_costs,\n         sum(CASE WHEN e.exp_uom_code = 'LTR' THEN e.exp_quantity END) AS fuel_litres\n    FROM ems.vw_expense_cost c JOIN ems.expense e ON e.exp_uid = c.exp_uid\n   WHERE c.exp_status IN ('APPROVED','PAID') AND c.exp_fis_uid IS NOT NULL\n   GROUP BY c.exp_fis_uid),\ncatch AS (\n  SELECT ftv_fis_uid AS fis_uid, sum(ftv_estimated_weight_kg) AS est_catch_kg FROM fps.fishing_tanks_volumes WHERE ftv_is_deleted = {{false}} GROUP BY ftv_fis_uid)\nSELECT f.fis_uid, f.fis_code, f.fis_vsl_id, {{date(st.actual_departure_at)}} AS trip_date,\n       {{seconds(st.actual_departure_at, st.actual_return_at)}} / 86400.0 AS days_at_sea,\n       COALESCE(s.revenue_net, 0) AS revenue_net,\n       COALESCE(c.direct_costs, 0) AS direct_costs,\n       COALESCE(s.revenue_net, 0) - COALESCE(c.direct_costs, 0) AS margin,\n       CASE WHEN COALESCE(s.revenue_net, 0) > 0 THEN (COALESCE(s.revenue_net, 0) - COALESCE(c.direct_costs, 0)) / s.revenue_net END AS margin_pct,\n       COALESCE(k.est_catch_kg, 0) AS est_catch_kg,\n       c.fuel_litres,\n       CASE WHEN st.actual_return_at > st.actual_departure_at\n            THEN COALESCE(k.est_catch_kg, 0) / ({{seconds(st.actual_departure_at, st.actual_return_at)}} / 86400.0) END AS cpue_kg_per_day\n  FROM fps.fishing f\n  JOIN fps.vw_fishing_status st ON st.fis_uid = f.fis_uid AND st.status = 'COMPLETED'\n  LEFT JOIN sales s ON s.fis_uid = f.fis_uid\n  LEFT JOIN costs c ON c.fis_uid = f.fis_uid\n  LEFT JOIN catch k ON k.fis_uid = f.fis_uid",
+   "comment": "Receita, custos diretos, margem e CPUE por pesca concluída.",
+   "notes": "Economia de cada pesca: receita, custos diretos, margem, esforço, captura (base do EMD). Receita, custos diretos, margem e CPUE por pesca concluída."
+  }
+ ]
+}

@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>HortoGest.Platform</RootNamespace>
+    <Description>Plataforma transversal (PLT): autenticação 2FA, papéis, dispositivos, parâmetros, tabelas de apoio, auditoria, notificações e sincronização offline.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../HortoGest.Infrastructure/HortoGest.Infrastructure.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Dicionário de dados gerado do modelo (db/model) por db/generate.py -->
+    <EmbeddedResource Include="../../../db/out/model.json" LogicalName="HortoGest.Platform.model.json" />
+  </ItemGroup>
+</Project>

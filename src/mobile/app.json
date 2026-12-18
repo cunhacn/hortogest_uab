@@ -1,0 +1,45 @@
+{
+  "expo": {
+    "name": "HortoGest Bordo",
+    "slug": "hortogest-bordo",
+    "version": "1.0.0",
+    "orientation": "default",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "android": {
+      "package": "ao.hortomar.hortogest.bordo",
+      "permissions": [
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION"
+      ],
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#F4F7F9"
+      }
+    },
+    "ios": {
+      "bundleIdentifier": "ao.hortomar.hortogest.bordo",
+      "supportsTablet": true
+    },
+    "plugins": [
+      "expo-sqlite",
+      "expo-secure-store",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "A posição da embarcação é registada durante a pesca (FPS-RF-005)."
+        }
+      ],
+      "./plugins/with-cleartext.js"
+    ],
+    "extra": {
+      "apiUrl": "https://hortogest.hortomar.ao"
+    },
+    "icon": "./assets/icon.png",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#F4F7F9"
+    }
+  }
+}

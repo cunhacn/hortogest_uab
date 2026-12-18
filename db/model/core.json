@@ -1,0 +1,915 @@
+{
+ "tables": [
+  {
+   "schema": "core",
+   "name": "ADMIN_SUBDIVISION",
+   "prefix": "SUB",
+   "logical": "Subdivisões administrativas",
+   "desc": "Províncias/regiões de cada país, usadas em moradas de compradores, portos e empresas.",
+   "cols": [
+    {
+     "name": "CODE",
+     "typ": "VC(6)",
+     "desc": "Código ISO 3166-2 (ex.: AO-LUA, AO-BGU, AO-NAM).",
+     "pk": true,
+     "std": "ISO 3166-2",
+     "label": "Código ISO 3166-2"
+    },
+    {
+     "name": "CTR_CODE",
+     "typ": "CH(3)",
+     "desc": "País a que pertence a subdivisão.",
+     "fk": "COUNTRY.CTR_CODE",
+     "label": "País a que pertence a subdivisão"
+    },
+    {
+     "name": "NAME",
+     "typ": "VC(80)",
+     "desc": "Nome da subdivisão (ex.: Luanda, Benguela, Namibe).",
+     "label": "Nome da subdivisão"
+    },
+    {
+     "name": "CATEGORY",
+     "typ": "VC(30)",
+     "desc": "Categoria da subdivisão segundo a norma (ex.: província).",
+     "null": true,
+     "label": "Categoria da subdivisão segundo a norma"
+    }
+   ],
+   "kind": "R",
+   "origin": "Novo",
+   "public_model": "ISO 3166-2",
+   "audit": false,
+   "active_flag": true,
+   "sync": false,
+   "uc": "Administração",
+   "key": "admin_subdivision"
+  },
+  {
+   "schema": "core",
+   "name": "ATTACHMENT",
+   "prefix": "ATT",
+   "logical": "Anexos",
+   "desc": "Metadados de ficheiros (fotografias, comprovativos, certificados, PDF de faturas). O conteúdo binário fica num armazenamento de objetos (S3 compatível) em vez de BLOB na base de dados.",
+   "cols": [
+    {
+     "name": "UID",
+     "typ": "UID",
+     "desc": "Identificador do anexo (UUID v7).",
+     "default": "uuidv7()",
+     "pk": true,
+     "label": "Identificador do anexo"
+    },
+    {
+     "name": "ENTITY_NAME",
+     "typ": "VC(60)",
+     "desc": "Tabela a que o anexo pertence (ex.: VESSEL, EXPENSE).",
+     "label": "Tabela a que o anexo pertence"
+    },
+    {
+     "name": "ENTITY_KEY",
+     "typ": "VC(64)",
+     "desc": "Chave do registo a que o anexo pertence.",
+     "label": "Chave do registo a que o anexo pertence"
+    },
+    {
+     "name": "CATEGORY",
+     "typ": "VC(30)",
+     "desc": "Categoria (PHOTO, RECEIPT, CERTIFICATE, INVOICE_PDF, SAFT, OTHER).",
+     "check": "{c} IN ('PHOTO','RECEIPT','CERTIFICATE','INVOICE_PDF','SAFT','OTHER')",
+     "label": "Categoria",
+     "values": [
+      {
+       "value": "PHOTO",
+       "label": "Fotografia"
+      },
+      {
+       "value": "RECEIPT",
+       "label": "Comprovativo"
+      },
+      {
+       "value": "CERTIFICATE",
+       "label": "Certificado"
+      },
+      {
+       "value": "INVOICE_PDF",
+       "label": "Fatura (PDF)"
+      },
+      {
+       "value": "SAFT",
+       "label": "SAF-T"
+      },
+      {
+       "value": "OTHER",
+       "label": "Outro"
+      }
+     ]
+    },
+    {
+     "name": "FILE_NAME",
+     "typ": "VC(255)",
+     "desc": "Nome original do ficheiro.",
+     "label": "Nome original do ficheiro"
+    },
+    {
+     "name": "MIME_TYPE",
+     "typ": "VC(100)",
+     "desc": "Tipo MIME (IANA), ex.: image/jpeg.",
+     "std": "IANA Media Types",
+     "label": "Tipo MIME"
+    },
+    {
+     "name": "SIZE_BYTES",
+     "typ": "BIGINT",
+     "desc": "Tamanho em bytes.",
+     "check": "{c} >= 0",
+     "label": "Tamanho em bytes"
+    },
+    {
+     "name": "SHA256",
+     "typ": "CH(64)",
+     "desc": "Resumo SHA-256 em hexadecimal para integridade e deduplicação.",
+     "label": "Resumo SHA-256 em hexadecimal para integridade e deduplic…"
+    },
+    {
+     "name": "STORAGE_KEY",
+     "typ": "VC(400)",
+     "desc": "Chave/caminho no armazenamento de objetos.",
+     "label": "Chave/caminho no armazenamento de objetos"
+    },
+    {
+     "name": "UPLOAD_STATUS",
+     "typ": "VC(12)",
+     "desc": "Estado do upload (PENDING enquanto o ficheiro ainda está no dispositivo).",
+     "default": "'PENDING'",
+     "check": "{c} IN ('PENDING','STORED','FAILED')",
+     "label": "Estado do upload",
+     "values": [
+      {
+       "value": "PENDING",
+       "label": "Por enviar"
+      },
+      {
+       "value": "STORED",
+       "label": "Guardado"
+      },
+      {
+       "value": "FAILED",
+       "label": "Falhou"
+      }
+     ]
+    }
+   ],
+   "kind": "T",
+   "origin": "Novo",
+   "audit": true,
+   "active_flag": false,
+   "sync": true,
+   "indexes": [
+    [
+     "IX_ATT_ENTITY",
+     "ATT_ENTITY_NAME, ATT_ENTITY_KEY",
+     null
+    ]
+   ],
+   "uc": "Transversal",
+   "key": "attachment"
+  },
+  {
+   "schema": "core",
+   "name": "BANK",
+   "prefix": "BNK",
+   "logical": "Bancos comerciais",
+   "desc": "Bancos usados pela Hortomar, sócios, empregados e compradores (pagamentos por transferência e TPA).",
+   "cols": [
+    {
+     "name": "ID",
+     "typ": "ID",
+     "desc": "Identificador do banco.",
+     "pk": true,
+     "label": "Identificador do banco"
+    },
+    {
+     "name": "NAME",
+     "typ": "VC(100)",
+     "desc": "Nome do banco.",
+     "label": "Nome do banco"
+    },
+    {
+     "name": "BIC",
+     "typ": "VC(11)",
+     "desc": "Business Identifier Code (8 ou 11 caracteres).",
+     "null": true,
+     "check": "{{regex({c}, '^[A-Z]{4}[A-Z]{2}[A-Z0-9]{2}([A-Z0-9]{3})?$')}}",
+     "std": "ISO 9362",
+     "label": "Business Identifier Code"
+    },
+    {
+     "name": "CTR_CODE",
+     "typ": "CH(3)",
+     "desc": "País do banco.",
+     "default": "'AGO'",
+     "fk": "COUNTRY.CTR_CODE",
+     "label": "País do banco"
+    },
+    {
+     "name": "LOCAL_CODE",
+     "typ": "VC(10)",
+     "desc": "Código do banco no sistema de pagamentos nacional (componente do IBAN angolano).",
+     "null": true,
+     "label": "Código do banco no sistema de pagamentos nacional"
+    }
+   ],
+   "kind": "R",
+   "origin": "Novo",
+   "public_model": "ISO 9362 (BIC/SWIFT)",
+   "audit": false,
+   "active_flag": true,
+   "sync": false,
+   "uc": "Gerir Compradores; Gerir Devedores; Gerir Despesas",
+   "key": "bank"
+  },
+  {
+   "schema": "core",
+   "name": "BANK_ACCOUNT",
+   "prefix": "BKA",
+   "logical": "Contas bancárias",
+   "desc": "Contas bancárias de entidades ou empregados (substitui os campos de IBAN/BIC do relatório intermédio na entidade Sócios).",
+   "cols": [
+    {
+     "name": "ID",
+     "typ": "ID",
+     "desc": "Identificador da conta.",
+     "pk": true,
+     "label": "Identificador da conta"
+    },
+    {
+     "name": "CPY_ID",
+     "typ": "INT",
+     "desc": "Entidade titular (preenchido se o titular for uma entidade).",
+     "null": true,
+     "fk": "COMPANY.CPY_ID",
+     "label": "Entidade titular"
+    },
+    {
+     "name": "EMP_ID",
+     "typ": "INT",
+     "desc": "Empregado titular (preenchido se o titular for um empregado).",
+     "null": true,
+     "fk": "EMPLOYEE.EMP_ID",
+     "label": "Empregado titular"
+    },
+    {
+     "name": "BNK_ID",
+     "typ": "INT",
+     "desc": "Banco da conta.",
+     "fk": "BANK.BNK_ID",
+     "label": "Banco da conta"
+    },
+    {
+     "name": "IBAN",
+     "typ": "VC(34)",
+     "desc": "IBAN validado pelo algoritmo mod-97 (ISO 13616). Em Angola tem 25 caracteres (AO06...).",
+     "std": "ISO 13616",
+     "validator": "iban",
+     "label": "IBAN validado pelo algoritmo mod-97"
+    },
+    {
+     "name": "CUR_CODE",
+     "typ": "CH(3)",
+     "desc": "Moeda da conta.",
+     "default": "'AOA'",
+     "fk": "CURRENCY.CUR_CODE",
+     "label": "Moeda da conta"
+    },
+    {
+     "name": "IS_PRIMARY",
+     "typ": "BOOL",
+     "desc": "Conta preferencial para pagamentos/recebimentos.",
+     "default": "FALSE",
+     "label": "Conta preferencial para pagamentos/recebimentos"
+    }
+   ],
+   "kind": "R",
+   "origin": "Novo",
+   "public_model": "ISO 13616 (IBAN)",
+   "audit": true,
+   "active_flag": true,
+   "sync": false,
+   "uniques": [
+    [
+     "IBAN"
+    ]
+   ],
+   "checks": [
+    [
+     "CK_BKA_OWNER",
+     "(CASE WHEN BKA_CPY_ID IS NULL THEN 0 ELSE 1 END) + (CASE WHEN BKA_EMP_ID IS NULL THEN 0 ELSE 1 END) = 1"
+    ]
+   ],
+   "uc": "Gerir Sócios; Gerir Pessoal; Gerir Despesas",
+   "key": "bank_account"
+  },
+  {
+   "schema": "core",
+   "name": "COMPANY",
+   "prefix": "CPY",
+   "logical": "Empresas / Entidades",
+   "desc": "Entidades (empresas ou indivíduos) que podem ser proprietários, operadores, sócios, fornecedores ou compradores institucionais. Generalização das funções específicas.",
+   "cols": [
+    {
+     "name": "ID",
+     "typ": "ID",
+     "desc": "Identificador da entidade.",
+     "pk": true,
+     "label": "Identificador da entidade"
+    },
+    {
+     "name": "PARTY_TYPE",
+     "typ": "CH(1)",
+     "desc": "Tipo de entidade: O = organização, P = pessoa singular.",
+     "default": "'O'",
+     "check": "{c} IN ('O','P')",
+     "label": "Tipo de entidade",
+     "values": [
+      {
+       "value": "O",
+       "label": "Organização"
+      },
+      {
+       "value": "P",
+       "label": "Pessoa"
+      }
+     ]
+    },
+    {
+     "name": "NAME",
+     "typ": "VC(150)",
+     "desc": "Nome comercial ou nome da pessoa.",
+     "label": "Nome comercial ou nome da pessoa"
+    },
+    {
+     "name": "LEGAL_NAME",
+     "typ": "VC(200)",
+     "desc": "Denominação social completa (para documentos fiscais).",
+     "null": true,
+     "label": "Denominação social completa"
+    },
+    {
+     "name": "TAX_ID",
+     "typ": "VC(20)",
+     "desc": "Número de Identificação Fiscal (NIF) atribuído pela AGT ou administração fiscal estrangeira.",
+     "null": true,
+     "label": "Número de Identificação Fiscal"
+    },
+    {
+     "name": "CTR_CODE",
+     "typ": "CH(3)",
+     "desc": "País da sede/residência fiscal.",
+     "default": "'AGO'",
+     "fk": "COUNTRY.CTR_CODE",
+     "label": "País da sede/residência fiscal"
+    },
+    {
+     "name": "SUB_CODE",
+     "typ": "VC(6)",
+     "desc": "Província/região (ISO 3166-2).",
+     "null": true,
+     "fk": "ADMIN_SUBDIVISION.SUB_CODE",
+     "label": "Província/região"
+    },
+    {
+     "name": "ADDRESS_LINE",
+     "typ": "VC(200)",
+     "desc": "Morada (rua, número, bairro).",
+     "null": true,
+     "label": "Morada"
+    },
+    {
+     "name": "CITY",
+     "typ": "VC(80)",
+     "desc": "Localidade/município.",
+     "null": true,
+     "label": "Localidade/município"
+    },
+    {
+     "name": "POSTAL_CODE",
+     "typ": "VC(20)",
+     "desc": "Código postal (quando aplicável).",
+     "null": true,
+     "label": "Código postal"
+    },
+    {
+     "name": "PHONE",
+     "typ": "VC(16)",
+     "desc": "Telefone em formato internacional E.164 (ex.: +244923000000).",
+     "null": true,
+     "check": "{{regex({c}, '^\\+[1-9][0-9]{6,14}$')}}",
+     "std": "ITU-T E.164",
+     "label": "Telefone em formato internacional E.164"
+    },
+    {
+     "name": "EMAIL",
+     "typ": "VC(254)",
+     "desc": "Endereço de correio eletrónico.",
+     "null": true,
+     "label": "Endereço de correio eletrónico"
+    }
+   ],
+   "kind": "R",
+   "eid": "E003",
+   "origin": "Revisto",
+   "audit": true,
+   "active_flag": true,
+   "sync": false,
+   "uniques": [
+    [
+     "CTR_CODE",
+     "TAX_ID"
+    ]
+   ],
+   "uc": "Gerir Embarcações; Gerir Sócios; Gerir Fornecedores",
+   "key": "company"
+  },
+  {
+   "schema": "core",
+   "name": "COUNTRY",
+   "prefix": "CTR",
+   "logical": "Países",
+   "desc": "Tabela de países e respetivas bandeiras de registo.",
+   "cols": [
+    {
+     "name": "CODE",
+     "typ": "CH(3)",
+     "desc": "Código ISO 3166-1 alpha-3 (ex.: AGO).",
+     "pk": true,
+     "std": "ISO 3166-1 alpha-3",
+     "label": "Código ISO 3166-1 alpha-3"
+    },
+    {
+     "name": "CODE2",
+     "typ": "CH(2)",
+     "desc": "Código ISO 3166-1 alpha-2 (ex.: AO); usado no campo customerCountry da AGT.",
+     "unique": true,
+     "std": "ISO 3166-1 alpha-2",
+     "label": "Código ISO 3166-1 alpha-2"
+    },
+    {
+     "name": "NUMERIC_CODE",
+     "typ": "CH(3)",
+     "desc": "Código numérico ISO 3166-1 (ex.: 024).",
+     "null": true,
+     "label": "Código numérico ISO 3166-1"
+    },
+    {
+     "name": "NAME_PT",
+     "typ": "VC(80)",
+     "desc": "Nome do país em português.",
+     "label": "Nome do país em português"
+    },
+    {
+     "name": "NAME_EN",
+     "typ": "VC(80)",
+     "desc": "Nome do país em inglês.",
+     "null": true,
+     "label": "Nome do país em inglês"
+    },
+    {
+     "name": "MMSI_MID",
+     "typ": "VC(20)",
+     "desc": "Maritime Identification Digits (MID) atribuídos ao país (ex.: 603 para Angola), separados por vírgula.",
+     "null": true,
+     "std": "ITU-R M.585",
+     "label": "Maritime Identification Digits"
+    }
+   ],
+   "kind": "R",
+   "eid": "E007",
+   "origin": "Revisto",
+   "public_model": "ISO 3166-1 (alpha-3, alpha-2, numérico)",
+   "audit": false,
+   "active_flag": true,
+   "sync": false,
+   "uc": "Administração",
+   "key": "country"
+  },
+  {
+   "schema": "core",
+   "name": "CURRENCY",
+   "prefix": "CUR",
+   "logical": "Moedas",
+   "desc": "Moedas usadas em custos, vendas e câmbios. Por defeito as vendas são feitas em AOA.",
+   "cols": [
+    {
+     "name": "CODE",
+     "typ": "CH(3)",
+     "desc": "Código alfabético ISO 4217 (ex.: AOA, EUR, USD).",
+     "pk": true,
+     "std": "ISO 4217",
+     "label": "Código alfabético ISO 4217"
+    },
+    {
+     "name": "NUMERIC_CODE",
+     "typ": "CH(3)",
+     "desc": "Código numérico ISO 4217 (ex.: 973 para AOA).",
+     "null": true,
+     "label": "Código numérico ISO 4217"
+    },
+    {
+     "name": "NAME",
+     "typ": "VC(50)",
+     "desc": "Nome da moeda.",
+     "label": "Nome da moeda"
+    },
+    {
+     "name": "MINOR_UNIT",
+     "typ": "SMALLINT",
+     "desc": "Número de casas decimais da moeda (ISO 4217).",
+     "default": "2",
+     "label": "Número de casas decimais da moeda"
+    },
+    {
+     "name": "SYMBOL",
+     "typ": "VC(5)",
+     "desc": "Símbolo para apresentação (ex.: Kz, €).",
+     "null": true,
+     "label": "Símbolo para apresentação"
+    }
+   ],
+   "kind": "R",
+   "eid": "E041",
+   "origin": "Revisto",
+   "public_model": "ISO 4217",
+   "audit": false,
+   "active_flag": true,
+   "sync": false,
+   "uc": "Administração",
+   "key": "currency"
+  },
+  {
+   "schema": "core",
+   "name": "EXCHANGE_RATE",
+   "prefix": "EXR",
+   "logical": "Taxas de câmbio",
+   "desc": "Taxas de câmbio diárias (fonte de referência: Banco Nacional de Angola) para converter custos em moeda estrangeira para AOA.",
+   "cols": [
+    {
+     "name": "ID",
+     "typ": "ID",
+     "desc": "Identificador da taxa.",
+     "pk": true,
+     "label": "Identificador da taxa"
+    },
+    {
+     "name": "FROM_CUR_CODE",
+     "typ": "CH(3)",
+     "desc": "Moeda de origem.",
+     "fk": "CURRENCY.CUR_CODE",
+     "label": "Moeda de origem"
+    },
+    {
+     "name": "TO_CUR_CODE",
+     "typ": "CH(3)",
+     "desc": "Moeda de destino (normalmente AOA).",
+     "fk": "CURRENCY.CUR_CODE",
+     "label": "Moeda de destino"
+    },
+    {
+     "name": "RATE_DATE",
+     "typ": "DATE",
+     "desc": "Data de referência da taxa.",
+     "label": "Data de referência da taxa"
+    },
+    {
+     "name": "RATE",
+     "typ": "RATE",
+     "desc": "Unidades da moeda de destino por 1 unidade da moeda de origem.",
+     "check": "{c} > 0",
+     "label": "Unidades da moeda de destino por 1 unidade da moeda de or…"
+    },
+    {
+     "name": "SOURCE",
+     "typ": "VC(30)",
+     "desc": "Fonte da taxa (ex.: BNA).",
+     "default": "'BNA'",
+     "label": "Fonte da taxa"
+    }
+   ],
+   "kind": "R",
+   "origin": "Novo",
+   "audit": true,
+   "active_flag": false,
+   "sync": false,
+   "uniques": [
+    [
+     "FROM_CUR_CODE",
+     "TO_CUR_CODE",
+     "RATE_DATE"
+    ]
+   ],
+   "uc": "Gerir Despesas",
+   "key": "exchange_rate"
+  },
+  {
+   "schema": "core",
+   "name": "ID_DOCUMENT_TYPE",
+   "prefix": "IDT",
+   "logical": "Tipos de documento de identificação",
+   "desc": "Tipos de documento de identificação (Bilhete de Identidade, Passaporte, Cartão de Residente, Cédula Marítima). Origem: tabela TYPEDOCS do SQLite.",
+   "cols": [
+    {
+     "name": "ID",
+     "typ": "ID",
+     "desc": "Identificador do tipo de documento.",
+     "pk": true,
+     "label": "Identificador do tipo de documento"
+    },
+    {
+     "name": "CODE",
+     "typ": "VC(10)",
+     "desc": "Código curto (ex.: BI, PASS, CR, CM).",
+     "unique": true,
+     "label": "Código curto"
+    },
+    {
+     "name": "NAME",
+     "typ": "VC(60)",
+     "desc": "Designação do documento.",
+     "label": "Designação do documento"
+    }
+   ],
+   "kind": "R",
+   "origin": "SQLite",
+   "audit": false,
+   "active_flag": true,
+   "sync": false,
+   "uc": "Gerir Pessoal; Gerir Compradores",
+   "key": "id_document_type"
+  },
+  {
+   "schema": "core",
+   "name": "PORT",
+   "prefix": "POR",
+   "logical": "Portos",
+   "desc": "Portos e locais de desembarque usados pelas operações da Hortomar.",
+   "cols": [
+    {
+     "name": "ID",
+     "typ": "ID",
+     "desc": "Identificador do porto.",
+     "pk": true,
+     "label": "Identificador do porto"
+    },
+    {
+     "name": "UNLOCODE",
+     "typ": "CH(5)",
+     "desc": "Código UN/LOCODE (2 letras do país + 3 do local, ex.: AOLAD Luanda). Nulo para desembarcadouros sem código.",
+     "null": true,
+     "unique": true,
+     "std": "UN/LOCODE",
+     "label": "Código UN/LOCODE"
+    },
+    {
+     "name": "NAME",
+     "typ": "VC(100)",
+     "desc": "Nome do porto/local.",
+     "label": "Nome do porto/local"
+    },
+    {
+     "name": "PTY_ID",
+     "typ": "INT",
+     "desc": "Tipo de porto.",
+     "fk": "PORT_TYPE.PTY_ID",
+     "label": "Tipo de porto"
+    },
+    {
+     "name": "CTR_CODE",
+     "typ": "CH(3)",
+     "desc": "País do porto.",
+     "default": "'AGO'",
+     "fk": "COUNTRY.CTR_CODE",
+     "label": "País do porto"
+    },
+    {
+     "name": "SUB_CODE",
+     "typ": "VC(6)",
+     "desc": "Província.",
+     "null": true,
+     "fk": "ADMIN_SUBDIVISION.SUB_CODE",
+     "label": "Província"
+    },
+    {
+     "name": "LATITUDE",
+     "typ": "LAT",
+     "desc": "Latitude WGS84 em graus decimais (ISO 6709).",
+     "null": true,
+     "check": "{c} BETWEEN -90 AND 90",
+     "std": "ISO 6709 / WGS84",
+     "label": "Latitude WGS84 em graus decimais"
+    },
+    {
+     "name": "LONGITUDE",
+     "typ": "LON",
+     "desc": "Longitude WGS84 em graus decimais.",
+     "null": true,
+     "check": "{c} BETWEEN -180 AND 180",
+     "label": "Longitude WGS84 em graus decimais"
+    },
+    {
+     "name": "TIDE_STATION_REF",
+     "typ": "VC(50)",
+     "desc": "Referência da estação/local usado para tábua de marés.",
+     "null": true,
+     "label": "Referência da estação/local usado para tábua de marés"
+    }
+   ],
+   "kind": "R",
+   "eid": "E039",
+   "origin": "Revisto",
+   "public_model": "UN/LOCODE (UNECE)",
+   "audit": true,
+   "active_flag": true,
+   "sync": false,
+   "uc": "Gerir Pescas",
+   "key": "port"
+  },
+  {
+   "schema": "core",
+   "name": "PORT_TYPE",
+   "prefix": "PTY",
+   "logical": "Tipos de porto",
+   "desc": "Tipos de porto (porto comercial, porto de pesca, cais/desembarcadouro, marina). Prefixo corrigido de PRT para PTY.",
+   "cols": [
+    {
+     "name": "ID",
+     "typ": "ID",
+     "desc": "Identificador do tipo de porto.",
+     "pk": true,
+     "label": "Identificador do tipo de porto"
+    },
+    {
+     "name": "NAME",
+     "typ": "VC(50)",
+     "desc": "Designação do tipo de porto.",
+     "label": "Designação do tipo de porto"
+    },
+    {
+     "name": "UNLOCODE_FUNCTION",
+     "typ": "VC(8)",
+     "desc": "Classificador de função UN/LOCODE correspondente (ex.: '1' porto).",
+     "null": true,
+     "std": "UN/LOCODE",
+     "label": "Classificador de função UN/LOCODE correspondente"
+    }
+   ],
+   "kind": "R",
+   "eid": "E040",
+   "origin": "Revisto",
+   "audit": false,
+   "active_flag": true,
+   "sync": false,
+   "uc": "Gerir Pescas",
+   "key": "port_type"
+  },
+  {
+   "schema": "core",
+   "name": "SYSTEM_PARAMETER",
+   "prefix": "PAR",
+   "logical": "Parâmetros do sistema",
+   "desc": "Parâmetros configuráveis que substituem os 'X horas/dias/meses' das regras de negócio do relatório.",
+   "cols": [
+    {
+     "name": "CODE",
+     "typ": "VC(60)",
+     "desc": "Código do parâmetro (ex.: FPS_CREW_MIN_REST_HOURS).",
+     "pk": true,
+     "label": "Código do parâmetro"
+    },
+    {
+     "name": "MODULE",
+     "typ": "VC(4)",
+     "desc": "Subsistema (FPS, FSS, EMS, EMD, PLT).",
+     "check": "{c} IN ('FPS','FSS','EMS','EMD','PLT')",
+     "label": "Subsistema",
+     "values": [
+      {
+       "value": "FPS",
+       "label": "FPS — Pescas"
+      },
+      {
+       "value": "FSS",
+       "label": "FSS — Vendas"
+      },
+      {
+       "value": "EMS",
+       "label": "EMS — Despesas"
+      },
+      {
+       "value": "EMD",
+       "label": "EMD — Direção"
+      },
+      {
+       "value": "PLT",
+       "label": "PLT — Plataforma"
+      }
+     ]
+    },
+    {
+     "name": "VALUE",
+     "typ": "VC(200)",
+     "desc": "Valor do parâmetro (texto, convertido segundo DATA_TYPE).",
+     "label": "Valor do parâmetro"
+    },
+    {
+     "name": "DATA_TYPE",
+     "typ": "VC(10)",
+     "desc": "Tipo de dados do valor.",
+     "check": "{c} IN ('INT','DECIMAL','BOOL','TEXT','DURATION')",
+     "label": "Tipo de dados do valor",
+     "values": [
+      {
+       "value": "INT",
+       "label": "Inteiro"
+      },
+      {
+       "value": "DECIMAL",
+       "label": "Decimal"
+      },
+      {
+       "value": "BOOL",
+       "label": "Sim/não"
+      },
+      {
+       "value": "TEXT",
+       "label": "Texto"
+      },
+      {
+       "value": "DURATION",
+       "label": "Duração"
+      }
+     ]
+    },
+    {
+     "name": "UOM_CODE",
+     "typ": "VC(3)",
+     "desc": "Unidade de medida do valor, quando aplicável.",
+     "null": true,
+     "fk": "UNIT_OF_MEASURE.UOM_CODE",
+     "label": "Unidade de medida do valor, quando aplicável"
+    },
+    {
+     "name": "DESCRIPTION",
+     "typ": "VC(300)",
+     "desc": "Descrição do parâmetro e da regra que o usa.",
+     "label": "Descrição do parâmetro e da regra que o usa"
+    }
+   ],
+   "kind": "R",
+   "origin": "Novo",
+   "audit": true,
+   "active_flag": false,
+   "sync": false,
+   "uc": "Administração",
+   "key": "system_parameter"
+  },
+  {
+   "schema": "core",
+   "name": "UNIT_OF_MEASURE",
+   "prefix": "UOM",
+   "logical": "Unidades de medida",
+   "desc": "Unidades de medida usadas em vendas, despesas, combustível e distâncias.",
+   "cols": [
+    {
+     "name": "CODE",
+     "typ": "VC(3)",
+     "desc": "Código UN/ECE Rec. 20 (ex.: KGM quilograma, LTR litro, NMI milha náutica, HUR hora, BX caixa, H87 unidade).",
+     "pk": true,
+     "std": "UN/ECE Rec. 20",
+     "label": "Código UN/ECE Rec"
+    },
+    {
+     "name": "NAME",
+     "typ": "VC(50)",
+     "desc": "Nome da unidade em português.",
+     "label": "Nome da unidade em português"
+    },
+    {
+     "name": "SYMBOL",
+     "typ": "VC(10)",
+     "desc": "Símbolo de apresentação (ex.: kg, L, NM).",
+     "null": true,
+     "label": "Símbolo de apresentação"
+    }
+   ],
+   "kind": "R",
+   "origin": "Novo",
+   "public_model": "UN/ECE Recommendation 20 (Codes for Units of Measure)",
+   "audit": false,
+   "active_flag": true,
+   "sync": false,
+   "uc": "Administração",
+   "key": "unit_of_measure"
+  }
+ ],
+ "views": []
+}

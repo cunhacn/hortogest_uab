@@ -1,0 +1,1249 @@
+{
+ "tables": [
+  {
+   "schema": "plt",
+   "name": "APP_ROLE",
+   "prefix": "ROL",
+   "logical": "Papéis",
+   "desc": "Papéis de acesso (RBAC) transversais aos subsistemas.",
+   "cols": [
+    {
+     "name": "CODE",
+     "typ": "VC(20)",
+     "desc": "Código do papel (ADMIN, MANAGEMENT, FLEET_MANAGER, MASTER, SALES_OPERATOR, FINANCE, ACCOUNTANT, PARTNER).",
+     "pk": true,
+     "label": "Código do papel"
+    },
+    {
+     "name": "NAME",
+     "typ": "VC(60)",
+     "desc": "Designação.",
+     "label": "Designação"
+    },
+    {
+     "name": "DESCRIPTION",
+     "typ": "VC(300)",
+     "desc": "Âmbito do papel.",
+     "label": "Âmbito do papel"
+    }
+   ],
+   "kind": "R",
+   "origin": "Novo",
+   "public_model": "NIST RBAC (INCITS 359)",
+   "audit": false,
+   "active_flag": false,
+   "sync": false,
+   "uc": "Gerir Utilizadores",
+   "key": "app_role"
+  },
+  {
+   "schema": "plt",
+   "name": "APP_USER",
+   "prefix": "USR",
+   "logical": "Utilizadores",
+   "desc": "Perfil aplicacional do utilizador; credenciais, 2FA (TOTP) e passkeys são geridos pelas tabelas do ASP.NET Core Identity, ligadas 1:1 por USR_ID.",
+   "cols": [
+    {
+     "name": "ID",
+     "typ": "UUID",
+     "desc": "Identificador (igual ao Id do utilizador Identity).",
+     "pk": true,
+     "label": "Identificador"
+    },
+    {
+     "name": "USERNAME",
+     "typ": "VC(60)",
+     "desc": "Nome de utilizador.",
+     "unique": true,
+     "label": "Nome de utilizador"
+    },
+    {
+     "name": "DISPLAY_NAME",
+     "typ": "VC(100)",
+     "desc": "Nome a apresentar.",
+     "label": "Nome a apresentar"
+    },
+    {
+     "name": "EMAIL",
+     "typ": "VC(254)",
+     "desc": "Correio eletrónico.",
+     "unique": true,
+     "label": "Correio eletrónico"
+    },
+    {
+     "name": "PHONE",
+     "typ": "VC(16)",
+     "desc": "Telefone E.164 (alertas SMS).",
+     "null": true,
+     "label": "Telefone E.164"
+    },
+    {
+     "name": "EMP_ID",
+     "typ": "INT",
+     "desc": "Empregado correspondente (se aplicável).",
+     "null": true,
+     "fk": "EMPLOYEE.EMP_ID",
+     "label": "Empregado correspondente"
+    },
+    {
+     "name": "LOCALE",
+     "typ": "VC(10)",
+     "desc": "Idioma/região (BCP 47).",
+     "default": "'pt-AO'",
+     "std": "BCP 47",
+     "label": "Idioma/região"
+    },
+    {
+     "name": "TIME_ZONE",
+     "typ": "VC(40)",
+     "desc": "Fuso horário IANA.",
+     "default": "'Africa/Luanda'",
+     "label": "Fuso horário IANA"
+    }
+   ],
+   "kind": "R",
+   "origin": "Novo",
+   "public_model": "ASP.NET Core Identity; TOTP RFC 6238; WebAuthn/FIDO2 (passkeys)",
+   "audit": true,
+   "active_flag": true,
+   "sync": false,
+   "uc": "Gerir Utilizadores",
+   "key": "app_user"
+  },
+  {
+   "schema": "plt",
+   "name": "AUDIT_LOG",
+   "prefix": "AUD",
+   "logical": "Registo de auditoria",
+   "desc": "Histórico imutável (append-only) das ações dos utilizadores — exigido também pela certificação AGT.",
+   "cols": [
+    {
+     "name": "ID",
+     "typ": "BIGID",
+     "desc": "Identificador.",
+     "pk": true,
+     "label": "Identificador"
+    },
+    {
+     "name": "OCCURRED_AT",
+     "typ": "TS",
+     "desc": "Data/hora.",
+     "default": "now()",
+     "label": "Data/hora"
+    },
+    {
+     "name": "USR_ID",
+     "typ": "UUID",
+     "desc": "Utilizador.",
+     "null": true,
+     "label": "Utilizador"
+    },
+    {
+     "name": "DEV_ID",
+     "typ": "UUID",
+     "desc": "Dispositivo.",
+     "null": true,
+     "label": "Dispositivo"
+    },
+    {
+     "name": "ACTION",
+     "typ": "VC(40)",
+     "desc": "Ação (LOGIN, CREATE, UPDATE, DELETE, ISSUE_INVOICE, CANCEL_INVOICE, APPROVE, EXPORT...).",
+     "label": "Ação"
+    },
+    {
+     "name": "ENTITY_NAME",
+     "typ": "VC(60)",
+     "desc": "Entidade.",
+     "null": true,
+     "label": "Entidade"
+    },
+    {
+     "name": "ENTITY_KEY",
+     "typ": "VC(64)",
+     "desc": "Chave do registo.",
+     "null": true,
+     "label": "Chave do registo"
+    },
+    {
+     "name": "OLD_VALUES",
+     "typ": "JSON",
+     "desc": "Valores anteriores.",
+     "null": true,
+     "label": "Valores anteriores"
+    },
+    {
+     "name": "NEW_VALUES",
+     "typ": "JSON",
+     "desc": "Valores novos.",
+     "null": true,
+     "label": "Valores novos"
+    },
+    {
+     "name": "IP_ADDRESS",
+     "typ": "VC(45)",
+     "desc": "Endereço IP.",
+     "null": true,
+     "label": "Endereço IP"
+    },
+    {
+     "name": "CORRELATION_ID",
+     "typ": "VC(64)",
+     "desc": "Identificador de correlação (W3C Trace Context).",
+     "null": true,
+     "std": "W3C Trace Context",
+     "label": "Identificador de correlação"
+    }
+   ],
+   "kind": "S",
+   "origin": "Novo",
+   "audit": false,
+   "active_flag": false,
+   "sync": false,
+   "indexes": [
+    [
+     "IX_AUD_ENTITY",
+     "AUD_ENTITY_NAME, AUD_ENTITY_KEY",
+     null
+    ]
+   ],
+   "uc": "Auditoria",
+   "key": "audit_log"
+  },
+  {
+   "schema": "plt",
+   "name": "CHANGE_LOG",
+   "prefix": "CHG",
+   "logical": "Registo de alterações (sincronização)",
+   "desc": "Feed de alterações monotónico usado pelos dispositivos para obter apenas o que mudou (pull incremental). Preenchido pela aplicação (regra ChangeFeedRule, v4.0).",
+   "cols": [
+    {
+     "name": "ID",
+     "typ": "BIGID",
+     "desc": "Versão global (monotónica).",
+     "pk": true,
+     "label": "Versão global"
+    },
+    {
+     "name": "TABLE_NAME",
+     "typ": "VC(60)",
+     "desc": "Tabela alterada.",
+     "label": "Tabela alterada"
+    },
+    {
+     "name": "ROW_KEY",
+     "typ": "VC(64)",
+     "desc": "Chave do registo.",
+     "label": "Chave do registo"
+    },
+    {
+     "name": "OPERATION",
+     "typ": "CH(1)",
+     "desc": "I insert, U update, D delete lógico.",
+     "check": "{c} IN ('I','U','D')",
+     "label": "I insert, U update, D delete lógico",
+     "values": [
+      {
+       "value": "I",
+       "label": "Inserção"
+      },
+      {
+       "value": "U",
+       "label": "Alteração"
+      },
+      {
+       "value": "D",
+       "label": "Eliminação"
+      }
+     ]
+    },
+    {
+     "name": "SCOPE_VSL_ID",
+     "typ": "INT",
+     "desc": "Embarcação de âmbito (para filtrar o que cada tablet recebe).",
+     "null": true,
+     "label": "Embarcação de âmbito"
+    },
+    {
+     "name": "CHANGED_AT",
+     "typ": "TS",
+     "desc": "Data/hora.",
+     "default": "now()",
+     "label": "Data/hora"
+    }
+   ],
+   "kind": "S",
+   "origin": "Novo",
+   "audit": false,
+   "active_flag": false,
+   "sync": false,
+   "indexes": [
+    [
+     "IX_CHG_TABLE",
+     "CHG_TABLE_NAME, CHG_ID",
+     null
+    ]
+   ],
+   "uc": "Sincronizar",
+   "key": "change_log"
+  },
+  {
+   "schema": "plt",
+   "name": "DEVICE",
+   "prefix": "DEV",
+   "logical": "Dispositivos",
+   "desc": "Dispositivos móveis registados (tablets de bordo, POS Sunmi, telemóveis) — requisito do Administrador. O registo é feito pelo próprio dispositivo (UC-PLT-03a); a aprovação está em DEVICE_APPROVAL e o estado é derivado (vw_device_status).",
+   "cols": [
+    {
+     "name": "ID",
+     "typ": "UUID",
+     "desc": "Identificador do dispositivo (gerado no registo).",
+     "pk": true,
+     "label": "Identificador do dispositivo"
+    },
+    {
+     "name": "NAME",
+     "typ": "VC(60)",
+     "desc": "Nome (ex.: POS-DOCA-01, TAB-HORTOMAR-I).",
+     "unique": true,
+     "label": "Nome"
+    },
+    {
+     "name": "DEVICE_TYPE",
+     "typ": "VC(8)",
+     "desc": "Tipo.",
+     "check": "{c} IN ('POS','TABLET','PHONE','DESKTOP')",
+     "label": "Tipo",
+     "values": [
+      {
+       "value": "POS",
+       "label": "POS"
+      },
+      {
+       "value": "TABLET",
+       "label": "Tablet"
+      },
+      {
+       "value": "PHONE",
+       "label": "Telemóvel"
+      },
+      {
+       "value": "DESKTOP",
+       "label": "Computador"
+      }
+     ]
+    },
+    {
+     "name": "MODEL",
+     "typ": "VC(60)",
+     "desc": "Modelo (ex.: Sunmi V2 PRO).",
+     "null": true,
+     "label": "Modelo"
+    },
+    {
+     "name": "SERIAL_NO",
+     "typ": "VC(60)",
+     "desc": "Número de série.",
+     "null": true,
+     "unique": true,
+     "label": "Número de série"
+    },
+    {
+     "name": "ASSIGNED_VSL_ID",
+     "typ": "INT",
+     "desc": "Embarcação a que o tablet está afeto.",
+     "null": true,
+     "fk": "VESSEL.VSL_ID",
+     "label": "Embarcação a que o tablet está afeto"
+    },
+    {
+     "name": "PUBLIC_KEY_PEM",
+     "typ": "TEXT",
+     "desc": "Chave pública do dispositivo (autenticação do dispositivo e assinatura dos lotes de sincronização).",
+     "null": true,
+     "label": "Chave pública do dispositivo"
+    },
+    {
+     "name": "PUSH_TOKEN",
+     "typ": "VC(300)",
+     "desc": "Token de notificações push.",
+     "null": true,
+     "label": "Token de notificações push"
+    }
+   ],
+   "kind": "R",
+   "origin": "Novo",
+   "audit": true,
+   "active_flag": true,
+   "sync": false,
+   "uc": "Gerir Dispositivos",
+   "key": "device"
+  },
+  {
+   "schema": "plt",
+   "name": "EXTERNAL_API_CONFIG",
+   "prefix": "EXA",
+   "logical": "Configuração de APIs externas",
+   "desc": "Fontes externas (Open-Meteo, Windy, tábua de marés, AIS, AGT) configuradas pelo Administrador; segredos ficam no cofre.",
+   "cols": [
+    {
+     "name": "CODE",
+     "typ": "VC(30)",
+     "desc": "Código (OPEN_METEO_MARINE, WINDY_POINT, TIDES, AIS, AGT_FE).",
+     "pk": true,
+     "label": "Código"
+    },
+    {
+     "name": "BASE_URL",
+     "typ": "VC(300)",
+     "desc": "URL base.",
+     "label": "URL base"
+    },
+    {
+     "name": "SECRET_REF",
+     "typ": "VC(200)",
+     "desc": "Referência da chave de API no cofre de segredos.",
+     "null": true,
+     "label": "Referência da chave de API no cofre de segredos"
+    },
+    {
+     "name": "POLL_INTERVAL_MIN",
+     "typ": "INT",
+     "desc": "Intervalo de atualização (minutos).",
+     "default": "180",
+     "label": "Intervalo de atualização"
+    },
+    {
+     "name": "DAILY_QUOTA",
+     "typ": "INT",
+     "desc": "Quota diária de pedidos.",
+     "null": true,
+     "label": "Quota diária de pedidos"
+    },
+    {
+     "name": "LAST_SUCCESS_AT",
+     "typ": "TS",
+     "desc": "Última chamada bem-sucedida.",
+     "null": true,
+     "label": "Última chamada bem-sucedida"
+    },
+    {
+     "name": "LAST_ERROR",
+     "typ": "VC(1000)",
+     "desc": "Último erro.",
+     "null": true,
+     "label": "Último erro"
+    }
+   ],
+   "kind": "R",
+   "origin": "Novo",
+   "audit": true,
+   "active_flag": true,
+   "sync": false,
+   "uc": "Configurar Integrações",
+   "key": "external_api_config"
+  },
+  {
+   "schema": "plt",
+   "name": "KEY_SEQUENCE",
+   "prefix": "KSQ",
+   "logical": "Tabela de chaves",
+   "desc": "Tabela de chaves (padrão Key Table/HiLo, Fowler — PoEAA): próximo valor das chaves inteiras de cada tabela, sem AUTO_INCREMENT (ADR-004, ADR-041).",
+   "cols": [
+    {
+     "name": "NAME",
+     "typ": "VC(128)",
+     "desc": "Nome lógico da tabela (esquema.tabela) cuja chave inteira é gerada.",
+     "pk": true,
+     "label": "Sequência"
+    },
+    {
+     "name": "NEXT_VALUE",
+     "typ": "BIGINT",
+     "desc": "Próximo valor ainda não reservado.",
+     "label": "Próximo valor livre"
+    }
+   ],
+   "kind": "S",
+   "origin": "Novo",
+   "audit": false,
+   "active_flag": false,
+   "sync": false,
+   "uc": "Todos",
+   "key": "key_sequence"
+  },
+  {
+   "schema": "plt",
+   "name": "NOTIFICATION",
+   "prefix": "NTF",
+   "logical": "Notificações",
+   "desc": "Alertas e notificações enviados aos utilizadores (meteorologia, licenças, manutenções, dívidas, metas).",
+   "cols": [
+    {
+     "name": "UID",
+     "typ": "UID",
+     "desc": "Identificador.",
+     "default": "uuidv7()",
+     "pk": true,
+     "label": "Identificador"
+    },
+    {
+     "name": "USR_ID",
+     "typ": "UUID",
+     "desc": "Destinatário.",
+     "fk": "APP_USER.USR_ID",
+     "label": "Destinatário"
+    },
+    {
+     "name": "CHANNEL",
+     "typ": "VC(6)",
+     "desc": "Canal.",
+     "check": "{c} IN ('PUSH','EMAIL','SMS','IN_APP')",
+     "label": "Canal",
+     "values": [
+      {
+       "value": "PUSH",
+       "label": "Push"
+      },
+      {
+       "value": "EMAIL",
+       "label": "E-mail"
+      },
+      {
+       "value": "SMS",
+       "label": "SMS"
+      },
+      {
+       "value": "IN_APP",
+       "label": "Na aplicação"
+      }
+     ]
+    },
+    {
+     "name": "NOTIFICATION_TYPE",
+     "typ": "VC(25)",
+     "desc": "Tipo.",
+     "check": "{c} IN ('WEATHER_ALERT','LICENSE_EXPIRY','MAINTENANCE_DUE','FISHING_PENDING','FISHING_AUTO_CANCELLED','CREDIT_OVERDUE','EXPENSE_APPROVAL','KPI_BREACH','SYNC_CONFLICT','AGT_REJECTION','SYSTEM','EXPENSE_REJECTED','EXPENSE_TO_PAY','EXPENSE_SUGGESTED','EXPENSE_RECURRING','EXPENSE_DUE','PAYROLL','PROFIT_DISTRIBUTION')",
+     "label": "Tipo",
+     "values": [
+      {
+       "value": "WEATHER_ALERT",
+       "label": "Alerta meteorológico"
+      },
+      {
+       "value": "LICENSE_EXPIRY",
+       "label": "Validade de licença"
+      },
+      {
+       "value": "MAINTENANCE_DUE",
+       "label": "Manutenção prevista"
+      },
+      {
+       "value": "FISHING_PENDING",
+       "label": "Pesca pendente"
+      },
+      {
+       "value": "FISHING_AUTO_CANCELLED",
+       "label": "Pesca cancelada automaticamente"
+      },
+      {
+       "value": "CREDIT_OVERDUE",
+       "label": "Crédito vencido"
+      },
+      {
+       "value": "EXPENSE_APPROVAL",
+       "label": "Despesa por aprovar"
+      },
+      {
+       "value": "KPI_BREACH",
+       "label": "Indicador fora da meta"
+      },
+      {
+       "value": "SYNC_CONFLICT",
+       "label": "Conflito de sincronização"
+      },
+      {
+       "value": "AGT_REJECTION",
+       "label": "Rejeição AGT"
+      },
+      {
+       "value": "SYSTEM",
+       "label": "Sistema"
+      },
+      {
+       "value": "EXPENSE_REJECTED",
+       "label": "Despesa rejeitada"
+      },
+      {
+       "value": "EXPENSE_TO_PAY",
+       "label": "Despesa por pagar"
+      },
+      {
+       "value": "EXPENSE_SUGGESTED",
+       "label": "Despesa sugerida"
+      },
+      {
+       "value": "EXPENSE_RECURRING",
+       "label": "Despesa recorrente"
+      },
+      {
+       "value": "EXPENSE_DUE",
+       "label": "Despesa a vencer"
+      },
+      {
+       "value": "PAYROLL",
+       "label": "Remunerações"
+      },
+      {
+       "value": "PROFIT_DISTRIBUTION",
+       "label": "Distribuição de resultados"
+      }
+     ]
+    },
+    {
+     "name": "SEVERITY",
+     "typ": "VC(8)",
+     "desc": "Gravidade.",
+     "default": "'INFO'",
+     "check": "{c} IN ('INFO','WARNING','CRITICAL')",
+     "label": "Gravidade",
+     "values": [
+      {
+       "value": "INFO",
+       "label": "Informação",
+       "tone": "b"
+      },
+      {
+       "value": "WARNING",
+       "label": "Aviso",
+       "tone": "a"
+      },
+      {
+       "value": "CRITICAL",
+       "label": "Crítico",
+       "tone": "r"
+      }
+     ]
+    },
+    {
+     "name": "TITLE",
+     "typ": "VC(120)",
+     "desc": "Título.",
+     "label": "Título"
+    },
+    {
+     "name": "BODY",
+     "typ": "VC(1000)",
+     "desc": "Mensagem.",
+     "label": "Mensagem"
+    },
+    {
+     "name": "ENTITY_NAME",
+     "typ": "VC(60)",
+     "desc": "Entidade relacionada.",
+     "null": true,
+     "label": "Entidade relacionada"
+    },
+    {
+     "name": "ENTITY_KEY",
+     "typ": "VC(64)",
+     "desc": "Chave relacionada.",
+     "null": true,
+     "label": "Chave relacionada"
+    },
+    {
+     "name": "SENT_AT",
+     "typ": "TS",
+     "desc": "Envio.",
+     "null": true,
+     "label": "Envio"
+    },
+    {
+     "name": "READ_AT",
+     "typ": "TS",
+     "desc": "Leitura.",
+     "null": true,
+     "label": "Leitura"
+    },
+    {
+     "name": "STATUS",
+     "typ": "VC(8)",
+     "desc": "Estado.",
+     "default": "'QUEUED'",
+     "check": "{c} IN ('QUEUED','SENT','FAILED','READ')",
+     "label": "Estado",
+     "values": [
+      {
+       "value": "QUEUED",
+       "label": "Em fila"
+      },
+      {
+       "value": "SENT",
+       "label": "Enviado"
+      },
+      {
+       "value": "FAILED",
+       "label": "Falhou"
+      },
+      {
+       "value": "READ",
+       "label": "Lido"
+      }
+     ]
+    }
+   ],
+   "kind": "T",
+   "origin": "Novo",
+   "audit": true,
+   "active_flag": false,
+   "sync": false,
+   "uc": "Notificar",
+   "key": "notification"
+  },
+  {
+   "schema": "plt",
+   "name": "OUTBOX_MESSAGE",
+   "prefix": "OBX",
+   "logical": "Mensagens de saída (outbox)",
+   "desc": "Eventos de integração gravados na mesma transação do negócio e publicados de forma assíncrona entre subsistemas (padrão Transactional Outbox).",
+   "cols": [
+    {
+     "name": "ID",
+     "typ": "UUID",
+     "desc": "Identificador do evento.",
+     "default": "uuidv7()",
+     "pk": true,
+     "label": "Identificador do evento"
+    },
+    {
+     "name": "SOURCE_MODULE",
+     "typ": "VC(4)",
+     "desc": "Módulo emissor.",
+     "check": "{c} IN ('FPS','FSS','EMS','EMD','PLT')",
+     "label": "Módulo emissor",
+     "values": [
+      {
+       "value": "FPS",
+       "label": "FPS — Pescas"
+      },
+      {
+       "value": "FSS",
+       "label": "FSS — Vendas"
+      },
+      {
+       "value": "EMS",
+       "label": "EMS — Despesas"
+      },
+      {
+       "value": "EMD",
+       "label": "EMD — Direção"
+      },
+      {
+       "value": "PLT",
+       "label": "PLT — Plataforma"
+      }
+     ]
+    },
+    {
+     "name": "EVENT_TYPE",
+     "typ": "VC(80)",
+     "desc": "Tipo de evento (ex.: fps.fishing.completed.v1).",
+     "label": "Tipo de evento"
+    },
+    {
+     "name": "PAYLOAD",
+     "typ": "JSON",
+     "desc": "Conteúdo (formato CloudEvents 1.0).",
+     "std": "CloudEvents 1.0",
+     "label": "Conteúdo"
+    },
+    {
+     "name": "OCCURRED_AT",
+     "typ": "TS",
+     "desc": "Data/hora.",
+     "default": "now()",
+     "label": "Data/hora"
+    },
+    {
+     "name": "PROCESSED_AT",
+     "typ": "TS",
+     "desc": "Publicação concluída.",
+     "null": true,
+     "label": "Publicação concluída"
+    },
+    {
+     "name": "ATTEMPTS",
+     "typ": "SMALLINT",
+     "desc": "Tentativas.",
+     "default": "0",
+     "label": "Tentativas"
+    },
+    {
+     "name": "LAST_ERROR",
+     "typ": "VC(1000)",
+     "desc": "Último erro.",
+     "null": true,
+     "label": "Último erro"
+    }
+   ],
+   "kind": "S",
+   "origin": "Novo",
+   "audit": false,
+   "active_flag": false,
+   "sync": false,
+   "indexes": [
+    [
+     "IX_OBX_PENDING",
+     "OBX_OCCURRED_AT",
+     "OBX_PROCESSED_AT IS NULL"
+    ]
+   ],
+   "uc": "Integração",
+   "key": "outbox_message"
+  },
+  {
+   "schema": "plt",
+   "name": "SYNC_CHECKPOINT",
+   "prefix": "SYC",
+   "logical": "Pontos de sincronização",
+   "desc": "Última versão do CHANGE_LOG recebida por cada dispositivo e âmbito.",
+   "cols": [
+    {
+     "name": "ID",
+     "typ": "BIGID",
+     "desc": "Identificador.",
+     "pk": true,
+     "label": "Identificador"
+    },
+    {
+     "name": "DEV_ID",
+     "typ": "UUID",
+     "desc": "Dispositivo.",
+     "fk": "DEVICE.DEV_ID",
+     "label": "Dispositivo"
+    },
+    {
+     "name": "SCOPE",
+     "typ": "VC(30)",
+     "desc": "Âmbito da sincronização (ex.: FPS_VESSEL_1, FSS_POS).",
+     "label": "Âmbito da sincronização"
+    },
+    {
+     "name": "LAST_PULLED_CHG_ID",
+     "typ": "BIGINT",
+     "desc": "Última versão recebida.",
+     "default": "0",
+     "label": "Última versão recebida"
+    },
+    {
+     "name": "LAST_PUSH_AT",
+     "typ": "TS",
+     "desc": "Último envio.",
+     "null": true,
+     "label": "Último envio"
+    },
+    {
+     "name": "APP_VERSION",
+     "typ": "VC(20)",
+     "desc": "Versão da app no último contacto.",
+     "label": "Versão da app no último contacto",
+     "null": true
+    },
+    {
+     "name": "LAST_SYNC_AT",
+     "typ": "TS",
+     "desc": "Última sincronização (envio ou receção).",
+     "label": "Última sincronização (envio ou receção)",
+     "null": true
+    }
+   ],
+   "kind": "S",
+   "origin": "Novo",
+   "audit": false,
+   "active_flag": false,
+   "sync": false,
+   "uniques": [
+    [
+     "DEV_ID",
+     "SCOPE"
+    ]
+   ],
+   "uc": "Sincronizar",
+   "key": "sync_checkpoint"
+  },
+  {
+   "schema": "plt",
+   "name": "SYNC_INBOX",
+   "prefix": "SYI",
+   "logical": "Caixa de entrada da sincronização",
+   "desc": "Mutações enviadas pelos dispositivos, com identificador gerado no cliente para processamento idempotente e registo de conflitos.",
+   "cols": [
+    {
+     "name": "MUTATION_UID",
+     "typ": "UUID",
+     "desc": "Identificador da mutação (gerado no dispositivo).",
+     "pk": true,
+     "label": "Identificador da mutação"
+    },
+    {
+     "name": "DEV_ID",
+     "typ": "UUID",
+     "desc": "Dispositivo de origem.",
+     "fk": "DEVICE.DEV_ID",
+     "label": "Dispositivo de origem"
+    },
+    {
+     "name": "TABLE_NAME",
+     "typ": "VC(60)",
+     "desc": "Tabela alvo.",
+     "label": "Tabela alvo"
+    },
+    {
+     "name": "ROW_KEY",
+     "typ": "VC(64)",
+     "desc": "Chave do registo.",
+     "label": "Chave do registo"
+    },
+    {
+     "name": "OPERATION",
+     "typ": "CH(1)",
+     "desc": "I, U ou D.",
+     "check": "{c} IN ('I','U','D')",
+     "label": "I, U ou D",
+     "values": [
+      {
+       "value": "I",
+       "label": "Inserção"
+      },
+      {
+       "value": "U",
+       "label": "Alteração"
+      },
+      {
+       "value": "D",
+       "label": "Eliminação"
+      }
+     ]
+    },
+    {
+     "name": "BASE_ROW_VERSION",
+     "typ": "INT",
+     "desc": "Versão da linha que o dispositivo conhecia (deteção de conflitos).",
+     "null": true,
+     "label": "Versão da linha que o dispositivo conhecia"
+    },
+    {
+     "name": "PAYLOAD",
+     "typ": "JSON",
+     "desc": "Dados enviados.",
+     "label": "Dados enviados"
+    },
+    {
+     "name": "CLIENT_CREATED_AT",
+     "typ": "TS",
+     "desc": "Instante no dispositivo.",
+     "label": "Instante no dispositivo"
+    },
+    {
+     "name": "RECEIVED_AT",
+     "typ": "TS",
+     "desc": "Receção no servidor.",
+     "default": "now()",
+     "label": "Receção no servidor"
+    },
+    {
+     "name": "STATUS",
+     "typ": "VC(10)",
+     "desc": "Resultado.",
+     "default": "'RECEIVED'",
+     "check": "{c} IN ('RECEIVED','APPLIED','CONFLICT','REJECTED')",
+     "label": "Resultado",
+     "values": [
+      {
+       "value": "RECEIVED",
+       "label": "Recebida"
+      },
+      {
+       "value": "APPLIED",
+       "label": "Aplicada"
+      },
+      {
+       "value": "CONFLICT",
+       "label": "Conflito"
+      },
+      {
+       "value": "REJECTED",
+       "label": "Recusada"
+      }
+     ]
+    },
+    {
+     "name": "RESULT",
+     "typ": "JSON",
+     "desc": "Detalhe (regra violada, versão do servidor em conflito).",
+     "null": true,
+     "label": "Detalhe"
+    }
+   ],
+   "kind": "S",
+   "origin": "Novo",
+   "audit": false,
+   "active_flag": false,
+   "sync": false,
+   "uc": "Sincronizar",
+   "key": "sync_inbox"
+  },
+  {
+   "schema": "plt",
+   "name": "USER_ROLE",
+   "prefix": "URS",
+   "logical": "Papéis do utilizador",
+   "desc": "Atribuição de papéis, opcionalmente restringida a uma embarcação.",
+   "cols": [
+    {
+     "name": "ID",
+     "typ": "ID",
+     "desc": "Identificador.",
+     "pk": true,
+     "label": "Identificador"
+    },
+    {
+     "name": "USR_ID",
+     "typ": "UUID",
+     "desc": "Utilizador.",
+     "fk": "APP_USER.USR_ID",
+     "label": "Utilizador"
+    },
+    {
+     "name": "ROL_CODE",
+     "typ": "VC(20)",
+     "desc": "Papel.",
+     "fk": "APP_ROLE.ROL_CODE",
+     "label": "Papel"
+    },
+    {
+     "name": "VSL_ID",
+     "typ": "INT",
+     "desc": "Embarcação a que o papel se limita (nulo = todas).",
+     "null": true,
+     "fk": "VESSEL.VSL_ID",
+     "label": "Embarcação a que o papel se limita"
+    },
+    {
+     "name": "VALID_TO",
+     "typ": "DATE",
+     "desc": "Fim da atribuição (nulo = sem fim).",
+     "null": true,
+     "label": "Fim da atribuição"
+    }
+   ],
+   "kind": "R",
+   "origin": "Novo",
+   "audit": true,
+   "active_flag": false,
+   "sync": false,
+   "uc": "Gerir Utilizadores",
+   "key": "user_role"
+  },
+  {
+   "schema": "plt",
+   "name": "USER_CREDENTIAL",
+   "prefix": "UCR",
+   "logical": "Credenciais do utilizador",
+   "desc": "PIN do utilizador (bordo e supervisor do POS) e indicação do segundo fator ativo (UC-PLT-14). O segredo TOTP fica no Identity do catálogo.",
+   "cols": [
+    {
+     "name": "ID",
+     "typ": "ID",
+     "desc": "Identificador.",
+     "label": "Identificador",
+     "pk": true
+    },
+    {
+     "name": "USR_ID",
+     "typ": "UUID",
+     "desc": "Utilizador.",
+     "label": "Utilizador",
+     "fk": "APP_USER.USR_ID",
+     "unique": true
+    },
+    {
+     "name": "PIN_HASH",
+     "typ": "VC(200)",
+     "desc": "Hash do PIN (PBKDF2).",
+     "label": "Hash do PIN (PBKDF2)",
+     "null": true
+    },
+    {
+     "name": "TWO_FACTOR_ENABLED",
+     "typ": "BOOL",
+     "desc": "Segundo fator ativo.",
+     "label": "Segundo fator ativo",
+     "default": "FALSE"
+    },
+    {
+     "name": "CHANGED_AT",
+     "typ": "TS",
+     "desc": "Última alteração.",
+     "label": "Última alteração",
+     "default": "now()"
+    }
+   ],
+   "kind": "S",
+   "origin": "Novo (v5.1 CRUD/AD)",
+   "audit": true,
+   "active_flag": false,
+   "sync": false,
+   "uc": "UC-PLT-14",
+   "key": "user_credential",
+   "public_model": "RFC 6238 (TOTP); NIST SP 800-132 (PBKDF2)"
+  },
+  {
+   "schema": "plt",
+   "name": "DEVICE_APPROVAL",
+   "prefix": "DAP",
+   "logical": "Aprovação do dispositivo",
+   "desc": "Aprovação, bloqueio ou retirada de um tablet ou POS registado, pelo administrador (UC-PLT-03b). Vale a decisão mais recente.",
+   "cols": [
+    {
+     "name": "ID",
+     "typ": "ID",
+     "desc": "Identificador.",
+     "label": "Identificador",
+     "pk": true
+    },
+    {
+     "name": "DEV_ID",
+     "typ": "UUID",
+     "desc": "Dispositivo.",
+     "label": "Dispositivo",
+     "fk": "DEVICE.DEV_ID"
+    },
+    {
+     "name": "DECISION",
+     "typ": "VC(10)",
+     "desc": "Decisão.",
+     "label": "Decisão",
+     "check": "{c} IN ('APPROVED','BLOCKED','RETIRED')",
+     "values": [
+      {
+       "value": "APPROVED",
+       "label": "Aprovado"
+      },
+      {
+       "value": "BLOCKED",
+       "label": "Bloqueado"
+      },
+      {
+       "value": "RETIRED",
+       "label": "Retirado"
+      }
+     ]
+    },
+    {
+     "name": "DECIDED_BY",
+     "typ": "UUID",
+     "desc": "Administrador.",
+     "label": "Administrador",
+     "null": true
+    },
+    {
+     "name": "DECIDED_AT",
+     "typ": "TS",
+     "desc": "Data/hora (UTC).",
+     "label": "Data/hora (UTC)",
+     "default": "now()"
+    },
+    {
+     "name": "REASON",
+     "typ": "VC(300)",
+     "desc": "Motivo.",
+     "label": "Motivo",
+     "null": true
+    }
+   ],
+   "kind": "S",
+   "origin": "Novo (v5.1 CRUD/AD)",
+   "audit": true,
+   "active_flag": false,
+   "sync": false,
+   "uc": "UC-PLT-03b",
+   "key": "device_approval"
+  },
+  {
+   "schema": "plt",
+   "name": "BACKUP_RECORD",
+   "prefix": "BKR",
+   "logical": "Cópia de segurança",
+   "desc": "Registo de cada cópia de segurança da base da empresa (UC-PLT-10).",
+   "cols": [
+    {
+     "name": "ID",
+     "typ": "ID",
+     "desc": "Identificador.",
+     "label": "Identificador",
+     "pk": true
+    },
+    {
+     "name": "STARTED_AT",
+     "typ": "TS",
+     "desc": "Início.",
+     "label": "Início",
+     "default": "now()"
+    },
+    {
+     "name": "FINISHED_AT",
+     "typ": "TS",
+     "desc": "Fim.",
+     "label": "Fim",
+     "null": true
+    },
+    {
+     "name": "SIZE_BYTES",
+     "typ": "BIGINT",
+     "desc": "Tamanho.",
+     "label": "Tamanho",
+     "null": true
+    },
+    {
+     "name": "LOCATION",
+     "typ": "VC(300)",
+     "desc": "Local de armazenamento.",
+     "label": "Local de armazenamento"
+    },
+    {
+     "name": "RESULT",
+     "typ": "VC(10)",
+     "desc": "Resultado.",
+     "label": "Resultado",
+     "default": "'RUNNING'",
+     "check": "{c} IN ('RUNNING','OK','FAILED')"
+    },
+    {
+     "name": "MESSAGE",
+     "typ": "VC(500)",
+     "desc": "Mensagem de erro.",
+     "label": "Mensagem de erro",
+     "null": true
+    }
+   ],
+   "kind": "S",
+   "origin": "Novo (v5.1 CRUD/AD)",
+   "audit": true,
+   "active_flag": false,
+   "sync": false,
+   "uc": "UC-PLT-10",
+   "key": "backup_record"
+  }
+ ],
+ "views": [
+  {
+   "schema": "plt",
+   "name": "vw_device_status",
+   "key": "vw_device_status",
+   "label": "Estado do dispositivo",
+   "sql": "SELECT d.dev_id,\n       CASE WHEN d.dev_is_active = {{false}} THEN 'RETIRED' WHEN a.dap_decision IS NULL THEN 'PENDING' WHEN a.dap_decision = 'APPROVED' THEN 'ACTIVE' ELSE a.dap_decision END AS status,\n       a.dap_decided_at AS decided_at, a.dap_decided_by AS decided_by,\n       (SELECT max(c.syc_last_sync_at) FROM plt.sync_checkpoint c WHERE c.syc_dev_id = d.dev_id) AS last_sync_at,\n       (SELECT c.syc_app_version FROM plt.sync_checkpoint c WHERE c.syc_dev_id = d.dev_id AND c.syc_app_version IS NOT NULL ORDER BY c.syc_last_sync_at DESC LIMIT 1) AS app_version\n  FROM plt.device d\n  LEFT JOIN plt.device_approval a ON a.dap_id = (SELECT x.dap_id FROM plt.device_approval x WHERE x.dap_dev_id = d.dev_id ORDER BY x.dap_decided_at DESC, x.dap_id DESC LIMIT 1)",
+   "notes": "PENDING, ACTIVE, BLOCKED ou RETIRED (DEVICE_APPROVAL), última sincronização e versão da app (SYNC_CHECKPOINT) (ADR-053)."
+  }
+ ]
+}

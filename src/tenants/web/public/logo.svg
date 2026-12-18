@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="HortoGest">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2BB3C0"/>
+      <stop offset="1" stop-color="#0B4F6C"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="56" fill="url(#g)"/>
+  <path d="M40 150c22-30 46-30 70 0s48 30 70 0 30-22 36-18" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round"/>
+  <path d="M52 192c18-16 36-16 54 0s36 16 54 0 30-14 44-8" fill="none" stroke="#BFEFF3" stroke-width="12" stroke-linecap="round" opacity=".85"/>
+  <path d="M120 92c14-20 44-24 64-8-16 16-46 16-64 8zm64-8 18-14v28z" fill="#fff"/>
+  <circle cx="140" cy="86" r="4" fill="#0B4F6C"/>
+</svg>

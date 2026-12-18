@@ -1,0 +1,1722 @@
+{
+ "tables": [
+  {
+   "schema": "ems",
+   "name": "APPROVAL_RULE",
+   "prefix": "APR",
+   "logical": "Regras de aprovação",
+   "desc": "Limites de valor por categoria que definem quem aprova as despesas (segregação de funções).",
+   "cols": [
+    {
+     "name": "ID",
+     "typ": "ID",
+     "desc": "Identificador.",
+     "pk": true,
+     "label": "Identificador"
+    },
+    {
+     "name": "EXC_ID",
+     "typ": "INT",
+     "desc": "Categoria (nula = todas).",
+     "null": true,
+     "fk": "EXPENSE_CATEGORY.EXC_ID",
+     "label": "Categoria"
+    },
+    {
+     "name": "MIN_AMOUNT_AOA",
+     "typ": "MONEY",
+     "desc": "Valor mínimo (AOA) a partir do qual a regra se aplica.",
+     "default": "0",
+     "label": "Valor mínimo"
+    },
+    {
+     "name": "MAX_AMOUNT_AOA",
+     "typ": "MONEY",
+     "desc": "Valor máximo (nulo = sem limite).",
+     "null": true,
+     "label": "Valor máximo"
+    },
+    {
+     "name": "APPROVER_ROLE",
+     "typ": "VC(20)",
+     "desc": "Papel que pode aprovar.",
+     "fk": "APP_ROLE.ROL_CODE",
+     "label": "Papel que pode aprovar"
+    },
+    {
+     "name": "APPROVAL_LEVEL",
+     "typ": "SMALLINT",
+     "desc": "Nível sequencial (1 = primeira aprovação).",
+     "default": "1",
+     "label": "Nível sequencial"
+    }
+   ],
+   "kind": "R",
+   "origin": "Novo",
+   "audit": true,
+   "active_flag": true,
+   "sync": false,
+   "uc": "Aprovar Despesas; Administração",
+   "key": "approval_rule"
+  },
+  {
+   "schema": "ems",
+   "name": "COMPANY_SUPPLIER",
+   "prefix": "CSU",
+   "logical": "Fornecedores",
+   "desc": "Especialização de Empresas: fornecedores de bens e serviços (combustível, gelo, estaleiros, peças). Funde SELLER do SQLite.",
+   "cols": [
+    {
+     "name": "ID",
+     "typ": "ID",
+     "desc": "Identificador.",
+     "pk": true,
+     "label": "Identificador"
+    },
+    {
+     "name": "CPY_ID",
+     "typ": "INT",
+     "desc": "Entidade.",
+     "fk": "COMPANY.CPY_ID",
+     "unique": true,
+     "label": "Entidade"
+    },
+    {
+     "name": "DEFAULT_EXC_ID",
+     "typ": "INT",
+     "desc": "Categoria de despesa habitual.",
+     "null": true,
+     "fk": "EXPENSE_CATEGORY.EXC_ID",
+     "label": "Categoria de despesa habitual"
+    },
+    {
+     "name": "PAYMENT_TERM_DAYS",
+     "typ": "SMALLINT",
+     "desc": "Prazo de pagamento acordado (dias).",
+     "default": "0",
+     "label": "Prazo de pagamento acordado"
+    },
+    {
+     "name": "DEFAULT_BKA_ID",
+     "typ": "INT",
+     "desc": "Conta bancária para pagamentos.",
+     "null": true,
+     "fk": "BANK_ACCOUNT.BKA_ID",
+     "label": "Conta bancária para pagamentos"
+    }
+   ],
+   "kind": "R",
+   "origin": "SQLite",
+   "audit": true,
+   "active_flag": true,
+   "sync": false,
+   "uc": "Gerir Fornecedores",
+   "key": "company_supplier"
+  },
+  {
+   "schema": "ems",
+   "name": "COST_CENTER",
+   "prefix": "CCT",
+   "logical": "Centros de custo",
+   "desc": "Centros de custo (uma por embarcação, administração, vendas) para apuramento de resultados.",
+   "cols": [
+    {
+     "name": "ID",
+     "typ": "ID",
+     "desc": "Identificador.",
+     "pk": true,
+     "label": "Identificador"
+    },
+    {
+     "name": "CODE",
+     "typ": "VC(20)",
+     "desc": "Código.",
+     "unique": true,
+     "label": "Código"
+    },
+    {
+     "name": "NAME",
+     "typ": "VC(80)",
+     "desc": "Designação.",
+     "label": "Designação"
+    },
+    {
+     "name": "CENTER_TYPE",
+     "typ": "VC(10)",
+     "desc": "Tipo.",
+     "check": "{c} IN ('VESSEL','ADMIN','SALES','OTHER')",
+     "label": "Tipo",
+     "values": [
+      {
+       "value": "VESSEL",
+       "label": "Embarcação"
+      },
+      {
+       "value": "ADMIN",
+       "label": "Administrativo"
+      },
+      {
+       "value": "SALES",
+       "label": "Comercial"
+      },
+      {
+       "value": "OTHER",
+       "label": "Outro"
+      }
+     ]
+    },
+    {
+     "name": "VSL_ID",
+     "typ": "INT",
+     "desc": "Embarcação (centros do tipo VESSEL).",
+     "null": true,
+     "fk": "VESSEL.VSL_ID",
+     "unique": true,
+     "label": "Embarcação"
+    }
+   ],
+   "kind": "R",
+   "origin": "Novo",
+   "audit": true,
+   "active_flag": true,
+   "sync": false,
+   "checks": [
+    [
+     "CK_CCT_VESSEL",
+     "CCT_CENTER_TYPE <> 'VESSEL' OR CCT_VSL_ID IS NOT NULL"
+    ]
+   ],
+   "uc": "Gerir Despesas; Apurar Resultados",
+   "key": "cost_center"
+  },
+  {
+   "schema": "ems",
+   "name": "EXPENSE",
+   "prefix": "EXP",
+   "logical": "Despesas",
+   "desc": "Despesa registada pelo requerente com comprovativo (UC-EMS-01), incluindo os rascunhos das despesas recorrentes, das remunerações e das sugeridas pelo FPS. A aprovação, o pagamento e a validação AGT estão em tabelas próprias; o estado é derivado (vw_expense_status).",
+   "cols": [
+    {
+     "name": "UID",
+     "typ": "UID",
+     "desc": "Identificador (pode ser registada no telemóvel/tablet).",
+     "default": "uuidv7()",
+     "pk": true,
+     "label": "Identificador"
+    },
+    {
+     "name": "CODE",
+     "typ": "VC(20)",
+     "desc": "Código legível (ex.: D-2026-00123).",
+     "unique": true,
+     "label": "Código legível"
+    },
+    {
+     "name": "EXC_ID",
+     "typ": "INT",
+     "desc": "Categoria.",
+     "fk": "EXPENSE_CATEGORY.EXC_ID",
+     "label": "Categoria"
+    },
+    {
+     "name": "CCT_ID",
+     "typ": "INT",
+     "desc": "Centro de custo.",
+     "fk": "COST_CENTER.CCT_ID",
+     "label": "Centro de custo"
+    },
+    {
+     "name": "VSL_ID",
+     "typ": "INT",
+     "desc": "Embarcação.",
+     "null": true,
+     "fk": "VESSEL.VSL_ID",
+     "label": "Embarcação"
+    },
+    {
+     "name": "FIS_UID",
+     "typ": "UUID",
+     "desc": "Pesca.",
+     "null": true,
+     "fk": "FISHING.FIS_UID",
+     "label": "Pesca"
+    },
+    {
+     "name": "VSE_UID",
+     "typ": "UUID",
+     "desc": "Evento da embarcação (ex.: manutenção).",
+     "null": true,
+     "fk": "VESSEL_EVENTS.VSE_UID",
+     "label": "Evento da embarcação"
+    },
+    {
+     "name": "CSU_ID",
+     "typ": "INT",
+     "desc": "Fornecedor.",
+     "null": true,
+     "fk": "COMPANY_SUPPLIER.CSU_ID",
+     "label": "Fornecedor"
+    },
+    {
+     "name": "SUPPLIER_DOC_TYPE",
+     "typ": "VC(4)",
+     "desc": "Tipo do documento do fornecedor (FT, FR, RC, VD venda a dinheiro, NONE).",
+     "default": "'FT'",
+     "check": "{c} IN ('FT','FR','RC','VD','NONE')",
+     "label": "Tipo do documento do fornecedor",
+     "values": [
+      {
+       "value": "FT",
+       "label": "Fatura"
+      },
+      {
+       "value": "FR",
+       "label": "Fatura-recibo"
+      },
+      {
+       "value": "RC",
+       "label": "Recibo"
+      },
+      {
+       "value": "VD",
+       "label": "Venda a dinheiro"
+      },
+      {
+       "value": "NONE",
+       "label": "Sem documento"
+      }
+     ]
+    },
+    {
+     "name": "SUPPLIER_DOC_NO",
+     "typ": "VC(60)",
+     "desc": "Número do documento do fornecedor.",
+     "null": true,
+     "label": "Número do documento do fornecedor"
+    },
+    {
+     "name": "SUPPLIER_TAX_ID",
+     "typ": "VC(20)",
+     "desc": "NIF do fornecedor no documento.",
+     "null": true,
+     "label": "NIF do fornecedor no documento"
+    },
+    {
+     "name": "EXPENSE_DATE",
+     "typ": "DATE",
+     "desc": "Data da despesa.",
+     "label": "Data da despesa"
+    },
+    {
+     "name": "DESCRIPTION",
+     "typ": "VC(300)",
+     "desc": "Descrição.",
+     "label": "Descrição"
+    },
+    {
+     "name": "QUANTITY",
+     "typ": "QTY",
+     "desc": "Quantidade (ex.: litros de combustível).",
+     "null": true,
+     "label": "Quantidade"
+    },
+    {
+     "name": "UOM_CODE",
+     "typ": "VC(3)",
+     "desc": "Unidade da quantidade.",
+     "null": true,
+     "fk": "UNIT_OF_MEASURE.UOM_CODE",
+     "label": "Unidade da quantidade"
+    },
+    {
+     "name": "NET_AMOUNT",
+     "typ": "MONEY",
+     "desc": "Valor sem IVA.",
+     "check": "{c} >= 0",
+     "label": "Valor sem IVA"
+    },
+    {
+     "name": "TAX_AMOUNT",
+     "typ": "MONEY",
+     "desc": "IVA suportado.",
+     "default": "0",
+     "check": "{c} >= 0",
+     "label": "IVA suportado"
+    },
+    {
+     "name": "GROSS_AMOUNT",
+     "typ": "MONEY",
+     "desc": "Valor total.",
+     "label": "Valor total"
+    },
+    {
+     "name": "CUR_CODE",
+     "typ": "CH(3)",
+     "desc": "Moeda.",
+     "default": "'AOA'",
+     "fk": "CURRENCY.CUR_CODE",
+     "label": "Moeda"
+    },
+    {
+     "name": "EXCHANGE_RATE",
+     "typ": "RATE",
+     "desc": "Câmbio para AOA à data da despesa.",
+     "default": "1",
+     "label": "Câmbio para AOA à data da despesa"
+    },
+    {
+     "name": "AMOUNT_AOA",
+     "typ": "MONEY",
+     "desc": "Valor total convertido em AOA (base dos indicadores).",
+     "label": "Valor total convertido em AOA"
+    },
+    {
+     "name": "COST_CLASS",
+     "typ": "VC(5)",
+     "desc": "CAPEX ou OPEX.",
+     "default": "'OPEX'",
+     "check": "{c} IN ('CAPEX','OPEX')",
+     "label": "CAPEX ou OPEX",
+     "values": [
+      {
+       "value": "CAPEX",
+       "label": "Investimento (CAPEX)"
+      },
+      {
+       "value": "OPEX",
+       "label": "Gasto operacional (OPEX)"
+      }
+     ]
+    },
+    {
+     "name": "DUE_DATE",
+     "typ": "DATE",
+     "desc": "Data-limite de pagamento.",
+     "null": true,
+     "label": "Data-limite de pagamento"
+    },
+    {
+     "name": "RECEIPT_ATT_UID",
+     "typ": "UUID",
+     "desc": "Fotografia/PDF do comprovativo.",
+     "null": true,
+     "fk": "ATTACHMENT.ATT_UID",
+     "label": "Fotografia/PDF do comprovativo"
+    },
+    {
+     "name": "SUBMITTED_BY",
+     "typ": "UUID",
+     "desc": "Quem submeteu.",
+     "null": true,
+     "fk": "APP_USER.USR_ID",
+     "label": "Quem submeteu"
+    },
+    {
+     "name": "SUBMITTED_AT",
+     "typ": "TS",
+     "desc": "Quando foi submetida.",
+     "null": true,
+     "label": "Quando foi submetida"
+    },
+    {
+     "name": "RECURRING_REX_ID",
+     "typ": "INT",
+     "desc": "Despesa recorrente que a originou.",
+     "null": true,
+     "fk": "RECURRING_EXPENSE.REX_ID",
+     "label": "Despesa recorrente que a originou"
+    },
+    {
+     "name": "VCE_ID",
+     "typ": "INT",
+     "desc": "Licença/certificado que originou a despesa (FPS-RF-007, EMSR-010).",
+     "null": true,
+     "fk": "VESSEL_CERTIFICATE.VCE_ID",
+     "label": "Licença/certificado que originou a despesa"
+    },
+    {
+     "name": "FSB_UID",
+     "typ": "UUID",
+     "desc": "Barco de apoio da pesca cuja componente em dinheiro originou a despesa.",
+     "null": true,
+     "fk": "FISHING_SUPPORT_BOATS.FSB_UID",
+     "label": "Barco de apoio da pesca cuja componente em dinheiro origi…"
+    },
+    {
+     "name": "SUBMISSION_ROUND",
+     "typ": "SMALLINT",
+     "desc": "N.º da submissão (incrementa a cada nova submissão após rejeição) — agrupa as aprovações.",
+     "default": "0",
+     "label": "N.º da submissão"
+    },
+    {
+     "name": "CANCELLED_AT",
+     "typ": "TS",
+     "desc": "Data/hora (UTC) em que o requerente cancelou a despesa (antes de paga).",
+     "label": "Data/hora (UTC) em que o requerente cancelou a despesa (antes de paga)",
+     "null": true
+    },
+    {
+     "name": "CANCEL_REASON",
+     "typ": "VC(300)",
+     "desc": "Motivo do cancelamento.",
+     "label": "Motivo do cancelamento",
+     "null": true
+    },
+    {
+     "name": "ORIGIN",
+     "typ": "VC(12)",
+     "desc": "Origem do registo.",
+     "default": "'MANUAL'",
+     "check": "{c} IN ('MANUAL','MOBILE','EVENT','LICENSE','SUPPORT_BOAT','RECURRING','PAYROLL')",
+     "label": "Origem do registo",
+     "values": [
+      {
+       "value": "MANUAL",
+       "label": "Manual"
+      },
+      {
+       "value": "MOBILE",
+       "label": "Telemóvel"
+      },
+      {
+       "value": "EVENT",
+       "label": "Evento da embarcação"
+      },
+      {
+       "value": "LICENSE",
+       "label": "Licença"
+      },
+      {
+       "value": "SUPPORT_BOAT",
+       "label": "Barco de apoio"
+      },
+      {
+       "value": "RECURRING",
+       "label": "Recorrente"
+      },
+      {
+       "value": "PAYROLL",
+       "label": "Remunerações"
+      }
+     ]
+    },
+    {
+     "name": "REMARKS",
+     "typ": "VC(300)",
+     "desc": "Observações.",
+     "null": true,
+     "label": "Observações"
+    }
+   ],
+   "kind": "T",
+   "origin": "SQLite",
+   "audit": true,
+   "active_flag": false,
+   "sync": true,
+   "checks": [
+    [
+     "CK_EXP_GROSS",
+     "EXP_GROSS_AMOUNT = EXP_NET_AMOUNT + EXP_TAX_AMOUNT"
+    ]
+   ],
+   "indexes": [
+    [
+     "IX_EXP_FIS",
+     "EXP_FIS_UID",
+     "EXP_FIS_UID IS NOT NULL"
+    ],
+    [
+     "UX_EXP_SUPPLIER_DOC",
+     "EXP_CSU_ID, EXP_SUPPLIER_DOC_NO",
+     "EXP_SUPPLIER_DOC_NO IS NOT NULL AND EXP_CANCELLED_AT IS NULL AND EXP_IS_DELETED = {{false}}"
+    ],
+    [
+     "IX_EXP_DATE",
+     "EXP_EXPENSE_DATE",
+     null
+    ]
+   ],
+   "uc": "Gerir Despesas; Aprovar Despesas",
+   "key": "expense"
+  },
+  {
+   "schema": "ems",
+   "name": "EXPENSE_APPROVAL",
+   "prefix": "EAP",
+   "logical": "Aprovações de despesas",
+   "desc": "Decisões de aprovação/rejeição por nível e por submissão (rasto da segregação de funções, EMSR-002/003).",
+   "cols": [
+    {
+     "name": "ID",
+     "typ": "BIGID",
+     "desc": "Identificador.",
+     "pk": true,
+     "label": "Identificador"
+    },
+    {
+     "name": "EXP_UID",
+     "typ": "UUID",
+     "desc": "Despesa.",
+     "fk": "EXPENSE.EXP_UID",
+     "label": "Despesa"
+    },
+    {
+     "name": "ROUND",
+     "typ": "SMALLINT",
+     "desc": "Submissão a que a decisão respeita.",
+     "label": "Submissão a que a decisão respeita"
+    },
+    {
+     "name": "LEVEL",
+     "typ": "SMALLINT",
+     "desc": "Nível de aprovação.",
+     "check": "{c} >= 1",
+     "label": "Nível de aprovação"
+    },
+    {
+     "name": "ROLE",
+     "typ": "VC(20)",
+     "desc": "Papel exigido pela regra.",
+     "fk": "APP_ROLE.ROL_CODE",
+     "label": "Papel exigido pela regra"
+    },
+    {
+     "name": "DECISION",
+     "typ": "VC(10)",
+     "desc": "Decisão.",
+     "check": "{c} IN ('APPROVED','REJECTED')",
+     "label": "Decisão",
+     "values": [
+      {
+       "value": "APPROVED",
+       "label": "Aprovada"
+      },
+      {
+       "value": "REJECTED",
+       "label": "Rejeitada"
+      }
+     ]
+    },
+    {
+     "name": "USR_ID",
+     "typ": "UUID",
+     "desc": "Quem decidiu.",
+     "fk": "APP_USER.USR_ID",
+     "label": "Quem decidiu"
+    },
+    {
+     "name": "DECIDED_AT",
+     "typ": "TS",
+     "desc": "Quando.",
+     "default": "now()",
+     "label": "Quando"
+    },
+    {
+     "name": "COMMENT",
+     "typ": "VC(300)",
+     "desc": "Comentário ou motivo da rejeição.",
+     "null": true,
+     "label": "Comentário ou motivo da rejeição"
+    },
+    {
+     "name": "IS_FINAL",
+     "typ": "BOOL",
+     "desc": "A decisão fecha o circuito de aprovação da ronda (último nível aprovado ou rejeição).",
+     "label": "A decisão fecha o circuito de aprovação da ronda (último nível aprovado ou rejeição)",
+     "default": "FALSE"
+    }
+   ],
+   "kind": "T",
+   "origin": "Novo",
+   "audit": true,
+   "active_flag": false,
+   "sync": false,
+   "uniques": [
+    [
+     "EXP_UID",
+     "ROUND",
+     "LEVEL"
+    ]
+   ],
+   "uc": "Aprovar Despesas",
+   "key": "expense_approval"
+  },
+  {
+   "schema": "ems",
+   "name": "EXPENSE_CATEGORY",
+   "prefix": "EXC",
+   "logical": "Categorias de despesa",
+   "desc": "Categorias de custo mapeadas para contas do Plano Geral de Contabilidade de Angola (classe 7 — custos e perdas por natureza). Funde EXPENSE_TYPE do SQLite.",
+   "cols": [
+    {
+     "name": "ID",
+     "typ": "ID",
+     "desc": "Identificador.",
+     "pk": true,
+     "label": "Identificador"
+    },
+    {
+     "name": "CODE",
+     "typ": "VC(20)",
+     "desc": "Código interno (ex.: FUEL, MAINT, CREW_SHARE).",
+     "unique": true,
+     "label": "Código interno"
+    },
+    {
+     "name": "NAME",
+     "typ": "VC(80)",
+     "desc": "Designação.",
+     "label": "Designação"
+    },
+    {
+     "name": "PARENT_EXC_ID",
+     "typ": "INT",
+     "desc": "Categoria-mãe (hierarquia).",
+     "null": true,
+     "fk": "EXPENSE_CATEGORY.EXC_ID",
+     "label": "Categoria-mãe"
+    },
+    {
+     "name": "PGC_ACCOUNT",
+     "typ": "VC(12)",
+     "desc": "Conta PGC correspondente (definida pelo contabilista certificado).",
+     "null": true,
+     "std": "PGC Angola",
+     "label": "Conta PGC correspondente"
+    },
+    {
+     "name": "DEFAULT_COST_CLASS",
+     "typ": "VC(5)",
+     "desc": "CAPEX ou OPEX por defeito.",
+     "default": "'OPEX'",
+     "check": "{c} IN ('CAPEX','OPEX')",
+     "label": "CAPEX ou OPEX por defeito",
+     "values": [
+      {
+       "value": "CAPEX",
+       "label": "Investimento (CAPEX)"
+      },
+      {
+       "value": "OPEX",
+       "label": "Gasto operacional (OPEX)"
+      }
+     ]
+    },
+    {
+     "name": "REQUIRES_VESSEL",
+     "typ": "BOOL",
+     "desc": "Exige associação a uma embarcação.",
+     "default": "FALSE",
+     "label": "Exige associação a uma embarcação"
+    },
+    {
+     "name": "REQUIRES_FISHING",
+     "typ": "BOOL",
+     "desc": "Exige associação a uma pesca (ex.: combustível da viagem).",
+     "default": "FALSE",
+     "label": "Exige associação a uma pesca"
+    },
+    {
+     "name": "REQUIRES_RECEIPT",
+     "typ": "BOOL",
+     "desc": "Exige comprovativo para submeter (EMSR-001); falso para encargos bancários e remunerações.",
+     "default": "TRUE",
+     "label": "Exige comprovativo para submeter"
+    },
+    {
+     "name": "IS_COMMON_TRIP_COST",
+     "typ": "BOOL",
+     "desc": "Conta como custo comum da viagem no cálculo do quinhão (EMSR-007).",
+     "default": "TRUE",
+     "label": "Conta como custo comum da viagem no cálculo do quinhão"
+    }
+   ],
+   "kind": "R",
+   "origin": "SQLite",
+   "public_model": "Plano Geral de Contabilidade de Angola (Decreto n.º 82/01)",
+   "audit": true,
+   "active_flag": true,
+   "sync": false,
+   "uc": "Gerir Despesas; Administração",
+   "key": "expense_category"
+  },
+  {
+   "schema": "ems",
+   "name": "EXPENSE_PAYMENT",
+   "prefix": "EPY",
+   "logical": "Pagamentos de despesas",
+   "desc": "Pagamentos (totais ou parciais) das despesas aprovadas.",
+   "cols": [
+    {
+     "name": "UID",
+     "typ": "UID",
+     "desc": "Identificador.",
+     "default": "uuidv7()",
+     "pk": true,
+     "label": "Identificador"
+    },
+    {
+     "name": "EXP_UID",
+     "typ": "UUID",
+     "desc": "Despesa.",
+     "fk": "EXPENSE.EXP_UID",
+     "label": "Despesa"
+    },
+    {
+     "name": "PAID_AT",
+     "typ": "TS",
+     "desc": "Data/hora do pagamento.",
+     "label": "Data/hora do pagamento"
+    },
+    {
+     "name": "AMOUNT",
+     "typ": "MONEY",
+     "desc": "Montante pago (na moeda da despesa).",
+     "check": "{c} > 0",
+     "label": "Montante pago"
+    },
+    {
+     "name": "PMT_ID",
+     "typ": "INT",
+     "desc": "Meio de pagamento.",
+     "fk": "PAYMENT_METHOD.PMT_ID",
+     "label": "Meio de pagamento"
+    },
+    {
+     "name": "FROM_BKA_ID",
+     "typ": "INT",
+     "desc": "Conta da Hortomar debitada.",
+     "null": true,
+     "fk": "BANK_ACCOUNT.BKA_ID",
+     "label": "Conta debitada"
+    },
+    {
+     "name": "REFERENCE",
+     "typ": "VC(60)",
+     "desc": "Referência da transferência/cheque.",
+     "null": true,
+     "label": "Referência"
+    },
+    {
+     "name": "CSM_UID",
+     "typ": "UUID",
+     "desc": "Movimento de caixa (pagamentos em numerário).",
+     "null": true,
+     "fk": "CASH_MOVEMENT.CSM_UID",
+     "label": "Movimento de caixa"
+    },
+    {
+     "name": "PAID_BY",
+     "typ": "UUID",
+     "desc": "Quem registou o pagamento.",
+     "null": true,
+     "fk": "APP_USER.USR_ID",
+     "label": "Registado por"
+    }
+   ],
+   "kind": "T",
+   "origin": "Novo",
+   "audit": true,
+   "active_flag": false,
+   "sync": true,
+   "uc": "Pagar Despesas",
+   "key": "expense_payment"
+  },
+  {
+   "schema": "ems",
+   "name": "RECURRING_EXPENSE",
+   "prefix": "REX",
+   "logical": "Despesas recorrentes",
+   "desc": "Modelos de despesas periódicas (rendas, seguros, comunicações) que geram rascunhos automaticamente.",
+   "cols": [
+    {
+     "name": "ID",
+     "typ": "ID",
+     "desc": "Identificador.",
+     "pk": true,
+     "label": "Identificador"
+    },
+    {
+     "name": "NAME",
+     "typ": "VC(80)",
+     "desc": "Designação.",
+     "label": "Designação"
+    },
+    {
+     "name": "EXC_ID",
+     "typ": "INT",
+     "desc": "Categoria.",
+     "fk": "EXPENSE_CATEGORY.EXC_ID",
+     "label": "Categoria"
+    },
+    {
+     "name": "CCT_ID",
+     "typ": "INT",
+     "desc": "Centro de custo.",
+     "fk": "COST_CENTER.CCT_ID",
+     "label": "Centro de custo"
+    },
+    {
+     "name": "CSU_ID",
+     "typ": "INT",
+     "desc": "Fornecedor.",
+     "null": true,
+     "fk": "COMPANY_SUPPLIER.CSU_ID",
+     "label": "Fornecedor"
+    },
+    {
+     "name": "AMOUNT",
+     "typ": "MONEY",
+     "desc": "Valor previsto.",
+     "check": "{c} >= 0",
+     "label": "Valor previsto"
+    },
+    {
+     "name": "CUR_CODE",
+     "typ": "CH(3)",
+     "desc": "Moeda.",
+     "default": "'AOA'",
+     "fk": "CURRENCY.CUR_CODE",
+     "label": "Moeda"
+    },
+    {
+     "name": "FREQUENCY",
+     "typ": "VC(10)",
+     "desc": "Periodicidade.",
+     "check": "{c} IN ('MONTHLY','QUARTERLY','YEARLY')",
+     "label": "Periodicidade",
+     "values": [
+      {
+       "value": "MONTHLY",
+       "label": "Mensal"
+      },
+      {
+       "value": "QUARTERLY",
+       "label": "Trimestral"
+      },
+      {
+       "value": "YEARLY",
+       "label": "Anual"
+      }
+     ]
+    },
+    {
+     "name": "NEXT_DUE_DATE",
+     "typ": "DATE",
+     "desc": "Próxima ocorrência.",
+     "label": "Próxima ocorrência"
+    },
+    {
+     "name": "VSL_ID",
+     "typ": "INT",
+     "desc": "Embarcação (quando a categoria a exige).",
+     "null": true,
+     "fk": "VESSEL.VSL_ID",
+     "label": "Embarcação"
+    },
+    {
+     "name": "DESCRIPTION",
+     "typ": "VC(300)",
+     "desc": "Descrição copiada para a despesa gerada.",
+     "null": true,
+     "label": "Descrição copiada para a despesa gerada"
+    },
+    {
+     "name": "END_DATE",
+     "typ": "DATE",
+     "desc": "Fim do contrato (nulo = sem fim).",
+     "null": true,
+     "label": "Fim do contrato"
+    }
+   ],
+   "kind": "R",
+   "origin": "Novo",
+   "audit": true,
+   "active_flag": true,
+   "sync": false,
+   "uc": "Gerir Despesas",
+   "key": "recurring_expense"
+  },
+  {
+   "schema": "ems",
+   "name": "EMPLOYEE_ADVANCE",
+   "prefix": "EAD",
+   "logical": "Adiantamentos (vales)",
+   "desc": "Adiantamentos ao pessoal a descontar no processamento seguinte.",
+   "cols": [
+    {
+     "name": "UID",
+     "typ": "UID",
+     "desc": "Identificador.",
+     "default": "uuidv7()",
+     "pk": true,
+     "label": "Identificador"
+    },
+    {
+     "name": "EMP_ID",
+     "typ": "INT",
+     "desc": "Empregado.",
+     "fk": "EMPLOYEE.EMP_ID",
+     "label": "Empregado"
+    },
+    {
+     "name": "ADVANCE_DATE",
+     "typ": "DATE",
+     "desc": "Data.",
+     "label": "Data"
+    },
+    {
+     "name": "AMOUNT",
+     "typ": "MONEY",
+     "desc": "Montante.",
+     "check": "{c} > 0",
+     "label": "Montante"
+    },
+    {
+     "name": "CSM_UID",
+     "typ": "UUID",
+     "desc": "Movimento de caixa (se pago em numerário).",
+     "null": true,
+     "fk": "CASH_MOVEMENT.CSM_UID",
+     "label": "Movimento de caixa"
+    },
+    {
+     "name": "REASON",
+     "typ": "VC(200)",
+     "desc": "Motivo.",
+     "null": true,
+     "label": "Motivo"
+    },
+    {
+     "name": "PMT_ID",
+     "typ": "INT",
+     "desc": "Meio de pagamento.",
+     "null": true,
+     "fk": "PAYMENT_METHOD.PMT_ID",
+     "label": "Meio de pagamento"
+    },
+    {
+     "name": "REGISTERED_BY",
+     "typ": "UUID",
+     "desc": "Quem registou.",
+     "null": true,
+     "fk": "APP_USER.USR_ID",
+     "label": "Quem registou"
+    }
+   ],
+   "kind": "T",
+   "origin": "Novo",
+   "audit": true,
+   "active_flag": false,
+   "sync": true,
+   "uc": "Processar Remunerações",
+   "key": "employee_advance"
+  },
+  {
+   "schema": "ems",
+   "name": "IRT_BRACKET",
+   "prefix": "ITB",
+   "logical": "Tabela do IRT (Grupo A)",
+   "desc": "Escalões do Imposto sobre os Rendimentos do Trabalho, Grupo A — Código do IRT (Lei n.º 18/14) com as alterações da Lei n.º 28/20 e da Lei n.º 14/25 (OGE 2026). IRT = parcela fixa + (matéria coletável − excesso) × taxa.",
+   "cols": [
+    {
+     "name": "ID",
+     "typ": "ID",
+     "desc": "Identificador.",
+     "pk": true,
+     "label": "Identificador"
+    },
+    {
+     "name": "VALID_FROM",
+     "typ": "DATE",
+     "desc": "Início de vigência da tabela.",
+     "label": "Início de vigência da tabela"
+    },
+    {
+     "name": "LOWER_AOA",
+     "typ": "MONEY",
+     "desc": "Limite inferior do escalão (exclusivo, exceto o 1.º).",
+     "check": "{c} >= 0",
+     "label": "Limite inferior do escalão"
+    },
+    {
+     "name": "UPPER_AOA",
+     "typ": "MONEY",
+     "desc": "Limite superior do escalão (inclusivo; nulo = sem limite).",
+     "null": true,
+     "label": "Limite superior do escalão"
+    },
+    {
+     "name": "FIXED_AOA",
+     "typ": "MONEY",
+     "desc": "Parcela fixa.",
+     "default": "0",
+     "check": "{c} >= 0",
+     "label": "Parcela fixa"
+    },
+    {
+     "name": "RATE_PCT",
+     "typ": "PCT",
+     "desc": "Taxa marginal.",
+     "check": "{c} BETWEEN 0 AND 100",
+     "label": "Taxa marginal"
+    },
+    {
+     "name": "EXCESS_OVER_AOA",
+     "typ": "MONEY",
+     "desc": "Valor sobre cujo excesso se aplica a taxa.",
+     "default": "0",
+     "label": "Valor sobre cujo excesso se aplica a taxa"
+    }
+   ],
+   "kind": "R",
+   "origin": "Novo",
+   "public_model": "Tabela de taxas do IRT Grupo A (Lei n.º 14/25, de 30 de dezembro — em vigor desde 01/01/2026)",
+   "audit": true,
+   "active_flag": false,
+   "sync": false,
+   "uniques": [
+    [
+     "VALID_FROM",
+     "LOWER_AOA"
+    ]
+   ],
+   "uc": "Processar Remunerações; Administração",
+   "key": "irt_bracket"
+  },
+  {
+   "schema": "ems",
+   "name": "PAYROLL_ITEM",
+   "prefix": "PYI",
+   "logical": "Itens de remuneração",
+   "desc": "Remuneração de cada empregado num processamento (bruto, descontos INSS/IRT, adiantamentos, líquido).",
+   "cols": [
+    {
+     "name": "ID",
+     "typ": "ID",
+     "desc": "Identificador.",
+     "pk": true,
+     "label": "Identificador"
+    },
+    {
+     "name": "PYR_ID",
+     "typ": "INT",
+     "desc": "Processamento.",
+     "fk": "PAYROLL_RUN.PYR_ID",
+     "label": "Processamento"
+    },
+    {
+     "name": "EMP_ID",
+     "typ": "INT",
+     "desc": "Empregado.",
+     "fk": "EMPLOYEE.EMP_ID",
+     "label": "Empregado"
+    },
+    {
+     "name": "BASIS",
+     "typ": "DEC(18,2)",
+     "desc": "Base de cálculo (salário base ou pontos de quinhão).",
+     "label": "Base de cálculo"
+    },
+    {
+     "name": "TAXABLE_AMOUNT",
+     "typ": "MONEY",
+     "desc": "Matéria coletável do IRT (bruto − INSS do trabalhador).",
+     "default": "0",
+     "label": "Matéria coletável do IRT"
+    },
+    {
+     "name": "GROSS_AMOUNT",
+     "typ": "MONEY",
+     "desc": "Remuneração bruta.",
+     "check": "{c} >= 0",
+     "label": "Remuneração bruta"
+    },
+    {
+     "name": "INSS_EMPLOYEE",
+     "typ": "MONEY",
+     "desc": "Contribuição INSS do trabalhador.",
+     "default": "0",
+     "label": "Contribuição INSS do trabalhador"
+    },
+    {
+     "name": "INSS_EMPLOYER",
+     "typ": "MONEY",
+     "desc": "Contribuição INSS da entidade empregadora (custo).",
+     "default": "0",
+     "label": "Contribuição INSS da entidade empregadora"
+    },
+    {
+     "name": "IRT_AMOUNT",
+     "typ": "MONEY",
+     "desc": "Imposto sobre os Rendimentos do Trabalho retido.",
+     "default": "0",
+     "label": "Imposto sobre os Rendimentos do Trabalho retido"
+    },
+    {
+     "name": "NET_AMOUNT",
+     "typ": "MONEY",
+     "desc": "Valor líquido a pagar.",
+     "label": "Valor líquido a pagar"
+    },
+    {
+     "name": "EXP_UID",
+     "typ": "UUID",
+     "desc": "Despesa gerada para pagamento.",
+     "null": true,
+     "fk": "EXPENSE.EXP_UID",
+     "label": "Despesa gerada para pagamento"
+    }
+   ],
+   "kind": "T",
+   "origin": "Novo",
+   "public_model": "Taxas INSS (3% trabalhador, 8% entidade empregadora); tabela IRT configurável",
+   "audit": true,
+   "active_flag": false,
+   "sync": false,
+   "uniques": [
+    [
+     "PYR_ID",
+     "EMP_ID"
+    ]
+   ],
+   "checks": [],
+   "uc": "Processar Remunerações",
+   "key": "payroll_item"
+  },
+  {
+   "schema": "ems",
+   "name": "PAYROLL_RUN",
+   "prefix": "PYR",
+   "logical": "Processamento de remunerações",
+   "desc": "Processamento de salários mensais ou de quinhões por pesca (remuneração à parte).",
+   "cols": [
+    {
+     "name": "ID",
+     "typ": "ID",
+     "desc": "Identificador.",
+     "pk": true,
+     "label": "Identificador"
+    },
+    {
+     "name": "RUN_TYPE",
+     "typ": "VC(15)",
+     "desc": "Tipo de processamento.",
+     "check": "{c} IN ('MONTHLY_SALARY','CATCH_SHARE')",
+     "label": "Tipo de processamento",
+     "values": [
+      {
+       "value": "MONTHLY_SALARY",
+       "label": "Salários do mês"
+      },
+      {
+       "value": "CATCH_SHARE",
+       "label": "Quinhão da pesca"
+      }
+     ]
+    },
+    {
+     "name": "PERIOD_START",
+     "typ": "DATE",
+     "desc": "Início do período.",
+     "label": "Início do período"
+    },
+    {
+     "name": "PERIOD_END",
+     "typ": "DATE",
+     "desc": "Fim do período.",
+     "label": "Fim do período"
+    },
+    {
+     "name": "FIS_UID",
+     "typ": "UUID",
+     "desc": "Pesca (processamentos CATCH_SHARE).",
+     "null": true,
+     "fk": "FISHING.FIS_UID",
+     "label": "Pesca"
+    },
+    {
+     "name": "SHARE_POOL_AMOUNT",
+     "typ": "MONEY",
+     "desc": "Montante a repartir pela tripulação (CATCH_SHARE).",
+     "null": true,
+     "label": "Montante a repartir pela tripulação"
+    },
+    {
+     "name": "NET_REVENUE_AOA",
+     "typ": "MONEY",
+     "desc": "Receita líquida da pesca usada no cálculo (CATCH_SHARE).",
+     "null": true,
+     "label": "Receita líquida da pesca usada no cálculo"
+    },
+    {
+     "name": "COMMON_COSTS_AOA",
+     "typ": "MONEY",
+     "desc": "Custos comuns da viagem usados no cálculo (CATCH_SHARE).",
+     "null": true,
+     "label": "Custos comuns da viagem usados no cálculo"
+    },
+    {
+     "name": "CREW_PERCENT",
+     "typ": "PCT",
+     "desc": "Percentagem da tripulação usada (EMS_CREW_SHARE_PERCENT no momento do cálculo).",
+     "null": true,
+     "label": "Percentagem da tripulação usada"
+    },
+    {
+     "name": "TOTAL_EMPLOYER_INSS",
+     "typ": "MONEY",
+     "desc": "Total do INSS da entidade empregadora (custo).",
+     "default": "0",
+     "label": "Total do INSS da entidade empregadora"
+    },
+    {
+     "name": "APPROVED_AT",
+     "typ": "TS",
+     "desc": "Quando foi aprovado.",
+     "null": true,
+     "label": "Quando foi aprovado"
+    },
+    {
+     "name": "STATUS",
+     "typ": "VC(10)",
+     "desc": "Estado.",
+     "default": "'DRAFT'",
+     "check": "{c} IN ('DRAFT','APPROVED','PAID','CANCELLED')",
+     "label": "Estado",
+     "values": [
+      {
+       "value": "DRAFT",
+       "label": "Rascunho",
+       "tone": "a"
+      },
+      {
+       "value": "APPROVED",
+       "label": "Aprovado",
+       "tone": "b"
+      },
+      {
+       "value": "PAID",
+       "label": "Pago",
+       "tone": "g"
+      },
+      {
+       "value": "CANCELLED",
+       "label": "Cancelado",
+       "tone": "n"
+      }
+     ]
+    },
+    {
+     "name": "TOTAL_GROSS",
+     "typ": "MONEY",
+     "desc": "Total bruto.",
+     "default": "0",
+     "label": "Total bruto"
+    },
+    {
+     "name": "TOTAL_NET",
+     "typ": "MONEY",
+     "desc": "Total líquido.",
+     "default": "0",
+     "label": "Total líquido"
+    },
+    {
+     "name": "APPROVED_BY",
+     "typ": "UUID",
+     "desc": "Aprovado por.",
+     "null": true,
+     "fk": "APP_USER.USR_ID",
+     "label": "Aprovado por"
+    }
+   ],
+   "kind": "T",
+   "origin": "Novo",
+   "audit": true,
+   "active_flag": false,
+   "sync": false,
+   "checks": [
+    [
+     "CK_PYR_SOD",
+     "PYR_APPROVED_BY IS NULL OR PYR_CREATED_BY IS NULL OR PYR_APPROVED_BY <> PYR_CREATED_BY"
+    ],
+    [
+     "CK_PYR_SHARE",
+     "PYR_RUN_TYPE <> 'CATCH_SHARE' OR PYR_FIS_UID IS NOT NULL"
+    ]
+   ],
+   "uc": "Processar Remunerações",
+   "key": "payroll_run"
+  },
+  {
+   "schema": "ems",
+   "name": "PROFIT_DISTRIBUTION",
+   "prefix": "PDS",
+   "logical": "Apuramento e distribuição de resultados",
+   "desc": "Apuramento do resultado por embarcação e período e montante distribuível aos sócios (FPS-RF-004).",
+   "cols": [
+    {
+     "name": "ID",
+     "typ": "ID",
+     "desc": "Identificador.",
+     "pk": true,
+     "label": "Identificador"
+    },
+    {
+     "name": "VSL_ID",
+     "typ": "INT",
+     "desc": "Embarcação.",
+     "fk": "VESSEL.VSL_ID",
+     "label": "Embarcação"
+    },
+    {
+     "name": "PERIOD_START",
+     "typ": "DATE",
+     "desc": "Início do período.",
+     "label": "Início do período"
+    },
+    {
+     "name": "PERIOD_END",
+     "typ": "DATE",
+     "desc": "Fim do período.",
+     "label": "Fim do período"
+    },
+    {
+     "name": "REVENUE_AOA",
+     "typ": "MONEY",
+     "desc": "Receitas (vendas líquidas) do período.",
+     "label": "Receitas"
+    },
+    {
+     "name": "EXPENSES_AOA",
+     "typ": "MONEY",
+     "desc": "Despesas imputadas do período.",
+     "label": "Despesas imputadas do período"
+    },
+    {
+     "name": "RESULT_AOA",
+     "typ": "MONEY",
+     "desc": "Resultado = receitas − despesas.",
+     "label": "Resultado = receitas − despesas"
+    },
+    {
+     "name": "RETAINED_AOA",
+     "typ": "MONEY",
+     "desc": "Montante retido (reservas/fundo de manutenção).",
+     "default": "0",
+     "check": "{c} >= 0",
+     "label": "Montante retido"
+    },
+    {
+     "name": "DISTRIBUTABLE_AOA",
+     "typ": "MONEY",
+     "desc": "Montante a distribuir.",
+     "check": "{c} >= 0",
+     "label": "Montante a distribuir"
+    },
+    {
+     "name": "STATUS",
+     "typ": "VC(10)",
+     "desc": "Estado.",
+     "default": "'DRAFT'",
+     "check": "{c} IN ('DRAFT','APPROVED','PAID','CANCELLED')",
+     "label": "Estado",
+     "values": [
+      {
+       "value": "DRAFT",
+       "label": "Rascunho",
+       "tone": "a"
+      },
+      {
+       "value": "APPROVED",
+       "label": "Aprovado",
+       "tone": "b"
+      },
+      {
+       "value": "PAID",
+       "label": "Pago",
+       "tone": "g"
+      },
+      {
+       "value": "CANCELLED",
+       "label": "Cancelado",
+       "tone": "n"
+      }
+     ]
+    },
+    {
+     "name": "APPROVED_BY",
+     "typ": "UUID",
+     "desc": "Aprovado por.",
+     "null": true,
+     "fk": "APP_USER.USR_ID",
+     "label": "Aprovado por"
+    },
+    {
+     "name": "APPROVED_AT",
+     "typ": "TS",
+     "desc": "Quando foi aprovada.",
+     "null": true,
+     "label": "Quando foi aprovada"
+    },
+    {
+     "name": "REMARKS",
+     "typ": "VC(300)",
+     "desc": "Observações (ex.: fundamento da retenção).",
+     "null": true,
+     "label": "Observações"
+    }
+   ],
+   "kind": "T",
+   "origin": "Novo",
+   "audit": true,
+   "active_flag": false,
+   "sync": false,
+   "uniques": [
+    [
+     "VSL_ID",
+     "PERIOD_START",
+     "PERIOD_END"
+    ]
+   ],
+   "checks": [
+    [
+     "CK_PDS_RESULT",
+     "PDS_RESULT_AOA = PDS_REVENUE_AOA - PDS_EXPENSES_AOA"
+    ],
+    [
+     "CK_PDS_DIST",
+     "PDS_DISTRIBUTABLE_AOA <= {{greatest(PDS_RESULT_AOA - PDS_RETAINED_AOA, 0)}}"
+    ]
+   ],
+   "uc": "Apurar Resultados",
+   "key": "profit_distribution"
+  },
+  {
+   "schema": "ems",
+   "name": "PROFIT_DISTRIBUTION_SHARE",
+   "prefix": "PDH",
+   "logical": "Quotas da distribuição",
+   "desc": "Montante atribuído a cada sócio segundo a quota em vigor no período (snapshot).",
+   "cols": [
+    {
+     "name": "ID",
+     "typ": "ID",
+     "desc": "Identificador.",
+     "pk": true,
+     "label": "Identificador"
+    },
+    {
+     "name": "PDS_ID",
+     "typ": "INT",
+     "desc": "Distribuição.",
+     "fk": "PROFIT_DISTRIBUTION.PDS_ID",
+     "label": "Distribuição"
+    },
+    {
+     "name": "CPP_ID",
+     "typ": "INT",
+     "desc": "Sócio.",
+     "fk": "COMPANY_PARTNER.CPP_ID",
+     "label": "Sócio"
+    },
+    {
+     "name": "SHARE_PERCENT",
+     "typ": "PCT",
+     "desc": "Quota usada no cálculo.",
+     "check": "{c} > 0 AND {c} <= 100",
+     "label": "Quota usada no cálculo"
+    },
+    {
+     "name": "AMOUNT_AOA",
+     "typ": "MONEY",
+     "desc": "Montante atribuído.",
+     "check": "{c} >= 0",
+     "label": "Montante atribuído"
+    },
+    {
+     "name": "PAID_AT",
+     "typ": "TS",
+     "desc": "Data do pagamento.",
+     "null": true,
+     "label": "Data do pagamento"
+    },
+    {
+     "name": "BKA_ID",
+     "typ": "INT",
+     "desc": "Conta de destino.",
+     "null": true,
+     "fk": "BANK_ACCOUNT.BKA_ID",
+     "label": "Conta de destino"
+    },
+    {
+     "name": "REFERENCE",
+     "typ": "VC(60)",
+     "desc": "Referência da transferência.",
+     "null": true,
+     "label": "Referência da transferência"
+    }
+   ],
+   "kind": "T",
+   "origin": "Novo",
+   "audit": true,
+   "active_flag": false,
+   "sync": false,
+   "uniques": [
+    [
+     "PDS_ID",
+     "CPP_ID"
+    ]
+   ],
+   "uc": "Apurar Resultados",
+   "key": "profit_distribution_share"
+  },
+  {
+   "schema": "ems",
+   "name": "PAYROLL_ADVANCE_DEDUCTION",
+   "prefix": "PAD",
+   "logical": "Desconto de adiantamento",
+   "desc": "Desconto de um adiantamento (vale) numa linha do processamento de remunerações (parte do processamento, UC-EMS-07).",
+   "cols": [
+    {
+     "name": "ID",
+     "typ": "ID",
+     "desc": "Identificador.",
+     "label": "Identificador",
+     "pk": true
+    },
+    {
+     "name": "PYI_ID",
+     "typ": "INT",
+     "desc": "Linha do processamento.",
+     "label": "Linha do processamento",
+     "fk": "PAYROLL_ITEM.PYI_ID"
+    },
+    {
+     "name": "EAD_UID",
+     "typ": "UUID",
+     "desc": "Adiantamento descontado.",
+     "label": "Adiantamento descontado",
+     "fk": "EMPLOYEE_ADVANCE.EAD_UID",
+     "unique": true
+    },
+    {
+     "name": "AMOUNT",
+     "typ": "MONEY",
+     "desc": "Valor descontado.",
+     "label": "Valor descontado",
+     "check": "{c} > 0"
+    }
+   ],
+   "kind": "T",
+   "origin": "Novo (v5.1 CRUD/AD)",
+   "audit": true,
+   "active_flag": false,
+   "sync": false,
+   "uc": "UC-EMS-07",
+   "key": "payroll_advance_deduction"
+  },
+  {
+   "schema": "ems",
+   "name": "SUPPLIER_INVOICE_CHECK",
+   "prefix": "SIC",
+   "logical": "Validação da fatura do fornecedor",
+   "desc": "Validação na AGT da fatura eletrónica do fornecedor associada a uma despesa (UC-EMS-10) e percentagem de IVA dedutível.",
+   "cols": [
+    {
+     "name": "ID",
+     "typ": "ID",
+     "desc": "Identificador.",
+     "label": "Identificador",
+     "pk": true
+    },
+    {
+     "name": "EXP_UID",
+     "typ": "UUID",
+     "desc": "Despesa.",
+     "label": "Despesa",
+     "fk": "EXPENSE.EXP_UID",
+     "unique": true
+    },
+    {
+     "name": "RESULT",
+     "typ": "VC(10)",
+     "desc": "Resultado da validação.",
+     "label": "Resultado da validação",
+     "check": "{c} IN ('ACCEPTED','REJECTED','NOT_FOUND')",
+     "values": [
+      {
+       "value": "ACCEPTED",
+       "label": "Aceite"
+      },
+      {
+       "value": "REJECTED",
+       "label": "Recusada"
+      },
+      {
+       "value": "NOT_FOUND",
+       "label": "Não encontrada"
+      }
+     ]
+    },
+    {
+     "name": "VALIDATED_AT",
+     "typ": "TS",
+     "desc": "Data/hora (UTC) da validação.",
+     "label": "Data/hora (UTC) da validação",
+     "default": "now()"
+    },
+    {
+     "name": "DEDUCTIBLE_TAX_PCT",
+     "typ": "PCT",
+     "desc": "Percentagem de IVA dedutível.",
+     "label": "Percentagem de IVA dedutível",
+     "default": "0"
+    },
+    {
+     "name": "RESPONSE",
+     "typ": "JSON",
+     "desc": "Resposta da AGT.",
+     "label": "Resposta da AGT",
+     "null": true
+    }
+   ],
+   "kind": "T",
+   "origin": "Novo (v5.1 CRUD/AD)",
+   "audit": true,
+   "active_flag": false,
+   "sync": false,
+   "uc": "UC-EMS-10",
+   "key": "supplier_invoice_check",
+   "public_model": "AGT — Faturação Eletrónica (validarDocumento)"
+  }
+ ],
+ "views": [
+  {
+   "schema": "ems",
+   "name": "vw_expense_status",
+   "key": "vw_expense_status",
+   "label": "Estado da despesa",
+   "sql": "SELECT e.exp_uid,\n       CASE WHEN e.exp_cancelled_at IS NOT NULL THEN 'CANCELLED'\n            WHEN COALESCE(p.paid, 0) >= e.exp_gross_amount AND e.exp_gross_amount > 0 AND a.eap_decision = 'APPROVED' THEN 'PAID'\n            WHEN e.exp_submitted_at IS NULL THEN 'DRAFT'\n            WHEN a.eap_decision = 'REJECTED' THEN 'REJECTED'\n            WHEN a.eap_decision = 'APPROVED' THEN 'APPROVED'\n            ELSE 'SUBMITTED' END AS status,\n       COALESCE((SELECT max(x.eap_level) FROM ems.expense_approval x WHERE x.eap_exp_uid = e.exp_uid AND x.eap_round = e.exp_submission_round\n                    AND x.eap_decision = 'APPROVED'), 0) AS approval_level_done,\n       a.eap_usr_id AS decided_by, a.eap_decided_at AS decided_at,\n       CASE WHEN a.eap_decision = 'REJECTED' THEN a.eap_comment END AS rejection_reason,\n       COALESCE(p.paid, 0) AS paid_amount,\n       k.sic_result AS agt_result, k.sic_deductible_tax_pct AS deductible_tax_pct, k.sic_validated_at AS agt_validated_at\n  FROM ems.expense e\n  LEFT JOIN ems.expense_approval a ON a.eap_id = (SELECT x.eap_id FROM ems.expense_approval x WHERE x.eap_exp_uid = e.exp_uid\n                                                   AND x.eap_round = e.exp_submission_round AND x.eap_is_final = {{true}} ORDER BY x.eap_id DESC LIMIT 1)\n  LEFT JOIN (SELECT epy_exp_uid, sum(epy_amount) AS paid FROM ems.expense_payment WHERE epy_is_deleted = {{false}} GROUP BY epy_exp_uid) p ON p.epy_exp_uid = e.exp_uid\n  LEFT JOIN ems.supplier_invoice_check k ON k.sic_exp_uid = e.exp_uid\n WHERE e.exp_is_deleted = {{false}}",
+   "notes": "DRAFT, SUBMITTED, APPROVED, REJECTED, PAID ou CANCELLED, derivado de EXPENSE, EXPENSE_APPROVAL (decisão final da ronda), EXPENSE_PAYMENT e SUPPLIER_INVOICE_CHECK (ADR-053)."
+  },
+  {
+   "schema": "ems",
+   "name": "vw_expense_cost",
+   "key": "vw_expense_cost",
+   "label": "Custo das despesas",
+   "sql": "SELECT e.exp_uid, e.exp_code, s.status AS exp_status, e.exp_expense_date, e.exp_exc_id, e.exp_cct_id, e.exp_vsl_id, e.exp_fis_uid, e.exp_csu_id, e.exp_cost_class,\n       e.exp_cur_code, e.exp_gross_amount, e.exp_amount_aoa,\n       round(e.exp_tax_amount * e.exp_exchange_rate * CASE WHEN e.exp_supplier_doc_type IN ('FT','FR') THEN COALESCE(s.deductible_tax_pct, 100) ELSE 0 END / 100.0, 2) AS deductible_vat_aoa,\n       e.exp_amount_aoa - round(e.exp_tax_amount * e.exp_exchange_rate * CASE WHEN e.exp_supplier_doc_type IN ('FT','FR') THEN COALESCE(s.deductible_tax_pct, 100) ELSE 0 END / 100.0, 2) AS cost_aoa,\n       s.paid_amount\n  FROM ems.expense e JOIN ems.vw_expense_status s ON s.exp_uid = e.exp_uid",
+   "comment": "Custo de cada despesa em AOA, líquido do IVA dedutível, e valor já pago (base dos relatórios EMS, do apuramento e do EMD).",
+   "notes": "Custo de cada despesa em AOA (EMS): o IVA suportado em faturas (FT/FR) é dedutível — por omissão a 100 %, ou na percentagem indicada na validação AGT (EMS-RF-010); noutros documentos (VD, recibo, sem documento) é custo. As receitas (FSS) são líquidas de IVA, por isso o apuramento usa custos líquidos do IVA dedutível. Custo de cada despesa em AOA, líquido do IVA dedutível, e valor já pago (base dos relatórios EMS, do apuramento e do EMD)."
+  },
+  {
+   "schema": "ems",
+   "name": "vw_advance_balance",
+   "key": "vw_advance_balance",
+   "label": "Saldo dos adiantamentos",
+   "sql": "SELECT a.ead_uid, a.ead_emp_id, a.ead_amount, COALESCE(d.pad_amount, 0) AS deducted, a.ead_amount - COALESCE(d.pad_amount, 0) AS balance,\n       d.pad_pyi_id AS settled_pyi_id\n  FROM ems.employee_advance a\n  LEFT JOIN ems.payroll_advance_deduction d ON d.pad_ead_uid = a.ead_uid\n WHERE a.ead_is_deleted = {{false}}",
+   "notes": "Valor por descontar de cada adiantamento e linha do processamento que o descontou (ADR-053)."
+  }
+ ]
+}

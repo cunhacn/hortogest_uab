@@ -1,0 +1,10 @@
+<Solution>
+  <Project Path="HortoGest.Tenants.Api/HortoGest.Tenants.Api.csproj" />
+  <Folder Name="/tests/">
+    <Project Path="tests/HortoGest.Tenants.Tests/HortoGest.Tenants.Tests.csproj" />
+  </Folder>
+  <Folder Name="/shared/">
+    <Project Path="../backend/HortoGest.Infrastructure/HortoGest.Infrastructure.csproj" />
+    <Project Path="../backend/HortoGest.Domain/HortoGest.Domain.csproj" />
+  </Folder>
+</Solution>

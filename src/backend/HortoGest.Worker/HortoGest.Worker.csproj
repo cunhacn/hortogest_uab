@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk.Worker">
+  <PropertyGroup>
+    <UserSecretsId>dotnet-HortoGest.Worker-349e3dcf-43b6-45e1-bc83-d62a49b8a3eb</UserSecretsId>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Quartz.Extensions.Hosting" Version="3.*" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../HortoGest.Modules.Fps/HortoGest.Modules.Fps.csproj" />
+    <ProjectReference Include="../HortoGest.Modules.Fss/HortoGest.Modules.Fss.csproj" />
+    <ProjectReference Include="../HortoGest.Modules.Ems/HortoGest.Modules.Ems.csproj" />
+    <ProjectReference Include="../HortoGest.Modules.Emd/HortoGest.Modules.Emd.csproj" />
+  </ItemGroup>
+</Project>
